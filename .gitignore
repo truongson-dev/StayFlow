@@ -1,0 +1,67 @@
+# Local secrets and machine config (never committed)
+.env
+/.env.dev
+/.env.chatbot.local
+/.env.ai.local
+/.tls.dev.crt
+/.tls.dev.key
+.deploy.env
+backend/firebase-service-account.json
+
+# Build output and dependencies
+node_modules
+.turbo
+**/target/
+*.class
+__pycache__/
+*.pyc
+/.pnpm-store/
+/.android-sdk/
+/frontend/.ci-gradle/
+/frontend/.ci-cache/
+/backend/.ci-cache/
+test-results/
+artifacts/
+android-release-export/
+/distribution-results/
+
+# Local runtime data
+backend/data/
+backend/storage/
+backend/scripts
+temporary/
+/tasks/
+
+# Documentation is managed outside this repository
+docs/
+docs
+
+# Personal planning notes
+plan/
+sprint/
+sprints/
+dihotel
+diid-ui-vibe/
+
+# Editors and AI tooling
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+.serena/
+.playwright-mcp/
+.claude/
+.codex/
+.agents
+.diskill/
+.worktrees/
+
+# Deployment host state belongs in STAYFLOW_STATE_DIR, never in the checkout
+infrastructure/deployment/**/.env.*
+!infrastructure/deployment/**/.env*.example
+infrastructure/deployment/**/upstream.conf
+infrastructure/deployment/**/history.log
+infrastructure/deployment/**/.deploy.lock
+infrastructure/deployment/staging/seeds/

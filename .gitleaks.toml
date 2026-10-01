@@ -1,0 +1,17 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Figma document ID, not an API credential"
+regexTarget = "secret"
+regexes = ['''^Bwbl1OkSxNbnzyprhbH8d5$''']
+
+[[allowlists]]
+description = "Browser local-storage preference key, not an API credential"
+regexTarget = "secret"
+regexes = ['''^(dioperator|stayflow)\.notification\.sound\.v1$''']
+
+[[allowlists]]
+description = "PostgreSQL unique constraint name (<table>_u<n>), not an API credential"
+regexTarget = "secret"
+regexes = ['''^[a-z]+(_[a-z]+)*_u[0-9]+$''']
