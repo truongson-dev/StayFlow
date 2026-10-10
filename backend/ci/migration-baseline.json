@@ -1,0 +1,33 @@
+{
+  "files": {
+    "V0_0_0__create_schema_and_seed_reference_data.sql": "097ac846d447f5a0fabb64a975b9620a6b109d14e96396075045784be0be406a",
+    "V0_1_0__add_native_pms_and_unify_booking_guests.sql": "0a7516a4c1a2a2d961316a2733397debca66aa19825176d78b8e6052f2045987",
+    "V0_1_10__owner_communication_and_verification_scopes.sql": "38d126fba765692e95fb390af1c91661eb4c8f637c98d7e341413bb4cb26451d",
+    "V0_1_11__agency_workspace_and_subscriptions.sql": "29cf1c4ab4a5d7e7d2b0ad9771f8c888447d86fe3e5d17462f46a0c036731db9",
+    "V0_1_12__subscription_capacity_quantities.sql": "0c90ab4811099144b83e3d3871a0e9bcc13fc335b1b93b6d444eeb711a37fd23",
+    "V0_1_13__subscription_expiry_lock_notice.sql": "87342463407f7c3844f4c7c513de66786e47d7692d3d9f8db35ee87e4691be09",
+    "V0_1_14__debt_contact.sql": "b0470078183d8e0bfe095cb20251bc8e4742fcc8392b236eb5604daad1d2c7b1",
+    "V0_1_15__folio_money_foundation.sql": "10c027d2194bbae8e2bd9e5bd6b5ed8f88c2a308e1281204be86e4067e6bfe52",
+    "V0_1_16__folio_stays_and_modes.sql": "b6836235948860ff3f43ecd9298ce986dfcdf3bfef86d82e23aa1fd7587c4863",
+    "V0_1_17__let_receptionists_transfer_receivables.sql": "90483df93d2b0a2b89c730b713825930bc187cf8a05068a43f8cb5ee614677b6",
+    "V0_1_18__closed_booking_receivables.sql": "80159d5734d9753a2f89c1cb48ab3dcb74bd317155fe9d16d43a882c4314bdd3",
+    "V0_1_19__queue_guests_of_closed_bookings.sql": "999c042e3aa682d6a39e4f8dec926e354f40934578fa3d7af24d6637e8cf1fe4",
+    "V0_1_1__add_booking_no_show_fees.sql": "2c74f7ae7cf3a11c545fa0a70040c036c215b6528c10d5e8ef4c0a7eacbabfa5",
+    "V0_1_20__guest_anonymisation_marker.sql": "9f81537135b540d98a92e10b02bfb82cc089f2f9bcca3b66b54878a2776c9169",
+    "V0_1_21__stock_receipt_payment.sql": "a2e687bf15a920d6337dc70fe225a611a81e08299195426c05aedc275cb98ea7",
+    "V0_1_22__owner_manager_analytics.sql": "89b6ce48aa1aeedc6a79dcd20874ef1e7d66f89d961f6b45e5be3e3e051c7e0a",
+    "V0_1_23__external_pms_mode_without_profiles.sql": "76c145c7b29dd34faa14c6dd861c84572fb4c09f6a68684489994fb846f85981",
+    "V0_1_24__app_release_publication.sql": "5fa687637d2374889ce209da7935147010f574e478f554a825edd18ce6ab58fd",
+    "V0_1_25__chatbot_conversation_pin.sql": "c9ae61679506b118b5ade1fbb43859d11346c38becf23bdfb4289eb2db829f0a",
+    "V0_1_26__chatbot_request_cancel.sql": "49a8d376dd3d6a1e3ccf3481c9e82b737c4736e6235d64b0b2d09084b18c86de",
+    "V0_1_2__index_guest_profile_stay_links.sql": "0b316ba3a78fc623d278f7255d78f70e16d0c0a43b313098e29af2ae9b8ec845",
+    "V0_1_3__allow_guest_qr_ready_notifications.sql": "9b5af0ce088dd63e149e023cd5247b9f384b29634a68c11fea3518c55d19561e",
+    "V0_1_3__allow_guest_qr_ready_notifications.sql.conf": "2d10d764ab05136b1f8e82a0eeb3f0b7dfc8cfe1e568292108c5ef89310e53d7",
+    "V0_1_4__add_apple_ptt_devices.sql": "9a62c952400a2ce5fadcdeedcdbbf8b935e83dedbc99f8290ed921984d28e1df",
+    "V0_1_5__separate_persistent_login_from_work_shifts.sql": "f250769a68df53082333e8efd324d6a8b0875fa4772192e3a3a19b5f48574e84",
+    "V0_1_6__integrated_release_updates.sql": "93e9d8db8dd552e7956dfbe571fb10eedbc44e6409621e2aefb93f4712aca3af",
+    "V0_1_7__checkout_guest_conversations.sql": "e98c8502ec64a296e47818e82ebf12127b466ff474c2380d318200b483ef0b8a",
+    "V0_1_8__booking_on_behalf.sql": "d02a6705a56503971c5951423464b86dfa4db024ea793fef911b3f0e5280a313",
+    "V0_1_9__pms_financial_replay_and_stocktake.sql": "58738dd69b9146a1491a518fb8f6acf997c6d39635cd2a26faf986a0d7108fcc"
+  }
+}
