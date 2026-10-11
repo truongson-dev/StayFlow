@@ -1,0 +1,10 @@
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**
+**/.env*
+**/*.key
+**/*.pem
+**/google-services.json
+**/*service-account*.json

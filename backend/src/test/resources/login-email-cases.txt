@@ -1,0 +1,61 @@
+# Sign-in email cases shared by the Staff, Agency and Authentication domain tests and the frontend
+# login-email test, so the four copies of the rule cannot drift. One case per line: ok or bad, a tab, the
+# address as the rule sees it (already trimmed and lower-cased). Lines starting with # are comments.
+ok	ten@congty.vn
+ok	first.last@hotel.vn
+ok	a+tag@sub.domain.co.uk
+ok	o'brien@hotel.vn
+ok	user_name@example.com
+ok	1@2.vn
+ok	a!#$%&*+/=?^_`{|}~-b@example.com
+ok	ten@a-b.example
+ok	ten@a--b.example
+ok	ten@example.xn--p1ai
+ok	ten@example.xn--vermgensberatung-pwb
+ok	ten@example.xn--80ao21a
+ok	ten@example.ab
+ok	ten@example.museum
+ok	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com
+ok	ten@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com
+ok	ten@example.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+ok	ten@example.xn--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ok	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+bad	plainaddress
+bad	@example.com
+bad	ten@
+bad	a@@example.com
+bad	a@b@example.com
+bad	ten@example.com,other@example.com
+bad	.a@example.com
+bad	a.@example.com
+bad	a..b@example.com
+bad	a@-example.com
+bad	a@example-.com
+bad	a@example..com
+bad	a@.example.com
+bad	a@example.com.
+bad	a@example
+bad	a@localhost
+bad	a@example.c
+bad	a@example.123
+bad	a@example.c0m
+bad	a@example.co-m
+bad	a@example.c_m
+bad	a@1.2.3.4
+bad	a@[1.2.3.4]
+bad	a@example.xn--
+bad	a@example.xn--p1ai-
+bad	a@example.xn-
+bad	a@example.xn--%
+bad	a b@example.com
+bad	a@exa mple.com
+bad	"quoted"@example.com
+bad	a(b)@example.com
+bad	a@exämple.com
+bad	ä@example.com
+bad	a@example.тест
+bad	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com
+bad	ten@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com
+bad	ten@example.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+bad	ten@example.xn--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+bad	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc

@@ -1,0 +1,53 @@
+package com.diid.stayflow.guest.application.service
+
+import com.diid.stayflow.guest.application.command.MarkCheckinGroupUsedCommand
+import com.diid.stayflow.guest.application.command.RegisterStayIdentitiesCommand
+import com.diid.stayflow.guest.application.command.ScheduleIdentityPurgeCommand
+import com.diid.stayflow.guest.application.port.inbound.MarkCheckinGroupUsedUseCase
+import com.diid.stayflow.guest.application.port.inbound.PurgeGuestIdentitiesUseCase
+import com.diid.stayflow.guest.application.port.inbound.ReadCheckinGroupForReceptionUseCase
+import com.diid.stayflow.guest.application.port.inbound.ReadCheckinGroupUseCase
+import com.diid.stayflow.guest.application.port.inbound.ReadGuestIdentityUseCase
+import com.diid.stayflow.guest.application.port.inbound.RecognizeReturningGuestUseCase
+import com.diid.stayflow.guest.application.port.inbound.RegisterStayIdentitiesUseCase
+import com.diid.stayflow.guest.application.port.inbound.ScheduleIdentityPurgeUseCase
+import com.diid.stayflow.guest.application.port.outbound.GuestRetentionPolicies
+import com.diid.stayflow.guest.application.port.outbound.GuestUnitOfWork
+import com.diid.stayflow.guest.application.port.outbound.PersonalDataProtection
+import com.diid.stayflow.guest.application.query.CheckinGroupCodeQuery
+import com.diid.stayflow.guest.application.query.GuestIdentityQuery
+import com.diid.stayflow.guest.application.query.RecognizeGuestQuery
+import com.diid.stayflow.guest.application.result.IdentityResult
+import com.diid.stayflow.guest.application.result.ReceptionCheckinGroupResult
+import com.diid.stayflow.guest.application.result.RegisteredIdentityResult
+import com.diid.stayflow.guest.domain.exception.guestConflict
+import com.diid.stayflow.guest.domain.exception.guestNotFound
+import com.diid.stayflow.guest.domain.exception.invalidGuestInput
+import com.diid.stayflow.guest.domain.model.AgeGroup
+import com.diid.stayflow.guest.domain.model.IdentityRole
+import com.diid.stayflow.guest.domain.port.outbound.CheckinGroupRepository
+import com.diid.stayflow.guest.domain.port.outbound.GuestIdentityRepository
+import com.diid.stayflow.guest.domain.port.outbound.GuestRepository
+import com.diid.stayflow.guest.domain.service.CheckinGroupRules
+import com.diid.stayflow.guest.domain.service.IdentityMerge
+import com.diid.stayflow.guest.domain.service.PersonRules
+import java.time.Clock
+import java.time.Duration
+import java.util.Locale
+
+/** Reception view of a declared group: its submitted people decrypted. */
+class ReceptionCheckinGroups(
+    private val groups: CheckinGroupRepository,
+    private val identities: GuestIdentityRepository,
+    private val views: GuestViews,
+) {
+    fun read(
+        accommodationId: String,
+        code: String,
+        lock: Boolean = false,
+    ): ReceptionCheckinGroupResult? {
+        val group = groups.findByCode(accommodationId, code.trim().uppercase(Locale.ROOT), lock = lock) ?: return null
+        val people = identities.findByGroups(accommodationId, listOf(group.id))
+        return ReceptionCheckinGroupResult(views.group(group, people))
+    }
+}
