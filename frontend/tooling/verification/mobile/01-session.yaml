@@ -1,0 +1,34 @@
+appId: com.diid.stayflow
+name: Localized staff OTP and session restoration
+---
+- runFlow: helpers/login.yaml
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ${output.ui.tasks}
+    timeout: 30000
+- assertNotVisible:
+    id: sign-in-email
+- assertNotVisible: ${output.ui.shift}
+# Internal housekeeping channel requires live duty, including after foreground resume.
+- tapOn: ${output.ui.channels}
+- tapOn: Mở kênh Buồng phòng
+- extendedWaitUntil:
+    visible: ${output.messageInput}
+    timeout: 30000
+- assertNotVisible: ${output.ui.networkError}
+- pressKey: Home
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ${output.ui.tasks}
+    timeout: 30000
+- tapOn: ${output.ui.channels}
+- tapOn: Mở kênh Buồng phòng
+- extendedWaitUntil:
+    visible: ${output.messageInput}
+    timeout: 30000
+- assertNotVisible: ${output.ui.networkError}
+- tapOn: Trang chủ
+- takeScreenshot: 01-session

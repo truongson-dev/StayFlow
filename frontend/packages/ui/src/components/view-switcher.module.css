@@ -1,0 +1,105 @@
+.switcher {
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: max-content;
+  min-width: min(240px, 100%);
+  max-width: 100%;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 10px;
+  background: var(--desktopSurfaceMuted);
+  border: 1px solid transparent;
+}
+.switcher button {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--view-switcher-size, 36px);
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.switcher button:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.switcher button[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primaryForeground);
+  font-weight: 600;
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.switcher button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 600px) {
+  .switcher {
+    width: 100%;
+  }
+}
+
+.switcher[data-icon-only] {
+  min-width: 0;
+  width: max-content;
+  flex-shrink: 0;
+}
+.switcher[data-icon-only] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--view-switcher-size, 40px);
+  padding: 0;
+}
+.switcher[data-icon-only] button span {
+  display: flex;
+}
+@media (pointer: coarse) {
+  .switcher[data-icon-only] button {
+    width: 44px;
+    min-height: 44px;
+  }
+}
+
+.switcher[data-density='compact'],
+.switcher[data-density='comfortable'] {
+  /* The entire group aligns with its sibling input, without shrinking the hit targets. */
+  padding: 0;
+  border-width: 0;
+}
+.switcher[data-density='compact'] button,
+.switcher[data-density='comfortable'] button {
+  min-height: var(--view-switcher-size);
+}
+.switcher button:not(:disabled):not([aria-pressed='true']):hover {
+  background: var(--background);
+  color: var(--color);
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .switcher button,
+  .switcher[data-density] button {
+    height: 44px;
+    min-height: 44px;
+  }
+  .switcher[data-icon-only] button,
+  .switcher[data-density][data-icon-only] button {
+    width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switcher button {
+    transition: none;
+  }
+}

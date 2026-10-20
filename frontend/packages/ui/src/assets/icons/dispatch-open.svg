@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="1331 6190 24 24" fill="none"><g id="shape-b639b247-8d8d-809d-8008-9b8db056f9d0">
+                      <defs />
+                      <g class="frame-container-wrapper">
+                        <g class="frame-container-blur">
+                          <defs />
+                          <g class="frame-container-shadows">
+                            <g fill="none">
+                              <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8db056f9d0">
+                                <rect rx="0" ry="0" x="1331" y="6190" width="24" height="24" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" class="frame-background" />
+                              </g>
+                              <g class="frame-children">
+                                <g id="shape-b639b247-8d8d-809d-8008-9b8db056f9d1" style="display:none">
+                                  <defs />
+                                  <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8db056f9d1">
+                                    <rect rx="0" ry="0" x="1331" y="6190" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="24" height="24" fill="none" stroke-linejoin="round" stroke-linecap="round" style="fill:none" />
+                                  </g>
+                                  <g fill="none" stroke-linejoin="round" stroke-linecap="round" id="strokes-a665b1f5-d95d-8034-8008-9de9de31cec8-b639b247-8d8d-809d-8008-9b8db056f9d1" class="strokes">
+                                    <g class="stroke-shape">
+                                      <defs />
+                                      <rect rx="0" ry="0" x="1331" y="6190" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="24" height="24" style="fill:none;fill-opacity:none;stroke-width:2;stroke:#186E88;stroke-opacity:1" />
+                                    </g>
+                                  </g>
+                                </g>
+                                <g id="shape-b639b247-8d8d-809d-8008-9b8db056f9d2">
+                                  <defs />
+                                  <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8db056f9d2">
+                                    <rect rx="1" ry="1" x="1339" y="6192" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="8" height="4" fill="none" stroke-linejoin="round" stroke-linecap="round" style="fill:none" />
+                                  </g>
+                                  <g fill="none" stroke-linejoin="round" stroke-linecap="round" id="strokes-a665b1f5-d95d-8034-8008-9de9de31cec9-b639b247-8d8d-809d-8008-9b8db056f9d2" class="strokes">
+                                    <g class="stroke-shape">
+                                      <defs />
+                                      <rect rx="1" ry="1" x="1339" y="6192" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="8" height="4" style="fill:none;fill-opacity:none;stroke-width:2;stroke:#186E88;stroke-opacity:1" />
+                                    </g>
+                                  </g>
+                                </g>
+                                <g id="shape-b639b247-8d8d-809d-8008-9b8db056f9d3">
+                                  <defs />
+                                  <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8db056f9d3">
+                                    <path d="M1347,6194L1349,6194C1350.1046142578125,6194,1351,6194.8955078125,1351,6196L1351,6210C1351,6211.1044921875,1350.1046142578125,6212,1349,6212L1337,6212C1335.8953857421875,6212,1335,6211.1044921875,1335,6210L1335,6196C1335,6194.8955078125,1335.8953857421875,6194,1337,6194L1339,6194" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                                  </g>
+                                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9de9de31ceca-b639b247-8d8d-809d-8008-9b8db056f9d3" class="strokes">
+                                    <g class="stroke-shape">
+                                      <defs />
+                                      <path d="M1347,6194L1349,6194C1350.1046142578125,6194,1351,6194.8955078125,1351,6196L1351,6210C1351,6211.1044921875,1350.1046142578125,6212,1349,6212L1337,6212C1335.8953857421875,6212,1335,6211.1044921875,1335,6210L1335,6196C1335,6194.8955078125,1335.8953857421875,6194,1337,6194L1339,6194" style="fill:none;fill-opacity:none;stroke-width:2;stroke:#186E88;stroke-opacity:1;stroke-linecap:round" />
+                                    </g>
+                                  </g>
+                                </g>
+                              </g>
+                            </g>
+                          </g>
+                        </g>
+                      </g>
+                    </g></svg>

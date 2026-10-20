@@ -1,0 +1,46 @@
+[
+  {
+    "value": "+84912836361",
+    "kind": "phone"
+  },
+  {
+    "value": "0015438038",
+    "kind": "phone"
+  },
+  {
+    "value": "0053208452",
+    "kind": "phone"
+  },
+  {
+    "value": "292362180",
+    "kind": "secret"
+  },
+  {
+    "value": "Khách DPPC",
+    "kind": "name"
+  },
+  {
+    "value": "Khách GFUI",
+    "kind": "name"
+  },
+  {
+    "value": "Khách LYXO",
+    "kind": "name"
+  },
+  {
+    "value": "Khách PMWL",
+    "kind": "name"
+  },
+  {
+    "value": "Khách SCOJ",
+    "kind": "name"
+  },
+  {
+    "value": "Khách SMWS",
+    "kind": "name"
+  },
+  {
+    "value": "masked-gnpjfn",
+    "kind": "secret"
+  }
+]

@@ -1,0 +1,28 @@
+.desktop {
+  border: 1px solid var(--desktopBorder);
+  font: inherit;
+  font-weight: 500;
+  line-height: 38px;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.desktop:hover {
+  border-color: var(--desktopBorderHover);
+}
+.desktop:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop {
+    transition: none;
+  }
+}

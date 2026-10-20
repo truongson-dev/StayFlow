@@ -1,0 +1,88 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  /* The reminder's rotated corners and halo must stay inside its fixed hit target, including in a scrollable rail. */
+  overflow: clip;
+}
+.trigger:hover {
+  background: var(--cardFooter);
+}
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.ring {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--desktopBorder);
+  color: var(--muted);
+}
+.ring[data-active='true'] {
+  background: conic-gradient(var(--actionTextThemed) var(--shift-progress), var(--desktopBorder) 0);
+  color: var(--actionTextThemed);
+}
+.face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--background);
+}
+.ring[data-off-duty='true'],
+.ring[data-off-duty='true'] .face {
+  background: var(--desktopDestructiveAction);
+}
+.ring[data-remind='true'] {
+  animation: shiftNudge 3s ease-in-out infinite;
+}
+.compactCountdown {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.2px;
+}
+/* Two visible shake bursts and an expanding halo; the button's hit target stays still. */
+@keyframes shiftNudge {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--desktopDestructiveAction) 0%, transparent);
+  }
+  65%,
+  81% {
+    transform: translateX(-3px) rotate(-28deg) scale(1.08);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--desktopDestructiveAction) 24%, transparent);
+  }
+  69%,
+  85% {
+    transform: translateX(3px) rotate(28deg) scale(1.08);
+  }
+  73%,
+  89% {
+    transform: translateX(-2px) rotate(-18deg) scale(1.04);
+  }
+  77%,
+  93% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--desktopDestructiveAction) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring[data-remind='true'] {
+    animation: none;
+  }
+}

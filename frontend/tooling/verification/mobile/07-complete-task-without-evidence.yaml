@@ -1,0 +1,36 @@
+appId: com.diid.stayflow
+name: Complete task with no photo and no note
+---
+# Requires 01-session; the runner files the second guest request right before this flow.
+- runScript: helpers/locale.js
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ${output.ui.tasks}
+    timeout: 30000
+- tapOn:
+    id: mobile-nav-tasks
+- scrollUntilVisible:
+    element:
+      text: Cho mình xin thêm một chai nước suối nhé.
+    direction: DOWN
+    timeout: 30000
+- tapOn: Cho mình xin thêm một chai nước suối nhé.
+- tapOn: ${output.ui.claim}
+- extendedWaitUntil:
+    visible: ${output.ui.complete}
+    timeout: 15000
+- tapOn: ${output.ui.complete}
+# Neither a photo nor a note is chosen: photos stay optional and the confirmation is available at once.
+- assertVisible: Ảnh hoặc video không bắt buộc, bạn có thể thêm nếu muốn.
+- assertVisible:
+    text: ${output.ui.submitEvidence}
+    enabled: true
+- takeScreenshot: 07-complete-task-without-evidence-dialog
+- tapOn: ${output.ui.submitEvidence}
+- extendedWaitUntil:
+    notVisible: ${output.ui.submitEvidence}
+    timeout: 30000
+- assertVisible: ${output.ui.completed}
+- assertNotVisible: ${output.ui.complete}
+- takeScreenshot: 07-complete-task-without-evidence-completed

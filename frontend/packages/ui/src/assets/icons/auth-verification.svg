@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="1793.5 261.5 42 42" style="-webkit-print-color-adjust::exact" fill="none" version="1.1">
+            <g id="shape-b639b247-8d8d-809d-8008-9b671b94e78b">
+              <defs />
+              <g class="frame-container-wrapper">
+                <g class="frame-container-blur">
+                  <defs />
+                  <g class="frame-container-shadows">
+                    <g fill="none">
+                      <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b671b94e78b">
+                        <rect rx="0" ry="0" x="1793.5" y="261.5" width="24" height="24" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" class="frame-background" />
+                      </g>
+                      <g class="frame-children">
+                        <g id="shape-b639b247-8d8d-809d-8008-9b6781407322" style="display:none">
+                          <defs />
+                          <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b6781407322">
+                            <rect rx="0" ry="0" x="1793.5" y="261.5" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="34" height="34" fill="none" stroke-linejoin="round" stroke-linecap="round" style="fill:none" />
+                          </g>
+                          <g fill="none" stroke-linejoin="round" stroke-linecap="round" id="strokes-a665b1f5-d95d-8034-8008-9de5935e1025-b639b247-8d8d-809d-8008-9b6781407322" class="strokes">
+                            <g class="inner-stroke-shape" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)">
+                              <defs>
+                                <clipPath id="inner-stroke-render-9311-b639b247-8d8d-809d-8008-9b6781407322-0">
+                                  <use href="#stroke-shape-render-9311-b639b247-8d8d-809d-8008-9b6781407322-0" />
+                                </clipPath>
+                                <rect rx="0" ry="0" x="1793.5" y="261.5" width="34" height="34" style="fill:none;fill-opacity:none;stroke-width:4;stroke:#186E88;stroke-opacity:1" id="stroke-shape-render-9311-b639b247-8d8d-809d-8008-9b6781407322-0" />
+                              </defs>
+                              <use href="#stroke-shape-render-9311-b639b247-8d8d-809d-8008-9b6781407322-0" clip-path="url('#inner-stroke-render-9311-b639b247-8d8d-809d-8008-9b6781407322-0')" />
+                            </g>
+                          </g>
+                        </g>
+                        <g id="shape-b639b247-8d8d-809d-8008-9b6781408d71">
+                          <defs />
+                          <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b6781408d71">
+                            <path d="M1814.5,300C1814.5,300,1828.5,293,1828.5,282.5L1828.5,270.25L1814.5,265L1800.5,270.25L1800.5,282.5C1800.5,293,1814.5,300,1814.5,300" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                          </g>
+                          <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9de5935e53c0-b639b247-8d8d-809d-8008-9b6781408d71" class="strokes">
+                            <g class="stroke-shape">
+                              <defs />
+                              <path d="M1814.5,300C1814.5,300,1828.5,293,1828.5,282.5L1828.5,270.25L1814.5,265L1800.5,270.25L1800.5,282.5C1800.5,293,1814.5,300,1814.5,300" style="fill:none;fill-opacity:none;stroke-width:2;stroke:#186E88;stroke-opacity:1;stroke-linecap:round" />
+                            </g>
+                          </g>
+                        </g>
+                        <g id="shape-b639b247-8d8d-809d-8008-9b6781408d72" style="display:none">
+                          <defs />
+                          <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b6781408d72">
+                            <path d="M1660.0001220703125,105.00003051757812L1665.0003662109375,109.99995422363281L1675.0001220703125,99.99996948242188" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                          </g>
+                          <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9de5935e53c1-b639b247-8d8d-809d-8008-9b6781408d72" class="strokes">
+                            <g class="stroke-shape">
+                              <defs />
+                              <path d="M1660.0001220703125,105.00003051757812L1665.0003662109375,109.99995422363281L1675.0001220703125,99.99996948242188" style="fill:none;fill-opacity:none;stroke-width:2;stroke:#186E88;stroke-opacity:1;stroke-linecap:round" />
+                            </g>
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </svg>
+        

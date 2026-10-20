@@ -1,0 +1,54 @@
+appId: com.diid.stayflow
+---
+- runFlow: select-language.yaml
+- takeScreenshot: login-ready
+- tapOn:
+    id: sign-in-email
+- inputText: anh.dang@annhien.diid.vn
+- tapOn:
+    id: sign-in-password
+- inputText: DevStaff-2026!
+- hideKeyboard
+- runScript: mail-snapshot.js
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible: ${output.ui.verifyTitle}
+    timeout: 30000
+- retry:
+    maxRetries: 3
+    commands:
+      - runScript: mail-code.js
+- takeScreenshot: login-otp
+- tapOn:
+    id: auth-code
+- inputText: '000000'
+- assertVisible: '000000'
+- eraseText: 6
+- inputText: ${output.loginCode}
+- hideKeyboard
+- tapOn:
+    id: auth-submit
+- extendedWaitUntil:
+    visible: ${output.ui.shift}
+    timeout: 30000
+- assertNotVisible: ${output.ui.tasks}
+- assertNotVisible: ${output.ui.channels}
+- assertNotVisible: Giữ để nói
+- assertNotVisible: ${output.ui.networkError}
+- tapOn: ${output.hours}
+- tapOn:
+    id: work-shift-start
+- extendedWaitUntil:
+    visible: '(Công việc|Làm quen với StayFlow)'
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: onboarding-skip
+    commands:
+      - tapOn:
+          id: onboarding-skip
+- extendedWaitUntil:
+    visible: ${output.ui.tasks}
+    timeout: 30000

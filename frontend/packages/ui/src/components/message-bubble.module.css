@@ -1,0 +1,115 @@
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.message[data-own='true'] {
+  flex-direction: row-reverse;
+}
+.avatar {
+  flex-shrink: 0;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: min(84%, 640px);
+  gap: 6px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.meta > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.meta > span:first-child {
+  font-weight: 600;
+  font-size: 12px;
+}
+.meta > span:last-child {
+  color: var(--actionMutedThemed);
+  font-size: 11px;
+}
+.bubble {
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--operationsSurfaceSubtleThemed);
+  color: var(--color);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  min-width: 0;
+  /* Text children may reset overflow-wrap to break-word, which keeps an unbroken string's full min-content width. */
+  max-width: 100%;
+}
+.bubbleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.bubbleRow > :first-child {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.message[data-own='true'] .bubbleRow {
+  flex-direction: row-reverse;
+}
+.message[data-own='true'] .body {
+  align-items: flex-end;
+}
+.message[data-own='true'] .meta {
+  justify-content: flex-end;
+}
+.message[data-own='true'] .bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--subtle);
+}
+.message[data-presentation='compact'] {
+  align-items: flex-start;
+  gap: 10px;
+}
+.message[data-presentation='compact'] .body {
+  max-width: min(80%, 720px);
+  gap: 4px;
+}
+.message[data-presentation='compact'] .bubble {
+  padding: 9px 13px;
+  border-radius: 16px;
+  background: var(--operationsSurfaceSubtleThemed);
+}
+.message[data-presentation='compact'][data-own='true'] .bubble {
+  border-radius: 16px;
+  background: var(--operationsInfoSurfaceThemed);
+}
+.message[data-presentation='compact'] .meta > span:first-child {
+  font-size: 13px;
+}
+.message[data-presentation='compact'] .meta > span:last-child {
+  font-size: 12px;
+}
+.message[data-tone='neutral'] .bubble {
+  background: var(--operationsTabSurfaceThemed);
+}
+@media (max-width: 480px) {
+  .body {
+    max-width: calc(100% - 40px);
+  }
+  .message[data-presentation='compact'] .body {
+    max-width: calc(100% - 40px);
+  }
+}

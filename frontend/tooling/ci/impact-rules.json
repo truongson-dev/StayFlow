@@ -1,0 +1,290 @@
+[
+  {
+    "name": "console-external-pms",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/app/config/navigation.ts",
+      "frontend/app/console/src/app/config/blocked-route.ts",
+      "frontend/app/console/src/widgets/external-pms-blocked/",
+      "frontend/app/console/src/pages/hotel-dashboard/",
+      "frontend/app/console/src/app/bootstrap/hotel-workspace.tsx",
+      "frontend/packages/ui/src/assets/illustrations/pms-blocked.web.tsx"
+    ],
+    "lanes": {
+      "component-console": [
+        "tooling/verification/external-pms-blocked-browser.test.mjs",
+        "tooling/verification/business-day-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-pms-holds",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/widgets/pms-mode-switch/",
+      "frontend/app/console/src/widgets/cash-shift-detail/",
+      "frontend/app/console/src/widgets/debt-panel/",
+      "frontend/app/console/src/pages/owner-settings/",
+      "frontend/app/console/src/pages/hotel-finance/",
+      "frontend/app/console/src/app/config/finance-navigation.ts",
+      "frontend/app/console/src/app/config/pms-hold-navigation.ts",
+      "frontend/packages/entities/pms/holds.ts",
+      "frontend/packages/features/select-pms-profile/",
+      "frontend/packages/ui/src/assets/illustrations/pms-holds.web.tsx"
+    ],
+    "lanes": {
+      "component-console": ["tooling/verification/pms-holds-console-browser.test.mjs"],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-reservation",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/pages/hotel-reservations/",
+      "frontend/app/console/src/widgets/reservation-actions/",
+      "frontend/app/console/src/widgets/reservation-detail/",
+      "frontend/app/console/src/widgets/reservation-folio/",
+      "frontend/app/console/src/widgets/reservation-services/"
+    ],
+    "lanes": {
+      "component-console": [
+        "tooling/verification/native-reservation-console-browser.test.mjs",
+        "tooling/verification/booking-detail-browser.test.mjs",
+        "tooling/verification/finance-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-console": null,
+      "service-checkin": null
+    }
+  },
+  {
+    "name": "console-finance",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/pages/hotel-finance/",
+      "frontend/app/console/src/widgets/cash-book-panel/",
+      "frontend/app/console/src/widgets/cash-shift-table/",
+      "frontend/app/console/src/widgets/debt-panel/",
+      "frontend/app/console/src/widgets/actor-names/",
+      "frontend/packages/entities/cash-book/",
+      "frontend/packages/entities/cash-shift/",
+      "frontend/packages/entities/debt/",
+      "frontend/packages/features/manage-debt/"
+    ],
+    "lanes": {
+      "component-console": [
+        "tooling/verification/finance-browser.test.mjs",
+        "tooling/verification/console-empty-states-browser.test.mjs",
+        "tooling/verification/business-day-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-analytics",
+    "apps": ["console"],
+    "prefixes": ["frontend/app/console/src/pages/hotel-analytics/"],
+    "lanes": {
+      "component-console": ["tooling/verification/analytics-browser.test.mjs"],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-reports",
+    "apps": ["console"],
+    "prefixes": ["frontend/app/console/src/pages/hotel-reports/"],
+    "lanes": {
+      "component-console": [
+        "tooling/verification/reports-browser.test.mjs",
+        "tooling/verification/business-day-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-inventory-item",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/widgets/inventory-item-panel/",
+      "frontend/packages/features/manage-inventory-item/"
+    ],
+    "lanes": {
+      "component-console": ["tooling/verification/inventory-item-type-console-browser.test.mjs"],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-einvoice",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/pages/hotel-einvoices/",
+      "frontend/app/console/src/widgets/einvoice-panel/",
+      "frontend/app/console/src/widgets/einvoice-provider-panel/"
+    ],
+    "lanes": {
+      "component-console": ["tooling/verification/einvoice-browser.test.mjs"],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-inventory-documents",
+    "apps": ["console"],
+    "prefixes": [
+      "frontend/app/console/src/pages/hotel-inventory/",
+      "frontend/app/console/src/widgets/inventory-document-panel/",
+      "frontend/packages/features/post-inventory-document/"
+    ],
+    "lanes": {
+      "component-console": ["tooling/verification/inventory-document-console-browser.test.mjs"],
+      "service-core": null,
+      "journey-console": null
+    }
+  },
+  {
+    "name": "console-booking",
+    "apps": ["console"],
+    "prefixes": ["frontend/app/console/src/pages/hotel-bookings/", "frontend/app/console/src/widgets/manual-booking/"],
+    "lanes": {
+      "component-console": [
+        "tooling/verification/manual-booking-browser.test.mjs",
+        "tooling/verification/check-in-steps-console-browser.test.mjs",
+        "tooling/verification/booking-detail-browser.test.mjs",
+        "tooling/verification/booking-edit-console-browser.test.mjs",
+        "tooling/verification/tape-chart-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-console": null,
+      "service-checkin": null
+    }
+  },
+  {
+    "name": "extension-booking",
+    "apps": ["extension"],
+    "prefixes": [
+      "frontend/app/extension/src/pages/group-arrival/",
+      "frontend/app/extension/src/pages/check-in/",
+      "frontend/app/extension/src/pages/check-in/",
+      "frontend/app/extension/src/pages/group-arrival/",
+      "frontend/app/extension/src/pages/walk-in/",
+      "frontend/app/extension/src/pages/manual-walk-in/",
+      "frontend/app/extension/src/pages/reservation/",
+      "frontend/app/extension/src/widgets/arrival-method/",
+      "frontend/app/extension/src/widgets/arrival-stay/",
+      "frontend/app/extension/src/widgets/manual-people/"
+    ],
+    "lanes": {
+      "component-extension": [
+        "tooling/verification/booking-edit-extension-browser.test.mjs",
+        "tooling/verification/checkin-extension-browser.test.mjs",
+        "tooling/verification/manual-check-in-extension-browser.test.mjs",
+        "tooling/verification/checkout-resume-browser.test.mjs",
+        "tooling/verification/checkout-chat-extension-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-extension": null,
+      "service-checkin": null
+    }
+  },
+  {
+    "name": "extension-cash-shift",
+    "apps": ["extension"],
+    "prefixes": [
+      "frontend/app/extension/src/widgets/cash-shift-prompt/",
+      "frontend/app/extension/src/pages/cash-shift/",
+      "frontend/packages/entities/cash-shift/",
+      "frontend/packages/entities/staff/model/use-shift-ending-lead.ts",
+      "frontend/packages/ui/src/assets/illustrations/cash-shift.web.tsx"
+    ],
+    "lanes": {
+      "component-extension": ["tooling/verification/cash-shift-prompt-extension-browser.test.mjs"],
+      "service-core": null,
+      "journey-extension": null
+    }
+  },
+  {
+    "name": "extension-checkout",
+    "apps": ["extension"],
+    "prefixes": ["frontend/app/extension/src/pages/checkout/", "frontend/app/extension/src/pages/checkout-progress/"],
+    "lanes": {
+      "component-extension": [
+        "tooling/verification/checkout-resume-browser.test.mjs",
+        "tooling/verification/checkout-chat-extension-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-extension": null,
+      "service-checkin": null
+    }
+  },
+  {
+    "name": "pwa-checkin",
+    "apps": ["pwa"],
+    "prefixes": [
+      "frontend/app/pwa/src/pages/checkin-declaration/",
+      "frontend/app/pwa/src/widgets/checkin-declaration/"
+    ],
+    "lanes": {
+      "component-pwa": [
+        "tooling/verification/checkin-declaration-browser.test.mjs",
+        "tooling/verification/citizen-camera-browser.test.mjs",
+        "tooling/verification/hotel-qr-browser.test.mjs",
+        "tooling/verification/pwa-session-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-pwa": null,
+      "service-checkin": null
+    }
+  },
+  {
+    "name": "pwa-store",
+    "apps": ["pwa"],
+    "prefixes": ["frontend/app/pwa/src/widgets/guest-minimart/"],
+    "lanes": {
+      "component-pwa": [
+        "tooling/verification/pwa-order-recovery-browser.test.mjs",
+        "tooling/verification/pwa-housekeeping-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-pwa": null
+    }
+  },
+  {
+    "name": "pwa-requests",
+    "apps": ["pwa"],
+    "prefixes": ["frontend/app/pwa/src/widgets/guest-requests/"],
+    "lanes": {
+      "component-pwa": [
+        "tooling/verification/pwa-housekeeping-browser.test.mjs",
+        "tooling/verification/pwa-request-media-browser.test.mjs",
+        "tooling/verification/pwa-chat-media-browser.test.mjs",
+        "tooling/verification/pwa-message-notifications-browser.test.mjs",
+        "tooling/verification/pwa-checkout-chat-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-pwa": null
+    }
+  },
+  {
+    "name": "pwa-checkout",
+    "apps": ["pwa"],
+    "prefixes": ["frontend/app/pwa/src/widgets/guest-checkout/"],
+    "lanes": {
+      "component-pwa": [
+        "tooling/verification/pwa-checkout-chat-browser.test.mjs",
+        "tooling/verification/pwa-housekeeping-browser.test.mjs",
+        "tooling/verification/pwa-message-notifications-browser.test.mjs"
+      ],
+      "service-core": null,
+      "journey-pwa": null,
+      "service-checkin": null
+    }
+  }
+]

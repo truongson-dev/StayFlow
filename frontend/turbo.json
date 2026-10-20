@@ -1,0 +1,68 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": [],
+      "env": [
+        "PWA_API_BASE_URL",
+        "CONSOLE_API_BASE_URL",
+        "WXT_API_BASE_URL",
+        "WXT_CONSOLE_URL",
+        "WXT_ACCOMMODATION_ID",
+        "NEXT_PUBLIC_BASE_PATH"
+      ],
+      "passThroughEnv": [
+        "STAYFLOW_DEV_ENV",
+        "STAYFLOW_DEVELOPMENT_ENV_DIR",
+        "STAYFLOW_DEV_INSTANCE",
+        "STAYFLOW_DEV_API_URL",
+        "STAYFLOW_DEV_CONSOLE_URL",
+        "STAYFLOW_DEV_STATE_DIR",
+        "XDG_STATE_HOME"
+      ]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": [
+        "WXT_API_BASE_URL",
+        "WXT_CONSOLE_URL",
+        "EXPO_PUBLIC_API_BASE_URL",
+        "EXPO_PUBLIC_CONSOLE_URL",
+        "WXT_ACCOMMODATION_ID",
+        "WXT_ACCOMMODATION_NAME",
+        "EXPO_PUBLIC_ACCOMMODATION_ID",
+        "EXPO_PUBLIC_ACCOMMODATION_NAME",
+        "PWA_API_BASE_URL",
+        "CONSOLE_API_BASE_URL",
+        "NEXT_PUBLIC_BASE_PATH"
+      ],
+      "outputs": [".output/**", "dist/**", ".next/**"],
+      "passThroughEnv": [
+        "STAYFLOW_BUILD_ENV",
+        "STAYFLOW_PRODUCTION_ENV_HOST",
+        "STAYFLOW_PRODUCTION_ENV_DIR",
+        "SSH_AUTH_SOCK",
+        "SSH_AGENT_PID"
+      ]
+    },
+    "@repo/shared#build": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@repo/entities#build": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@repo/features#build": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@di/ui#build": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    }
+  },
+  "globalDependencies": ["tsconfig.base.json", "tooling/ci/config.json", "tooling/ci/check.mjs"]
+}

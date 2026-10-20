@@ -1,0 +1,49 @@
+appId: com.diid.stayflow
+name: Claim task and persist outgoing chat
+---
+# Requires 01-session on a fresh canonical fixture; runner enforces ordering.
+- runScript: helpers/locale.js
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ${output.ui.tasks}
+    timeout: 30000
+- addMedia:
+    - ../../../app/mobile/assets/icon.png
+- tapOn:
+    id: mobile-nav-tasks
+- scrollUntilVisible:
+    element:
+      text: Cho mình xin thêm hai khăn tắm nhé.
+    direction: DOWN
+- tapOn: Cho mình xin thêm hai khăn tắm nhé.
+- tapOn: ${output.ui.claim}
+- extendedWaitUntil:
+    visible: ${output.ui.complete}
+    timeout: 15000
+- tapOn: ${output.ui.chat}
+- tapOn: ${output.messageInput}
+- inputText: ${'Maestro E2E ' + LOCALE}
+- hideKeyboard
+- tapOn: ${output.ui.send}
+# A long conversation can keep the viewport above a newly sent message.
+- scrollUntilVisible:
+    element:
+      text: ${'Maestro E2E ' + LOCALE}
+    direction: DOWN
+    timeout: 30000
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn:
+    id: mobile-nav-tasks
+- tapOn: ${output.doing}
+- tapOn: Cho mình xin thêm hai khăn tắm nhé.
+- tapOn: ${output.ui.chat}
+- scrollUntilVisible:
+    element:
+      text: ${'Maestro E2E ' + LOCALE}
+    direction: DOWN
+- assertVisible: ${'Maestro E2E ' + LOCALE}
+- tapOn: ${output.ui.request}
+- takeScreenshot: 02-task

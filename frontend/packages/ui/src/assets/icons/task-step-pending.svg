@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="1443 6619 12 12" fill="none"><g id="shape-b639b247-8d8d-809d-8008-9b8e4905d31a">
+                                  <defs />
+                                  <g class="frame-container-wrapper">
+                                    <g class="frame-container-blur">
+                                      <defs />
+                                      <g class="frame-container-shadows">
+                                        <g fill="none">
+                                          <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8e4905d31a">
+                                            <rect rx="0" ry="0" x="1443" y="6619" width="24" height="24" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" class="frame-background" />
+                                          </g>
+                                          <g class="frame-children">
+                                            <g id="shape-b639b247-8d8d-809d-8008-9b8e4905d31b" style="display:none">
+                                              <defs />
+                                              <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8e4905d31b">
+                                                <rect rx="0" ry="0" x="1443" y="6619" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="12" height="12" fill="none" stroke-linejoin="round" stroke-linecap="round" style="fill:none" />
+                                              </g>
+                                              <g fill="none" stroke-linejoin="round" stroke-linecap="round" id="strokes-a665b1f5-d95d-8034-8008-9de9de4029ed-b639b247-8d8d-809d-8008-9b8e4905d31b" class="strokes">
+                                                <g class="stroke-shape">
+                                                  <defs />
+                                                  <rect rx="0" ry="0" x="1443" y="6619" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="12" height="12" style="fill:none;fill-opacity:none;stroke-width:1;stroke:#6d85bf;stroke-opacity:1" />
+                                                </g>
+                                              </g>
+                                            </g>
+                                            <g id="shape-b639b247-8d8d-809d-8008-9b8e4905d31c">
+                                              <defs />
+                                              <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b8e4905d31c">
+                                                <ellipse cx="1449" cy="6625" rx="5" ry="5" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                                              </g>
+                                              <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9de9de405841-b639b247-8d8d-809d-8008-9b8e4905d31c" class="strokes">
+                                                <g class="stroke-shape">
+                                                  <defs />
+                                                  <ellipse cx="1449" cy="6625" rx="5" ry="5" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" style="fill:none;fill-opacity:none;stroke-width:1;stroke:#6d85bf;stroke-opacity:1" />
+                                                </g>
+                                              </g>
+                                            </g>
+                                          </g>
+                                        </g>
+                                      </g>
+                                    </g>
+                                  </g>
+                                </g></svg>

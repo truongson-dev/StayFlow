@@ -1,0 +1,217 @@
+{
+  "screen": "RECEPTION_MAP",
+  "summary": "Reception room map: 16 room cards on 4 floors with occupancy and cleaning status.",
+  "targets": [
+    {
+      "label": "Room map view",
+      "role": "button",
+      "name": " Sơ đồ"
+    },
+    {
+      "label": "Booking calendar view",
+      "role": "button",
+      "name": " Lịch đặt phòng"
+    },
+    {
+      "label": "Filter occupied",
+      "role": "button",
+      "name": " Đang sử dụng (4)"
+    },
+    {
+      "label": "New booking",
+      "role": "button",
+      "name": "+ Đặt phòng"
+    },
+    {
+      "label": "Room card EXE802",
+      "role": "generic",
+      "name": "",
+      "text": "Sạch EXE802 Khách SMWS 0053208452 1 ngày / 1 ngày 12 giờ 1 • 0",
+      "rowKey": "EXE802"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "room",
+      "value": "STD201",
+      "text": "STD201",
+      "ancestorId": "reception-item-227903"
+    },
+    {
+      "kind": "room",
+      "value": "STD202",
+      "text": "STD202",
+      "ancestorId": "reception-item-227904"
+    },
+    {
+      "kind": "room",
+      "value": "STD203",
+      "text": "STD203",
+      "ancestorId": "reception-item-227905"
+    },
+    {
+      "kind": "room",
+      "value": "STD204",
+      "text": "STD204",
+      "ancestorId": "reception-item-227906"
+    },
+    {
+      "kind": "room",
+      "value": "SUP401",
+      "text": "SUP401",
+      "ancestorId": "reception-item-227907"
+    },
+    {
+      "kind": "room",
+      "value": "SUP402",
+      "text": "SUP402",
+      "ancestorId": "reception-item-227908"
+    },
+    {
+      "kind": "room",
+      "value": "SUP403",
+      "text": "SUP403",
+      "ancestorId": "reception-item-227909"
+    },
+    {
+      "kind": "room",
+      "value": "SUP404",
+      "text": "SUP404",
+      "ancestorId": "reception-item-227910"
+    },
+    {
+      "kind": "room",
+      "value": "DLX601",
+      "text": "DLX601",
+      "ancestorId": "reception-item-227911"
+    },
+    {
+      "kind": "room",
+      "value": "DLX602",
+      "text": "DLX602",
+      "ancestorId": "reception-item-227912"
+    },
+    {
+      "kind": "room",
+      "value": "DLX603",
+      "text": "DLX603",
+      "ancestorId": "reception-item-227913"
+    },
+    {
+      "kind": "room",
+      "value": "DLX604",
+      "text": "DLX604",
+      "ancestorId": "reception-item-227914"
+    },
+    {
+      "kind": "room",
+      "value": "EXE801",
+      "text": "EXE801",
+      "ancestorId": "reception-item-227915"
+    },
+    {
+      "kind": "room",
+      "value": "EXE802",
+      "text": "EXE802",
+      "ancestorId": "reception-item-227916"
+    },
+    {
+      "kind": "room",
+      "value": "EXE803",
+      "text": "EXE803",
+      "ancestorId": "reception-item-227917"
+    },
+    {
+      "kind": "room",
+      "value": "EXE804",
+      "text": "EXE804",
+      "ancestorId": "reception-item-227918"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 2-3",
+      "text": "Tầng 2-3"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 4-5",
+      "text": "Tầng 4-5"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 6-7",
+      "text": "Tầng 6-7"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 8",
+      "text": "Tầng 8"
+    },
+    {
+      "kind": "status",
+      "value": "STD202 checked in",
+      "text": "STD202",
+      "ancestorClass": "reception-item-checked-in"
+    },
+    {
+      "kind": "status",
+      "value": "SUP404 checked in",
+      "text": "SUP404",
+      "ancestorClass": "reception-item-checked-in"
+    },
+    {
+      "kind": "status",
+      "value": "EXE802 checked in",
+      "text": "EXE802",
+      "ancestorClass": "reception-item-checked-in"
+    },
+    {
+      "kind": "status",
+      "value": "STD203 overdue",
+      "text": "STD203",
+      "ancestorClass": "reception-item-over-checked-out"
+    },
+    {
+      "kind": "status",
+      "value": "STD201 dirty",
+      "text": "Chưa dọn",
+      "ancestorId": "reception-item-227903"
+    },
+    {
+      "kind": "status",
+      "value": "STD204 dirty",
+      "text": "Chưa dọn",
+      "ancestorId": "reception-item-227906"
+    },
+    {
+      "kind": "status",
+      "value": "SUP401 dirty",
+      "text": "Chưa dọn",
+      "ancestorId": "reception-item-227907"
+    },
+    {
+      "kind": "status",
+      "value": "SUP403 dirty",
+      "text": "Chưa dọn",
+      "ancestorId": "reception-item-227909"
+    },
+    {
+      "kind": "status",
+      "value": "DLX602 dirty",
+      "text": "Chưa dọn",
+      "ancestorId": "reception-item-227912"
+    },
+    {
+      "kind": "status",
+      "value": "DLX601 clean",
+      "text": "Sạch",
+      "ancestorId": "reception-item-227911"
+    },
+    {
+      "kind": "status",
+      "value": "EXE801 clean",
+      "text": "Sạch",
+      "ancestorId": "reception-item-227915"
+    }
+  ]
+}

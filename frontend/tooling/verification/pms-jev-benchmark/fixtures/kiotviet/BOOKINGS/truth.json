@@ -1,0 +1,73 @@
+{
+  "screen": "BOOKINGS",
+  "summary": "Giao dịch > Đặt phòng: booking list DP000005..DP000014 (newest first).",
+  "targets": [
+    {
+      "label": "New booking (opens reception)",
+      "role": "link",
+      "name": " Đặt phòng"
+    },
+    {
+      "label": "Filter today",
+      "role": "button",
+      "name": "Hôm nay"
+    },
+    {
+      "label": "Reception (Lễ tân) link",
+      "role": "link",
+      "name": " Lễ tân"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "stay",
+      "value": "DP000005",
+      "text": "DP000005"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000006",
+      "text": "DP000006"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000007",
+      "text": "DP000007"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000008",
+      "text": "DP000008"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000009",
+      "text": "DP000009"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000010",
+      "text": "DP000010"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000011",
+      "text": "DP000011"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000012",
+      "text": "DP000012"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000013",
+      "text": "DP000013"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000014",
+      "text": "DP000014"
+    }
+  ]
+}

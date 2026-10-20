@@ -1,0 +1,113 @@
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.range {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.controls {
+  flex-wrap: wrap;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.size {
+  width: 120px;
+}
+.gap {
+  min-width: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 640px) {
+  .pager {
+    width: 100%;
+  }
+  .range {
+    order: 2;
+  }
+}
+
+.compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  margin: 0;
+  gap: 6px;
+}
+.compact > .range {
+  grid-column: 1;
+  grid-row: 1;
+  order: 0;
+}
+.compact > button {
+  grid-column: 2;
+  grid-row: 1;
+}
+.compact > .controls {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.compact .size {
+  width: 100px;
+  min-width: 0;
+}
+@container (min-width: 340px) {
+  .compact {
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+  }
+  .compact > .controls {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-start;
+  }
+  .compact > button {
+    grid-column: 3;
+  }
+}
+
+@media (pointer: fine) {
+  .compact .controls > button {
+    width: 32px !important;
+    min-width: 32px !important;
+    padding-inline: 0 !important;
+  }
+  .compact .size {
+    flex-shrink: 0;
+  }
+}
+
+.compact > button {
+  width: 28px;
+  min-width: 28px;
+  padding-inline: 0;
+}
+.compact > .range {
+  font-size: 12px;
+}
+
+.compact .size select {
+  padding-inline: 8px 24px !important;
+  background-position: right 6px center;
+  background-size: 14px 14px;
+}
+.compact > button {
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+.compact > button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
