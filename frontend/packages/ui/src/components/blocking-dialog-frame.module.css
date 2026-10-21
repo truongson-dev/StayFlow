@@ -1,0 +1,36 @@
+.frame {
+  margin: auto;
+  padding: 0;
+  width: calc(100vw - 40px);
+  max-width: 860px;
+  max-height: calc(100dvh - 40px);
+  border: 0;
+  outline: none;
+  border-radius: 20px;
+  overflow: auto;
+  box-shadow: 0 24px 64px rgb(15 23 42 / 16%);
+}
+.frame::backdrop {
+  background: rgb(20 37 52 / 53%);
+}
+@keyframes gate-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    animation: gate-card-in 300ms ease-out both;
+  }
+}
+@media (max-width: 640px) {
+  .frame {
+    max-width: 350px;
+    border-radius: 18px;
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "@repo/entities",
+  "version": "0.1.17",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./app-update": "./app-update/index.ts",
+    "./session": "./session/index.ts",
+    "./access": "./access/index.ts",
+    "./property": "./property/index.ts",
+    "./staff": "./staff/index.ts",
+    "./reservation": "./reservation/index.ts",
+    "./task": "./task/index.ts",
+    "./conversation": "./conversation/index.ts",
+    "./configuration": "./configuration/index.ts",
+    "./voice-session": "./voice-session/index.ts",
+    "./notification": "./notification/index.ts",
+    "./pms": "./pms/index.ts",
+    "./pms-automation": "./pms-automation/index.ts",
+    "./agency": "./agency/index.ts",
+    "./support": "./support/index.ts",
+    "./trial-request": "./trial-request/index.ts",
+    "./admin-access": "./admin-access/index.ts",
+    "./process-map": "./process-map/index.ts",
+    "./checkin-group": "./checkin-group/index.ts",
+    "./guest": "./guest/index.ts",
+    "./pricing": "./pricing/index.ts",
+    "./booking": "./booking/index.ts",
+    "./folio": "./folio/index.ts",
+    "./cash-shift": "./cash-shift/index.ts",
+    "./report": "./report/index.ts",
+    "./data-import": "./data-import/index.ts",
+    "./cash-book": "./cash-book/index.ts",
+    "./debt": "./debt/index.ts",
+    "./inventory": "./inventory/index.ts",
+    "./service-order": "./service-order/index.ts",
+    "./guest-minimart": "./guest-minimart/index.ts",
+    "./einvoice": "./einvoice/index.ts",
+    "./business-day": "./business-day/index.ts",
+    "./audit": "./audit/index.ts",
+    "./assistant": "./assistant/index.ts",
+    "./subscription": "./subscription/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/shared": "workspace:*",
+    "@tanstack/react-query": "5.90.21",
+    "zod": "4.6.6",
+    "zustand": "5.0.11"
+  },
+  "peerDependencies": {
+    "react": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17"
+  }
+}

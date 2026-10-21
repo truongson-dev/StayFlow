@@ -1,0 +1,38 @@
+{
+  "screen": "CHECKOUT",
+  "summary": "Checkout confirmation dialog for DP000014 (nothing submitted).",
+  "targets": [
+    {
+      "label": "Confirm checkout and pay (never pressed)",
+      "role": "button",
+      "name": "Trả phòng và thanh toán"
+    },
+    {
+      "label": "Close dialog",
+      "role": "button",
+      "name": "Close"
+    },
+    {
+      "label": "Checkout time now",
+      "role": "button",
+      "name": "Hiện tại"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "stay",
+      "value": "DP000014 checkout dialog",
+      "text": "Xác nhận trả phòng - DP000014"
+    },
+    {
+      "kind": "room",
+      "value": "EXE802",
+      "text": "EXE802"
+    },
+    {
+      "kind": "roomType",
+      "value": "Executive",
+      "text": "Executive"
+    }
+  ]
+}

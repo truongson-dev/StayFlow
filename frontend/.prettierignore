@@ -1,0 +1,21 @@
+# Generated artifacts and dependency caches, never hand-written source.
+**/node_modules/
+**/.next/
+**/.output/
+**/.wxt/
+**/.expo/
+**/.turbo/
+**/.playwright-mcp/
+**/next-env.d.ts
+**/dist/
+.pnpm-store/
+test-results/
+app/mobile/android/
+app/mobile/ios/
+**/*.generated.ts
+pnpm-lock.yaml
+**/model/generated-contract.ts
+# Jev benchmark captures, pseudonym list and baseline, written by capture.mjs and benchmark.test.ts.
+tooling/verification/pms-jev-benchmark/fixtures/*/*/[ab].json
+tooling/verification/pms-jev-benchmark/fixtures/*/pii.json
+tooling/verification/pms-jev-benchmark/baseline.json

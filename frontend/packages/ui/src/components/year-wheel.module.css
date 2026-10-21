@@ -1,0 +1,62 @@
+/* Year wheel (web): a vertical list that snaps each row to the middle, like a phone's alarm picker. The band is the
+   wheel's own background, which stays put while the rows scroll, so it needs no overlay. `--row`, the height of a
+   row, is set by `year-wheel.tsx` from YEAR_WHEEL_ROW, the one place that says it. */
+.wheel {
+  --band: var(--subtle);
+  --hair: color-mix(in srgb, var(--primary) 28%, transparent);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(50% - var(--row) / 2),
+    var(--hair) calc(50% - var(--row) / 2),
+    var(--hair) calc(50% - var(--row) / 2 + 1px),
+    var(--band) calc(50% - var(--row) / 2 + 1px),
+    var(--band) calc(50% + var(--row) / 2 - 1px),
+    var(--hair) calc(50% + var(--row) / 2 - 1px),
+    var(--hair) calc(50% + var(--row) / 2),
+    transparent calc(50% + var(--row) / 2)
+  );
+  border-radius: var(--t-radius-field);
+}
+.wheel::-webkit-scrollbar {
+  display: none;
+}
+.wheel:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--row);
+  scroll-snap-align: center;
+  font-size: 24px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color);
+  cursor: pointer;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.selected {
+  font-weight: 700;
+  color: var(--actionTextThemed);
+}
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

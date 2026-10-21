@@ -1,0 +1,347 @@
+.viewport {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--color);
+}
+.viewport[data-bounded] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borderColor) transparent;
+  max-height: 100%;
+  padding: 2px;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.groupHeading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.groupLabel,
+.groupToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.groupToggle {
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 192px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.grid[hidden] {
+  display: none;
+}
+.viewport[data-density='compact'] .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+  gap: 8px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+  overflow: hidden;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.card[data-current],
+.card[data-selected] {
+  border-color: var(--primary);
+  background: var(--operationsSelectionSurfaceThemed);
+}
+.opener,
+.reading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 128px;
+  padding: 14px;
+  gap: 12px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.opener {
+  cursor: pointer;
+}
+.opener:not(:disabled):hover {
+  background: var(--desktopSurfaceSubtle);
+}
+.card[data-current] .opener:not(:disabled):hover,
+.card[data-selected] .opener:not(:disabled):hover {
+  background: var(--operationsSelectionSurfaceThemed);
+}
+.opener:disabled {
+  opacity: 0.6;
+}
+.opener:focus-visible,
+.groupToggle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.groupToggle:hover {
+  background: var(--desktopSurfaceSubtle);
+}
+.cardHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.title {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.leading {
+  display: inline-flex;
+  color: var(--actionTextThemed);
+  flex-shrink: 0;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--desktopSurfaceMuted);
+  color: var(--desktopTextSecondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.status[data-tone='info'] {
+  background: var(--operationsInfoSurfaceThemed);
+  color: var(--actionTextThemed);
+}
+.status[data-tone='success'] {
+  background: var(--operationsSuccessSurfaceThemed);
+  color: var(--operationsSuccessTextThemed);
+}
+.status[data-tone='warning'] {
+  background: var(--operationsWarningSurfaceThemed);
+  color: var(--actionWarningTextThemed);
+}
+.status[data-tone='danger'] {
+  background: var(--operationsDangerSurfaceThemed);
+  color: var(--actionDangerTextThemed);
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 12px;
+  line-height: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+.period {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+}
+.period svg {
+  flex-shrink: 0;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  flex-shrink: 0;
+  justify-content: center;
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.viewport[data-density='compact'] .opener,
+.viewport[data-density='compact'] .reading {
+  padding: 12px;
+  gap: 10px;
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .groupToggle {
+    min-height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .viewport[data-narrow-density='compact'] .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+    gap: 8px;
+  }
+  .viewport[data-narrow-density='compact'] .opener,
+  .viewport[data-narrow-density='compact'] .reading {
+    padding: 12px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
+.viewport[data-density='minimal'] .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
+  gap: 8px;
+}
+.viewport[data-density='minimal'] .opener,
+.viewport[data-density='minimal'] .reading {
+  min-height: 100px;
+  padding: 10px;
+  gap: 8px;
+}
+.viewport[data-density='minimal'] .titleRow {
+  align-items: flex-start;
+}
+.viewport[data-density='minimal'] .status {
+  align-self: flex-start;
+  margin-left: 0;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 3px 7px;
+}
+
+.viewport[data-card-size='small'] .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  gap: 8px;
+}
+.viewport[data-card-size='small'] .opener,
+.viewport[data-card-size='small'] .reading {
+  min-height: 0;
+  padding: 10px;
+  gap: 6px;
+}
+.viewport[data-card-size='small'] .cardHeading {
+  gap: 3px;
+}
+.viewport[data-card-size='small'] .title {
+  font-size: 16px;
+  line-height: 20px;
+}
+.viewport[data-card-size='small'] .status {
+  align-self: flex-start;
+  margin-left: 0;
+  padding: 3px 6px;
+  font-size: 11px;
+  line-height: 16px;
+}
+.viewport[data-card-size='small'] .subtitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+}
+.viewport[data-card-size='small'] .period {
+  gap: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.viewport[data-card-size='small'] .cardFooter {
+  margin-top: 0;
+}
+
+/* The same resource card, reduced to identity, type and status by its consumer. */
+.viewport[data-card-size='xsmall'] .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr));
+  gap: 8px;
+}
+.viewport[data-card-size='xsmall'] .opener,
+.viewport[data-card-size='xsmall'] .reading {
+  min-height: 0;
+  padding: 10px;
+  gap: 4px;
+}
+.viewport[data-card-size='xsmall'] .title {
+  font-size: 15px;
+  line-height: 20px;
+  /* Room identity must stay complete, including names without spaces. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.viewport[data-card-size='xsmall'] .status {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 16px;
+}
+.viewport[data-card-size='xsmall'] .subtitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 18px;
+}

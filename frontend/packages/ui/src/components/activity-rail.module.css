@@ -1,0 +1,144 @@
+.viewport {
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  padding: 10px 2px;
+  scrollbar-width: thin;
+}
+.canvas {
+  display: grid;
+  min-width: 660px;
+}
+.rail {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-start;
+  min-width: 660px;
+  gap: 0;
+}
+.motion {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+.stage {
+  display: flex;
+  flex: 1 0 96px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--color);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.face {
+  display: inline-flex;
+  border-radius: 999px;
+}
+/* The button alone takes the click, so the icon and fill of the circle press the stage like its ring does. */
+.face * {
+  pointer-events: none;
+}
+.select[aria-pressed='true'] .face {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.select strong {
+  max-width: 170px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 600;
+  text-align: center;
+}
+.value {
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.value em {
+  color: var(--desktopWarningText);
+  font-style: normal;
+}
+.connectorHit {
+  stroke: transparent;
+  pointer-events: stroke;
+}
+.standingToken {
+  pointer-events: all;
+  cursor: pointer;
+}
+.standingToken:focus-visible {
+  outline: none;
+}
+.standingToken:focus-visible circle {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+.select:focus-visible,
+.viewport:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.metrics {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding-bottom: 6px;
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+}
+.metric b {
+  min-width: 36px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+.metric[data-tone='primary'] b {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.metric[data-tone='danger'] b {
+  color: var(--desktopDangerText);
+  background: color-mix(in srgb, var(--desktopDangerText) 8%, transparent);
+}
+.metric small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.badge {
+  padding: 2px 8px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  color: var(--desktopDangerText);
+  background: color-mix(in srgb, var(--desktopDangerText) 8%, transparent);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+}

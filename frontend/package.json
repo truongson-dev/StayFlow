@@ -1,0 +1,44 @@
+{
+  "name": "stayflow-foundation",
+  "private": true,
+  "scripts": {
+    "dev:extension": "pnpm --filter @repo/extension dev",
+    "dev:mobile": "pnpm --filter @repo/mobile dev",
+    "lint": "eslint app/extension app/mobile app/pwa app/console packages tooling eslint.config.mjs vitest.config.ts",
+    "typecheck": "pnpm contracts:check && turbo run typecheck --concurrency=1 && pnpm typecheck:auth-live",
+    "test": "vitest run",
+    "build": "turbo run build --concurrency=1",
+    "contracts:generate": "node tooling/contracts/generate.mjs",
+    "stayflow-rag:generate": "node tooling/stayflow-rag/generate.mjs",
+    "stayflow-rag:check": "node tooling/stayflow-rag/generate.mjs --check",
+    "contracts:check": "node tooling/contracts/generate.mjs --check",
+    "test:auth-live": "node tooling/verification/run-auth-live.mjs",
+    "typecheck:auth-live": "tsc --project tooling/verification/tsconfig.json",
+    "api:generate": "pnpm contracts:generate",
+    "api:check": "pnpm contracts:check",
+    "test:headless-live": "node tooling/verification/run-headless-live.mjs",
+    "dev:pwa": "pnpm --filter @repo/pwa dev",
+    "dev:console": "pnpm --filter @repo/console dev",
+    "build:dev": "pnpm -r --workspace-concurrency=1 --if-present run build:dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@tanstack/react-query": "5.90.21",
+    "@types/node": "^24.0.0",
+    "@xmldom/xmldom": "0.9.12",
+    "eslint": "10.10.0",
+    "openapi-typescript": "7.13.0",
+    "playwright": "^1.63.0",
+    "prettier": "3.9.8",
+    "turbo": "^2.10.12",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.57.0",
+    "vitest": "^4.1.11",
+    "zod": "4.6.6"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.13.0",
+    "pnpm": ">=11"
+  }
+}

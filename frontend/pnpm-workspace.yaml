@@ -1,0 +1,47 @@
+packages:
+  - app/extension
+  - app/mobile
+  - app/pwa
+  - app/console
+  - packages/features
+  - packages/entities
+  - packages/shared
+  - packages/ui
+
+# Native and browser builds resolve one React installation.
+overrides:
+  brace-expansion@^1: 1.1.21
+  brace-expansion@^2: 2.1.7
+  brace-expansion@^5: 5.0.12
+  # Advisory patches preserve each consumer's existing major and CommonJS entrypoint.
+  fast-uri@^3: 3.1.8
+  dompurify@^3: 3.4.17
+  undici@^6: 6.29.1
+  undici@^7: 7.30.1
+  postcss: 8.5.28
+  js-yaml@^4: 4.3.2
+  adm-zip: 0.6.1
+  image-size@^2: 2.0.4
+  source-map-js@^1: 1.2.2
+  compression@^1: 1.8.2
+  sharp@^0.35: 0.35.5
+  node-forge@^1: 1.4.1
+  shell-quote@^1: 1.11.0
+  metro@0.83.3: 0.83.8
+  metro@0.87.0: 0.87.1
+  react: 19.1.0
+  react-dom: 19.1.0
+  react-native: 0.81.5
+  '@types/react': 19.1.17
+  '@types/react-dom': 19.1.11
+  # Vitest keeps the Vite major it ran on (shared with @di/ui); Vite 8 transforms Next `jsx: preserve` sources differently.
+  vitest>vite: 7.3.7
+  wxt>vite: 8.2.4
+  '@wxt-dev/module-react>vite': 8.2.4
+
+allowBuilds:
+  core-js: false
+  esbuild: true
+
+patchedDependencies:
+  expo-camera@17.0.10: patches/expo-camera@17.0.10.patch

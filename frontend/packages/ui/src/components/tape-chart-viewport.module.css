@@ -1,0 +1,74 @@
+.viewport {
+  overflow: auto;
+  min-height: 240px;
+  min-width: 0;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borderColor) var(--desktopSurfaceSubtle);
+  scroll-padding: 50px 0 0 var(--tape-room-width);
+}
+.viewport:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.canvas {
+  display: flex;
+  flex-direction: column;
+  min-width: var(--tape-min-width);
+}
+.header,
+.row {
+  display: flex;
+  flex-shrink: 0;
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 48px;
+  background: var(--cardFooter);
+  border-bottom: 1px solid var(--desktopBorder);
+}
+.row {
+  border-bottom: 1px solid var(--desktopDivider);
+  box-sizing: border-box;
+}
+.room,
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: var(--tape-room-width);
+  flex-shrink: 0;
+  border-right: 1px solid var(--desktopBorder);
+  background: var(--background);
+}
+.corner {
+  background: var(--cardFooter);
+  z-index: 4;
+}
+.room > *,
+.corner > * {
+  height: 100%;
+}
+.cells {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+.row:has(.group) {
+  background: var(--desktopSurfaceSubtle);
+}
+.group {
+  position: sticky;
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  flex-shrink: 0;
+  background: var(--desktopSurfaceSubtle);
+}

@@ -1,0 +1,76 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "access source-reviewed contract subset",
+    "version": "2026-09-08"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "MyAccess": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "accommodationId": {
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roleCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissionCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "delegatablePermissionCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requiresWorkShiftCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Operational granted permissions which need active staff duty. Empty for exempt actors."
+          },
+          "subscriptionState": {
+            "type": "string",
+            "enum": ["USABLE", "SUBSCRIPTION_REQUIRED", "SUBSCRIPTION_EXPIRED"],
+            "description": "Current property plan availability, read from Subscription using the server clock. Absent on older servers; never infer it from permissions or an API error."
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "accommodationId",
+          "revision",
+          "roleCodes",
+          "permissionCodes",
+          "delegatablePermissionCodes"
+        ]
+      }
+    }
+  }
+}

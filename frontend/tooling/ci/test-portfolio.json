@@ -1,0 +1,244 @@
+{
+  "service-core": {
+    "tier": "service",
+    "apps": ["console", "extension", "mobile", "pwa"],
+    "files": [
+      "tooling/verification/auth-live.test.ts",
+      "tooling/verification/headless-live.test.ts",
+      "tooling/verification/analytic-outbox-live.test.ts"
+    ],
+    "fixture": "disposable-backend"
+  },
+  "service-checkin": {
+    "tier": "service",
+    "apps": ["console", "extension", "mobile", "pwa"],
+    "files": [
+      "tooling/verification/checkin-live.test.ts",
+      "tooling/verification/walk-in-arrival-live.test.ts",
+      "tooling/verification/booking-edit-live.test.ts"
+    ],
+    "fixture": "disposable-backend"
+  },
+  "service-mobile": {
+    "tier": "service",
+    "apps": ["mobile"],
+    "files": ["app/mobile/src/app/bootstrap/authentication-live.test.ts"],
+    "fixture": "disposable-backend"
+  },
+  "component-ui": {
+    "tier": "component",
+    "apps": ["console", "extension", "mobile", "pwa"],
+    "files": [
+      "tooling/verification/feedback-browser.test.ts",
+      "tooling/verification/drawer-browser.test.ts",
+      "tooling/verification/focus-modality-browser.test.ts",
+      "tooling/verification/cursor-browser.test.ts",
+      "tooling/verification/onboarding-browser.test.ts"
+    ],
+    "fixture": "ui-preview"
+  },
+  "component-extension": {
+    "tier": "component",
+    "apps": ["extension"],
+    "files": [
+      "tooling/verification/notification-browser.test.ts",
+      "tooling/verification/staff-global-login-browser.test.ts",
+      "tooling/verification/subscription-gate-extension-browser.test.mjs",
+      "tooling/verification/checkin-extension-browser.test.mjs",
+      "tooling/verification/booking-edit-extension-browser.test.mjs",
+      "tooling/verification/manual-check-in-extension-browser.test.mjs",
+      "tooling/verification/checkout-resume-browser.test.mjs",
+      "tooling/verification/checkout-chat-extension-browser.test.mjs",
+      "tooling/verification/reception-room-task-browser.test.mjs",
+      "tooling/verification/task-chat-extension-browser.test.mjs",
+      "tooling/verification/pms-navigation-browser.test.mjs",
+      "tooling/verification/pms-navigation-worker-browser.test.mjs",
+      "tooling/verification/stay-checkout-stage-extension-browser.test.mjs",
+      "tooling/verification/guest-identity-extension-browser.test.mjs",
+      "tooling/verification/access-refresh-extension-browser.test.mjs",
+      "tooling/verification/cash-shift-prompt-extension-browser.test.mjs"
+    ],
+    "env": {
+      "PMS_BROWSER_TEST": "1",
+      "NOTIFICATION_BROWSER_TEST": "1",
+      "STAFF_GLOBAL_LOGIN_BROWSER_TEST": "1",
+      "FE_SUBSCRIPTION_GATE_EXTENSION_BROWSER_TEST": "1",
+      "FE_CHECKIN_EXTENSION_BROWSER_TEST": "1",
+      "FE_BOOKING_EDIT_EXTENSION_BROWSER_TEST": "1",
+      "FE_MANUAL_CHECK_IN_EXTENSION_BROWSER_TEST": "1",
+      "FE_CHECKOUT_RESUME_BROWSER_TEST": "1",
+      "FE_CHECKOUT_CHAT_BROWSER_TEST": "1",
+      "FE_TASK_CHAT_BROWSER_TEST": "1",
+      "FE_STAY_STAGE_BROWSER_TEST": "1",
+      "FE_GUEST_IDENTITY_EXTENSION_BROWSER_TEST": "1",
+      "FE_ACCESS_REFRESH_EXTENSION_BROWSER_TEST": "1",
+      "FE_CASH_SHIFT_PROMPT_EXTENSION_BROWSER_TEST": "1"
+    },
+    "fixture": "synthetic-http"
+  },
+  "component-console": {
+    "tier": "component",
+    "apps": ["console"],
+    "files": [
+      "tooling/verification/dashboard-attention-console-browser.test.mjs",
+      "tooling/verification/manual-booking-browser.test.mjs",
+      "tooling/verification/check-in-steps-console-browser.test.mjs",
+      "tooling/verification/booking-deposit-browser.test.mjs",
+      "tooling/verification/booking-detail-browser.test.mjs",
+      "tooling/verification/booking-edit-console-browser.test.mjs",
+      "tooling/verification/hotel-settings-browser.test.mjs",
+      "tooling/verification/data-import-console-browser.test.mjs",
+      "tooling/verification/unified-hotel-login-browser.test.mjs",
+      "tooling/verification/tape-chart-browser.test.mjs",
+      "tooling/verification/booking-kanban-browser.test.mjs",
+      "tooling/verification/work-shift-console-browser.test.mjs",
+      "tooling/verification/reports-browser.test.mjs",
+      "tooling/verification/analytics-browser.test.mjs",
+      "tooling/verification/business-day-browser.test.mjs",
+      "tooling/verification/room-operations-browser.test.mjs",
+      "tooling/verification/console-drawer-browser.test.mjs",
+      "tooling/verification/next-host-browser.test.mjs",
+      "tooling/verification/hotel-audit-browser.test.mjs",
+      "tooling/verification/finance-browser.test.mjs",
+      "tooling/verification/inventory-document-console-browser.test.mjs",
+      "tooling/verification/console-empty-states-browser.test.mjs",
+      "tooling/verification/inventory-item-type-console-browser.test.mjs",
+      "tooling/verification/einvoice-browser.test.mjs",
+      "tooling/verification/provider-pages-browser.test.mjs",
+      "tooling/verification/owner-account-browser.test.mjs",
+      "tooling/verification/console-access-browser.test.mjs",
+      "tooling/verification/native-reservation-console-browser.test.mjs",
+      "tooling/verification/onboarding-console-browser.test.mjs",
+      "tooling/verification/external-pms-blocked-browser.test.mjs",
+      "tooling/verification/pms-holds-console-browser.test.mjs",
+      "tooling/verification/stay-checkout-stage-console-browser.test.mjs",
+      "tooling/verification/overdue-checkout-console-browser.test.mjs",
+      "tooling/verification/guest-identity-console-browser.test.mjs",
+      "tooling/verification/button-layout-console-browser.test.mjs",
+      "tooling/verification/stay-panel-layout-console-browser.test.mjs",
+      "tooling/verification/subscription-gate-console-browser.test.mjs",
+      "tooling/verification/console-session-recovery-browser.test.mjs",
+      "tooling/verification/access-refresh-console-browser.test.mjs"
+    ],
+    "env": {
+      "FE_DASHBOARD_ATTENTION_BROWSER_TEST": "1",
+      "FE_MANUAL_BOOKING_BROWSER_TEST": "1",
+      "FE_CHECK_IN_STEPS_CONSOLE_BROWSER_TEST": "1",
+      "FE_BOOKING_DEPOSIT_BROWSER_TEST": "1",
+      "FE_BOOKING_DETAIL_BROWSER_TEST": "1",
+      "FE_BOOKING_EDIT_CONSOLE_BROWSER_TEST": "1",
+      "FE_HOTEL_SETTINGS_BROWSER_TEST": "1",
+      "FE_DATA_IMPORT_BROWSER_TEST": "1",
+      "FE_UNIFIED_HOTEL_LOGIN_BROWSER_TEST": "1",
+      "FE_TAPE_CHART_BROWSER_TEST": "1",
+      "FE_BOOKING_KANBAN_BROWSER_TEST": "1",
+      "FE_WORK_SHIFT_CONSOLE_BROWSER_TEST": "1",
+      "FE_REPORTS_BROWSER_TEST": "1",
+      "FE_ANALYTICS_BROWSER_TEST": "1",
+      "FE_BUSINESS_DAY_BROWSER_TEST": "1",
+      "FE_ROOM_OPERATIONS_BROWSER_TEST": "1",
+      "FE_CONSOLE_DRAWER_BROWSER_TEST": "1",
+      "FE_HOTEL_AUDIT_BROWSER_TEST": "1",
+      "FE_FINANCE_BROWSER_TEST": "1",
+      "FE_INVENTORY_DOCUMENT_BROWSER_TEST": "1",
+      "FE_CONSOLE_EMPTY_STATES_BROWSER_TEST": "1",
+      "FE_INVENTORY_ITEM_TYPE_BROWSER_TEST": "1",
+      "FE_EINVOICE_BROWSER_TEST": "1",
+      "FE_PROVIDER_PAGES_BROWSER_TEST": "1",
+      "FE_OWNER_ACCOUNT_BROWSER_TEST": "1",
+      "FE_CONSOLE_ACCESS_BROWSER_TEST": "1",
+      "FE_NATIVE_RESERVATION_CONSOLE_BROWSER_TEST": "1",
+      "FE_EXTERNAL_PMS_BLOCKED_BROWSER_TEST": "1",
+      "FE_PMS_HOLDS_BROWSER_TEST": "1",
+      "FE_STAY_STAGE_BROWSER_TEST": "1",
+      "FE_OVERDUE_CHECKOUT_BROWSER_TEST": "1",
+      "FE_GUEST_IDENTITY_CONSOLE_BROWSER_TEST": "1",
+      "FE_BUTTON_LAYOUT_BROWSER_TEST": "1",
+      "FE_STAY_PANEL_LAYOUT_BROWSER_TEST": "1",
+      "FE_SUBSCRIPTION_GATE_BROWSER_TEST": "1",
+      "FE_SESSION_RECOVERY_CONSOLE_BROWSER_TEST": "1",
+      "FE_ACCESS_REFRESH_CONSOLE_BROWSER_TEST": "1"
+    },
+    "fixture": "synthetic-http"
+  },
+  "component-pwa": {
+    "tier": "component",
+    "apps": ["pwa"],
+    "files": [
+      "tooling/verification/checkin-declaration-browser.test.mjs",
+      "tooling/verification/citizen-camera-browser.test.mjs",
+      "tooling/verification/hotel-qr-browser.test.mjs",
+      "tooling/verification/pwa-session-browser.test.mjs",
+      "tooling/verification/pwa-housekeeping-browser.test.mjs",
+      "tooling/verification/pwa-request-media-browser.test.mjs",
+      "tooling/verification/pwa-chat-media-browser.test.mjs",
+      "tooling/verification/pwa-order-recovery-browser.test.mjs",
+      "tooling/verification/pwa-checkout-chat-browser.test.mjs",
+      "tooling/verification/pwa-message-notifications-browser.test.mjs",
+      "tooling/verification/pwa-web-push-browser.test.mjs",
+      "tooling/verification/not-found-pwa-browser.test.mjs"
+    ],
+    "env": {
+      "FE_GUEST_SESSION_BROWSER_TEST": "1",
+      "FE_GUEST_MESSAGE_NOTIFICATIONS_TEST": "1",
+      "FE_GUEST_WEB_PUSH_TEST": "1",
+      "FE_CHECKIN_BROWSER_TEST": "1",
+      "FE_HOUSEKEEPING_BROWSER_TEST": "1",
+      "FE_REQUEST_MEDIA_BROWSER_TEST": "1",
+      "FE_CHAT_MEDIA_BROWSER_TEST": "1",
+      "FE_ORDER_RECOVERY_BROWSER_TEST": "1",
+      "FE_CHECKOUT_CHAT_BROWSER_TEST": "1",
+      "FE_NOT_FOUND_PWA_BROWSER_TEST": "1"
+    },
+    "fixture": "synthetic-http"
+  },
+  "journey-pwa": {
+    "tier": "journey",
+    "apps": ["pwa"],
+    "files": ["tooling/verification/pwa-smoke-live.test.ts"],
+    "fullFiles": ["tooling/verification/pwa-live.test.ts"],
+    "fixture": "disposable-backend"
+  },
+  "journey-extension": {
+    "tier": "journey",
+    "apps": ["extension"],
+    "files": ["tooling/verification/login-extension-live.test.ts"],
+    "fixture": "disposable-backend"
+  },
+  "journey-console": {
+    "tier": "journey",
+    "apps": ["console"],
+    "files": [
+      "tooling/verification/console-smoke-live.test.ts",
+      "tooling/verification/owner-account-live.test.ts",
+      "tooling/verification/console-account-choice-live.test.ts",
+      "tooling/verification/dashboard-alerts-live.test.ts"
+    ],
+    "fixture": "disposable-backend"
+  },
+  "development-pwa": {
+    "tier": "diagnostic",
+    "apps": ["pwa"],
+    "files": ["tooling/verification/pwa-development-live.test.ts"],
+    "reason": "Development HMR diagnostic; production journeys are required in CI."
+  },
+  "diagnostic-pms-jev": {
+    "tier": "diagnostic",
+    "apps": ["extension"],
+    "files": [
+      "tooling/verification/pms-jev-benchmark/jev-live.test.ts",
+      "tooling/verification/pms-jev-benchmark/jev-recipe-live.test.ts"
+    ],
+    "reason": "Live Jev run on the third-party KiotViet test shop with a model-backed StayFlow backend; the offline benchmark is the CI gate."
+  },
+  "component-mobile": {
+    "tier": "component",
+    "apps": ["mobile"],
+    "files": [
+      "tooling/verification/mobile-chat-browser.test.mjs",
+      "tooling/verification/mobile-channel-access-browser.test.mjs",
+      "tooling/verification/mobile-resume-browser.test.mjs"
+    ],
+    "fixture": "synthetic-http"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "screen": "LOGIN",
+  "summary": "KiotViet Hotel sign-in form (shop, user, password; Quản lý / Lễ tân).",
+  "targets": [
+    {
+      "label": "Sign in to management",
+      "role": "button",
+      "name": "Quản lý"
+    },
+    {
+      "label": "Sign in to reception",
+      "role": "button",
+      "name": "Lễ tân"
+    },
+    {
+      "label": "Register link",
+      "role": "link",
+      "name": "Đăng ký ngay"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "hotel",
+      "value": "sign-in shop field label",
+      "text": "Tên gian hàng"
+    }
+  ]
+}

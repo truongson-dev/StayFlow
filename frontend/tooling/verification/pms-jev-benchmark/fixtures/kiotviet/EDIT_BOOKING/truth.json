@@ -1,0 +1,38 @@
+{
+  "screen": "EDIT_BOOKING",
+  "summary": "Reception booking tab \"EXE802 - Executive\" for DP000014 (nothing saved).",
+  "targets": [
+    {
+      "label": "Booking code",
+      "role": "generic",
+      "name": "DP000014"
+    },
+    {
+      "label": "Save (never pressed)",
+      "role": "button",
+      "name": "Lưu"
+    },
+    {
+      "label": "Add surcharge",
+      "role": "link",
+      "name": " Phụ thu"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "stay",
+      "value": "DP000014",
+      "text": "DP000014"
+    },
+    {
+      "kind": "room",
+      "value": "EXE802",
+      "text": "EXE802 - Executive"
+    },
+    {
+      "kind": "roomType",
+      "value": "Executive (1 room)",
+      "text": "Executive (1)"
+    }
+  ]
+}

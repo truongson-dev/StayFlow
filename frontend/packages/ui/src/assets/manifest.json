@@ -1,0 +1,137 @@
+{
+  "fileId": "cecee76f-984b-8081-8008-9afb55fca645",
+  "pageId": "cecee76f-984b-8081-8008-9afb55fca646",
+  "scope": "Six complete outermost grouped artwork assets; repeated brand/wave copies share one asset. No individual icons, paths, hidden layers or source backups.",
+  "normalization": "Removed only repeated top-level shape groups already nested inside the retained outer root; the complete root subtree is unchanged.",
+  "files": [
+    {
+      "file": "brand/di-d-brand.svg",
+      "module": "brand/di-d-brand.ts",
+      "export": "diDBrandAsset",
+      "sourceShapeId": "e2399e04-c59c-8048-8008-9b4101389169",
+      "sourceName": "DiD brand symbol / SVG artwork",
+      "sourceScreenId": "6293b295-59d2-80fa-8008-9b3730b048cf",
+      "sourceScreen": "E20 / Đăng nhập",
+      "sha256": "01051c94c77d84491e99df57134c805e22248298b946004b20d6c7ac969c6c66",
+      "width": 39.0,
+      "height": 39.0,
+      "viewBox": "1217 114.5 39 39",
+      "removedDuplicateRootGroups": 3
+    },
+    {
+      "file": "illustrations/auth-wave.svg",
+      "module": "illustrations/auth-wave.ts",
+      "export": "e20WaveAsset",
+      "sourceShapeId": "b639b247-8d8d-809d-8008-9b55965dd1d0",
+      "sourceName": "Artwork / Astra revised E20 wave",
+      "sourceScreenId": "6293b295-59d2-80fa-8008-9b3730b048cf",
+      "sourceScreen": "E20 / Đăng nhập",
+      "sha256": "266b5ef301b03f9f831396634f6a655832f4b05e893c91ef570431d533be0c46",
+      "width": 312.0,
+      "height": 66.759,
+      "viewBox": "1199 155 312 66.759",
+      "removedDuplicateRootGroups": 39,
+      "removedChildGroups": ["b639b247-8d8d-809d-8008-9b55966f47d9"]
+    },
+    {
+      "file": "illustrations/reception.svg",
+      "module": "illustrations/reception.ts",
+      "export": "e20ReceptionAsset",
+      "sourceShapeId": "b639b247-8d8d-809d-8008-9b55a8b7768b",
+      "sourceName": "Artwork / Astra revised reception",
+      "sourceScreenId": "6293b295-59d2-80fa-8008-9b3730b048cf",
+      "sourceScreen": "E20 / Đăng nhập",
+      "sha256": "635475a2501190e4023263c36f68cfc529dabe5e655c7519f251992c7e7237c0",
+      "width": 190.0,
+      "height": 98.0,
+      "viewBox": "1208.5 711.759 190 98",
+      "removedDuplicateRootGroups": 37
+    },
+    {
+      "file": "illustrations/password-recovery.svg",
+      "module": "illustrations/password-recovery.ts",
+      "export": "e22RecoveryAsset",
+      "sourceShapeId": "b639b247-8d8d-809d-8008-9b6926077cbf",
+      "sourceName": "E22 / Astra recovery",
+      "sourceScreenId": "6293b295-59d2-80fa-8008-9b3805f7a291",
+      "sourceScreen": "E22 / Quên mật khẩu?",
+      "sha256": "1260d62017be641b7cf31e18e326d4dec56db0a875289975c65bdba74d12711c",
+      "width": 146.0,
+      "height": 101.0,
+      "viewBox": "2130 709 146 101",
+      "removedDuplicateRootGroups": 23
+    },
+    {
+      "file": "illustrations/success-confetti.svg",
+      "module": "illustrations/success-confetti.ts",
+      "export": "e25ConfettiAsset",
+      "sourceShapeId": "b639b247-8d8d-809d-8008-9b6f43602a12",
+      "sourceName": "E25 / Astra confetti",
+      "sourceScreenId": "b639b247-8d8d-809d-8008-9b6ef43808cc",
+      "sourceScreen": "E25 / Mật khẩu đã được cập nhật",
+      "sha256": "bbc9f9f3bfe20b71303a94178ae7e54d62fec5b5233266b9195321b001063b62",
+      "width": 180.0,
+      "height": 110.0,
+      "viewBox": "3864.5 224 180 110",
+      "removedDuplicateRootGroups": 5
+    },
+    {
+      "file": "illustrations/empty-desk.svg",
+      "module": "illustrations/empty-desk.ts",
+      "export": "e25EmptyDeskAsset",
+      "sourceShapeId": "b639b247-8d8d-809d-8008-9b6f43fe48dc",
+      "sourceName": "E25 / Astra empty desk",
+      "sourceScreenId": "b639b247-8d8d-809d-8008-9b6ef43808cc",
+      "sourceScreen": "E25 / Mật khẩu đã được cập nhật",
+      "sha256": "20f7dbee69aa65a1b42d096b2aebf2b42d6fdbc740b109efd65edc2038aaa9c6",
+      "width": 180.0,
+      "height": 120.0,
+      "viewBox": "3818 684 180 120",
+      "removedDuplicateRootGroups": 26
+    }
+  ],
+  "screens": [
+    {
+      "id": "6293b295-59d2-80fa-8008-9b3730b048cf",
+      "name": "E20 / Đăng nhập",
+      "width": 310,
+      "height": 760,
+      "assets": ["diDBrandAsset", "authWaveAsset", "e20ReceptionAsset"]
+    },
+    {
+      "id": "6293b295-59d2-80fa-8008-9b3786cff602",
+      "name": "E21 / Xác thực đăng nhập",
+      "width": 309,
+      "height": 760,
+      "assets": ["diDBrandAsset", "authWaveAsset"]
+    },
+    {
+      "id": "6293b295-59d2-80fa-8008-9b3805f7a291",
+      "name": "E22 / Quên mật khẩu?",
+      "width": 310,
+      "height": 760,
+      "assets": ["diDBrandAsset", "authWaveAsset", "e22RecoveryAsset"]
+    },
+    {
+      "id": "b639b247-8d8d-809d-8008-9b6aae574820",
+      "name": "E23 / Xác minh khôi phục mật khẩu",
+      "width": 309,
+      "height": 760,
+      "assets": ["diDBrandAsset", "authWaveAsset"]
+    },
+    {
+      "id": "b639b247-8d8d-809d-8008-9b6cd2085edc",
+      "name": "E24 / Đặt mật khẩu mới / matching draft",
+      "width": 310,
+      "height": 760,
+      "assets": ["diDBrandAsset", "authWaveAsset"]
+    },
+    {
+      "id": "b639b247-8d8d-809d-8008-9b6ef43808cc",
+      "name": "E25 / Mật khẩu đã được cập nhật",
+      "width": 309,
+      "height": 760,
+      "assets": ["diDBrandAsset", "authWaveAsset", "e25ConfettiAsset", "e25EmptyDeskAsset"]
+    }
+  ]
+}

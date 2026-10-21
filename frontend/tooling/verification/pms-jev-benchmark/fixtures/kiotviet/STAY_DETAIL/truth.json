@@ -1,0 +1,48 @@
+{
+  "screen": "STAY_DETAIL",
+  "summary": "Reception room EXE802 detail popup for the checked-in stay DP000014.",
+  "targets": [
+    {
+      "label": "Edit booking",
+      "role": "button",
+      "name": "Sửa đặt phòng"
+    },
+    {
+      "label": "Check out",
+      "role": "button",
+      "name": "Trả phòng"
+    },
+    {
+      "label": "Close detail",
+      "role": "button",
+      "name": "Đóng"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "room",
+      "value": "EXE802",
+      "text": "Chi tiết EXE802"
+    },
+    {
+      "kind": "roomType",
+      "value": "Executive",
+      "text": "Executive"
+    },
+    {
+      "kind": "status",
+      "value": "EXE802 occupied",
+      "text": "Đang sử dụng"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000014",
+      "text": "DP000014"
+    },
+    {
+      "kind": "stay",
+      "value": "DP000014 length",
+      "text": "1 ngày 12 giờ"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+.actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borderColor);
+  background: var(--background);
+}
+
+/* The centred layout sets its actions apart by space alone. */
+.plainActions {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.actions:empty {
+  display: none;
+}
+
+/* A sheet docks to the bottom edge of a narrow screen; the dialog's own inline geometry reads these properties. */
+@media (max-width: 560px) {
+  .sheet {
+    --di-dialog-margin: auto 0 0;
+    --di-dialog-radius: 16px 16px 0 0;
+    --di-dialog-width: 100vw;
+    --di-dialog-max-width: 100vw;
+  }
+
+  /* The grab handle tells a docked sheet apart from a centred dialog. */
+  .sheet::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: var(--borderColor);
+  }
+}

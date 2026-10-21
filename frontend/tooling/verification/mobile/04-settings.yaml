@@ -1,0 +1,82 @@
+appId: com.diid.stayflow
+name: Preferences and sign-out
+---
+- runScript: helpers/locale.js
+- launchApp:
+    clearState: false
+- tapOn: ${output.ui.settings}
+- tapOn: ${output.ui.language}
+- assertVisible: ${output.languageLabel}
+- tapOn: ${output.languageLabel}
+- assertVisible: ${output.ui.language}
+- tapOn: ${output.ui.close}
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible: ${output.ui.tasks}
+- tapOn: ${output.ui.endShift}
+- tapOn: ${output.ui.confirmEndShift}
+- extendedWaitUntil:
+    visible: ${output.ui.shift}
+    timeout: 30000
+- assertNotVisible: ${output.ui.tasks}
+- assertNotVisible: ${output.ui.channels}
+- assertNotVisible: Giữ để nói
+- assertNotVisible: ${output.ui.networkError}
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ${output.ui.shift}
+    timeout: 30000
+- assertNotVisible: ${output.ui.tasks}
+- assertNotVisible: ${output.ui.channels}
+- assertNotVisible: Giữ để nói
+- assertNotVisible: ${output.ui.networkError}
+# Resume from background must not restore the previous operational workspace.
+- pressKey: Home
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ${output.ui.shift}
+    timeout: 30000
+- assertNotVisible: ${output.ui.tasks}
+- assertNotVisible: ${output.ui.channels}
+- assertNotVisible: ${output.ui.networkError}
+- takeScreenshot: 04-off-duty-after-resume
+# Re-entering a shift unlocks work; ending it again closes the same gate.
+- tapOn: ${output.hours}
+- tapOn:
+    id: work-shift-start
+- extendedWaitUntil:
+    visible: ${output.ui.tasks}
+    timeout: 30000
+- tapOn: ${output.ui.endShift}
+- tapOn: ${output.ui.confirmEndShift}
+- extendedWaitUntil:
+    visible: ${output.ui.shift}
+    timeout: 30000
+- assertNotVisible: ${output.ui.channels}
+- assertNotVisible: ${output.ui.tasks}
+- tapOn: ${output.ui.settings}
+- scrollUntilVisible:
+    element:
+      text: ${output.ui.logout}
+    direction: DOWN
+- tapOn: ${output.ui.logout}
+- tapOn: ${output.ui.confirmLogout}
+- extendedWaitUntil:
+    visible:
+      id: sign-in-email
+    timeout: 30000
+- assertVisible: ${output.ui.signIn}
+- assertVisible: ${output.languageLabel}
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    id: sign-in-email
+- assertNotVisible: ${output.ui.tasks}
+- assertNotVisible: ${output.ui.channels}
+- assertNotVisible: Giữ để nói
+- takeScreenshot: 04-settings

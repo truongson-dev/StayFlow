@@ -1,0 +1,110 @@
+{
+  "screen": "ROOMS",
+  "summary": "Hạng phòng & Phòng, tab Phòng: room grid with type, floor, prices, status (first 10 rows rendered).",
+  "targets": [
+    {
+      "label": "Create room",
+      "role": "button",
+      "name": "Tạo mới"
+    },
+    {
+      "label": "Export rooms",
+      "role": "button",
+      "name": " Xuất file"
+    },
+    {
+      "label": "Tab \"Hạng phòng\"",
+      "role": "generic",
+      "name": "",
+      "text": "Hạng phòng",
+      "ancestorRoles": ["generic", "generic", "list", "listitem"]
+    }
+  ],
+  "facts": [
+    {
+      "kind": "room",
+      "value": "EXE804",
+      "text": "EXE804"
+    },
+    {
+      "kind": "room",
+      "value": "EXE803",
+      "text": "EXE803"
+    },
+    {
+      "kind": "room",
+      "value": "EXE802",
+      "text": "EXE802"
+    },
+    {
+      "kind": "room",
+      "value": "EXE801",
+      "text": "EXE801"
+    },
+    {
+      "kind": "room",
+      "value": "DLX604",
+      "text": "DLX604"
+    },
+    {
+      "kind": "room",
+      "value": "DLX603",
+      "text": "DLX603"
+    },
+    {
+      "kind": "room",
+      "value": "DLX602",
+      "text": "DLX602"
+    },
+    {
+      "kind": "room",
+      "value": "DLX601",
+      "text": "DLX601"
+    },
+    {
+      "kind": "room",
+      "value": "SUP404",
+      "text": "SUP404"
+    },
+    {
+      "kind": "room",
+      "value": "SUP403",
+      "text": "SUP403"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 8",
+      "text": "Tầng 8"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 6-7",
+      "text": "Tầng 6-7"
+    },
+    {
+      "kind": "floor",
+      "value": "Tầng 4-5",
+      "text": "Tầng 4-5"
+    },
+    {
+      "kind": "roomType",
+      "value": "Executive",
+      "text": "Executive"
+    },
+    {
+      "kind": "roomType",
+      "value": "Deluxe",
+      "text": "Deluxe"
+    },
+    {
+      "kind": "roomType",
+      "value": "Superior",
+      "text": "Superior"
+    },
+    {
+      "kind": "status",
+      "value": "rooms in business",
+      "text": "Đang kinh doanh"
+    }
+  ]
+}
