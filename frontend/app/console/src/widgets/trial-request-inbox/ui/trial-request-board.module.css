@@ -1,0 +1,44 @@
+.common {
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.cardGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--desktopDivider);
+  padding-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .common {
+    flex: 1;
+    min-width: 0;
+  }
+  .refresh {
+    flex-shrink: 0;
+  }
+  .refreshLabel {
+    display: none;
+  }
+  .cardFooter {
+    padding-top: 8px;
+  }
+}

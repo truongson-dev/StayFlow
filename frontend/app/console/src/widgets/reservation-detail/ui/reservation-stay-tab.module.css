@@ -1,0 +1,117 @@
+.stay {
+  --stay-divider: color-mix(in srgb, var(--operationsCardBorderThemed) 65%, var(--background));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The status pills and the stay action share one row: the action is pushed to the far end, and the row wraps it onto
+   its own line only when the pills leave no room. */
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: 2px;
+}
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--color);
+}
+.date + .date {
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--stay-divider);
+}
+.dateLabel,
+.label,
+.empty {
+  color: var(--muted);
+}
+.dateValue {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* A ghost action keeps its own 12px padding for the hit area and hover fill; pulling it past the edge puts its text,
+   not its padding, flush with the content edge. The block margin keeps the 40px hit area from stretching the row. */
+.edgeAction {
+  display: inline-flex;
+  margin-inline: auto -12px;
+  margin-block: -8px;
+}
+.edgeRow {
+  margin-inline: -12px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row,
+.occupant {
+  padding-block: 12px;
+  border-top: 1px solid var(--stay-divider);
+  font-size: 14px;
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.label {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.label::after {
+  content: ':';
+}
+.value,
+.figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--color);
+}
+.figure {
+  font-weight: 700;
+}
+/* Two columns: who (label and name) and the action. The name wraps inside its own column, under the label when the
+   panel is narrow, so it never pushes the action out of the row. */
+.occupant {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-width: 0;
+}
+.name {
+  flex: 1 1 9em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color);
+}
+.bookingRow {
+  padding-block: 6px;
+  border-top: 1px solid var(--stay-divider);
+}
+.chevron {
+  display: inline-flex;
+  margin-inline-start: auto;
+}

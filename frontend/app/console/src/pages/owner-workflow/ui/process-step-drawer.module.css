@@ -1,0 +1,105 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  min-width: 0;
+}
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.late {
+  color: var(--desktopDangerText);
+  font-size: 12px;
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.bar i {
+  flex-basis: 0;
+  min-width: 4px;
+}
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.legend strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.bar [data-tone='good'],
+.legend [data-tone='good'] {
+  background: var(--tone-good);
+}
+.bar [data-tone='watch'],
+.legend [data-tone='watch'] {
+  background: var(--tone-watch);
+}
+.bar [data-tone='warn'],
+.legend [data-tone='warn'] {
+  background: var(--tone-warn);
+}
+.bar [data-tone='bad'],
+.legend [data-tone='bad'] {
+  background: var(--tone-bad);
+}
+.mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+.mark span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.mark button {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.visits {
+  display: flex;
+  flex-direction: column;
+}

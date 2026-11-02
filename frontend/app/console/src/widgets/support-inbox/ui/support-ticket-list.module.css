@@ -1,0 +1,64 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+.ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--desktopDivider);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--color);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.ticket:hover {
+  background: var(--backgroundHover);
+}
+.ticket[aria-pressed='true'] {
+  background: var(--subtle);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.ticket:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.meta > :first-child {
+  justify-self: start;
+}
+.meta > :nth-child(2) {
+  justify-self: center;
+}
+.meta > :last-child {
+  justify-self: end;
+}
+@container (max-width: 300px) {
+  .meta {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .meta > :nth-child(2) {
+    justify-self: end;
+  }
+  .meta > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

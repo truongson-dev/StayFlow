@@ -1,0 +1,732 @@
+.toneScale {
+  --tone-good: var(--desktopSuccessText);
+  --tone-watch: var(--mobileWarningText);
+  --tone-warn: var(--desktopWarningText);
+  --tone-bad: var(--desktopDangerText);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.headline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.liveBadge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.headerControls {
+  display: flex;
+  margin-inline-start: auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.period {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 8px;
+  background: var(--background);
+}
+.period > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-left: 1px solid var(--desktopBorder);
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+}
+.period > :first-child {
+  border-left: 0;
+}
+.period button[aria-pressed='true'] {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  font-weight: 600;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+}
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.panelTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.panelTitle h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+/* Steps over their standard, beside the title: a warn-tinted button that opens the slowest steps. */
+.slowPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--tone-warn) 30%, var(--background));
+  border-radius: 999px;
+  color: var(--tone-warn);
+  background: color-mix(in srgb, var(--tone-warn) 10%, var(--background));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.slowPill:hover {
+  background: color-mix(in srgb, var(--tone-warn) 18%, var(--background));
+}
+.slowPill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.panelTitle h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.panelControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detailPane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 16px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  color: var(--color);
+  font-size: 12px;
+  list-style: none;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.legend i[data-tone='active'] {
+  background: var(--primary);
+}
+.legend i[data-tone='passed'] {
+  background: var(--desktopBorderHover);
+}
+.legend i[data-tone='complete'] {
+  background: var(--desktopSuccessText);
+}
+.legend i[data-tone='missing'] {
+  background: var(--desktopDangerText);
+}
+.picker {
+  min-width: 180px;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+}
+.bullet {
+  display: flex;
+  width: 96px;
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      color-mix(in srgb, var(--muted) 70%, transparent) calc(50% - 0.5px) calc(50% + 0.5px),
+      transparent calc(50% + 0.5px)
+    ),
+    color-mix(in srgb, var(--muted) 14%, transparent);
+}
+.bullet i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--muted);
+}
+.bullet[data-tone='good'] i {
+  background: var(--tone-good);
+}
+.bullet[data-tone='watch'] i {
+  background: var(--tone-watch);
+}
+.bullet[data-tone='warn'] i {
+  background: var(--tone-warn);
+}
+.bullet[data-tone='bad'] i {
+  background: var(--tone-bad);
+}
+/* Cases late right now: the one list that asks for action, so it is the only red block on the page. */
+.attention {
+  display: grid;
+  gap: 8px;
+}
+.attention h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.attention ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attention button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--desktopDangerText) 24%, var(--background));
+  border-radius: 10px;
+  color: inherit;
+  background: color-mix(in srgb, var(--desktopDangerText) 6%, var(--background));
+  text-align: left;
+  cursor: pointer;
+}
+.attentionMain,
+.attentionWait {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+}
+.attentionMain small,
+.attentionWait small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attentionWait {
+  flex: none;
+  justify-items: end;
+}
+.attentionWait b {
+  color: var(--desktopDangerText);
+  font-size: 15px;
+}
+.attentionMore {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* A stage on the process line: the number of cases it holds, large;
+ colour only while some of them are late. */
+.stageFigure {
+  --figure-ink: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-bottom: 6px;
+  line-height: 1.2;
+}
+.stageFigure[data-tone='good'] {
+  --figure-ink: var(--tone-good);
+}
+.stageFigure[data-tone='watch'] {
+  --figure-ink: var(--tone-watch);
+}
+.stageFigure[data-tone='warn'] {
+  --figure-ink: var(--tone-warn);
+}
+.stageFigure[data-tone='bad'] {
+  --figure-ink: var(--tone-bad);
+}
+/* Finished next to running, tinted with the stage's colour so the number reads as part of the stage. */
+.stageCounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--figure-ink) 35%, transparent);
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--figure-ink) 10%, transparent);
+  font-size: 12px;
+  text-align: center;
+}
+.stageCounts b {
+  color: var(--figure-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.stageCounts i {
+  font-style: normal;
+}
+.stageFigure[data-zero='true'] .stageCounts b {
+  color: var(--muted);
+  font-weight: 600;
+}
+.stageFigure em {
+  color: var(--figure-ink);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+/* Beside the process line: ring of cases and slow steps in one card. */
+.overview {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  min-width: 0;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+}
+.overviewSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-top: 1px solid var(--desktopBorder);
+}
+.overviewSection:first-child {
+  border-top: 0;
+}
+.overviewSection h2,
+.overviewSection h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.overviewHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.overviewLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  color: var(--primary);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ringBox {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.ring {
+  flex: none;
+  width: 116px;
+  height: 116px;
+}
+.ring circle {
+  fill: none;
+  stroke-width: 14;
+}
+.ringTrack {
+  stroke: var(--desktopGrid);
+}
+.ringArc {
+  stroke: var(--muted);
+}
+.ringArc[data-tone='good'],
+.ringLegend i[data-tone='good'] {
+  stroke: var(--tone-good);
+  background: var(--tone-good);
+}
+.ringArc[data-tone='watch'],
+.ringLegend i[data-tone='watch'] {
+  stroke: var(--tone-watch);
+  background: var(--tone-watch);
+}
+.ringArc[data-tone='warn'],
+.ringLegend i[data-tone='warn'] {
+  stroke: var(--tone-warn);
+  background: var(--tone-warn);
+}
+.ringArc[data-tone='bad'],
+.ringLegend i[data-tone='bad'] {
+  stroke: var(--tone-bad);
+  background: var(--tone-bad);
+}
+.ringArc[data-tone='done'],
+.ringLegend i[data-tone='done'] {
+  stroke: var(--primary);
+  background: var(--primary);
+}
+.ringLegend i[data-tone='none'] {
+  background: var(--muted);
+}
+.ringTotal {
+  fill: var(--color);
+  font-size: 18px;
+  font-weight: 700;
+}
+.ringLabel {
+  fill: var(--muted);
+  font-size: 7px;
+}
+.ringLegend {
+  display: grid;
+  flex: 1 1 100px;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+.ringLegend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ringLegend li > span {
+  flex: 1;
+  min-width: 0;
+}
+.ringLegend i {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+/* One row per step reading: its word, a bar as long as its share of the steps, and its count. */
+.stepReadings {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+.stepReadings li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: 12px;
+}
+.stepReadings strong {
+  text-align: right;
+}
+.readingTrack {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+.readingTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.readingTrack i[data-tone='good'] {
+  background: var(--tone-good);
+}
+.readingTrack i[data-tone='watch'] {
+  background: var(--tone-watch);
+}
+.readingTrack i[data-tone='warn'] {
+  background: var(--tone-warn);
+}
+.readingTrack i[data-tone='bad'] {
+  background: var(--tone-bad);
+}
+.readingTrack i[data-tone='none'] {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+/* The colour key under the busy-hours chart. */
+.barLegend i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.barLegend i[data-tone='good'] {
+  background: var(--tone-good);
+}
+.barLegend i[data-tone='watch'] {
+  background: var(--tone-watch);
+}
+.barLegend i[data-tone='warn'] {
+  background: var(--tone-warn);
+}
+.barLegend i[data-tone='bad'] {
+  background: var(--tone-bad);
+}
+.barLegend i[data-tone='none'] {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.barLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+.barLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Cases by the hour they started: bars grow from the baseline, each stacked by tone. */
+.loadChart {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 128px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.loadChart li {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 32px;
+  border-radius: 4px;
+  outline-offset: 2px;
+}
+.loadColumn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.loadColumn > i {
+  flex-basis: 0;
+}
+.loadStack {
+  display: flex;
+  flex-basis: 0;
+  flex-direction: column-reverse;
+  min-height: 3px;
+  overflow: hidden;
+  border-radius: 3px 3px 0 0;
+}
+.loadStack i {
+  display: block;
+  flex-basis: 0;
+  background: var(--muted);
+}
+.loadChart li:hover .loadStack,
+.loadChart li:focus-visible .loadStack,
+.loadChart li[data-peak='true'] .loadStack {
+  filter: saturate(1.25);
+}
+.loadChart li:not(:hover):not(:focus-visible):not([data-peak='true']) .loadStack {
+  opacity: 0.85;
+}
+.loadStack i[data-tone='good'] {
+  background: var(--tone-good);
+}
+.loadStack i[data-tone='watch'] {
+  background: var(--tone-watch);
+}
+.loadStack i[data-tone='warn'] {
+  background: var(--tone-warn);
+}
+.loadStack i[data-tone='bad'] {
+  background: var(--tone-bad);
+}
+.loadStack i[data-tone='none'] {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.loadChart li > span {
+  /* The 24 columns are narrower than their hour label, which is spread over the empty columns beside it. */
+  height: 14px;
+  margin-inline: -6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+}
+.quiet {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* The list of cases: a coloured dot before each case code. */
+.caseDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.caseDot[data-state='running'] {
+  background: var(--primary);
+}
+.caseDot[data-state='late'] {
+  background: var(--tone-bad);
+}
+.caseDot[data-state='aborted'] {
+  background: var(--tone-warn);
+}
+.caseDot[data-state='done'] {
+  background: var(--tone-good);
+}
+.stageWord {
+  color: var(--figure-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+/* The colour scale of the process line, said in words once above it. */
+.toneLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  list-style: none;
+}
+.toneLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.toneLegend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.toneLegend i[data-tone='good'] {
+  background: var(--tone-good);
+}
+.toneLegend i[data-tone='watch'] {
+  background: var(--tone-watch);
+}
+.toneLegend i[data-tone='warn'] {
+  background: var(--tone-warn);
+}
+.toneLegend i[data-tone='bad'] {
+  background: var(--tone-bad);
+}
+/* What a stage's steps say about time: its slowest step, then that step's mean against its standard. */
+.stageTime {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  max-width: 100%;
+  font-size: 12px;
+  text-align: center;
+}
+.stageTime strong {
+  max-width: 100%;
+  color: var(--color);
+  overflow-wrap: anywhere;
+}
+.stageTime b {
+  color: var(--figure-ink);
+  font-size: 14px;
+}
+.stageTime small {
+  color: var(--muted);
+  font-size: 11px;
+}
+/* Something the page could not show, said plainly instead of leaving a blank. */
+.notice {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--mobileWarningText) 40%, var(--desktopBorder));
+  border-radius: 8px;
+  color: var(--color);
+  background: color-mix(in srgb, var(--mobileWarningText) 8%, transparent);
+  font-size: 13px;
+}
+/* The whole drawing in the process line's card: zoom controls above it, the board scrolling only inside itself. */
+.fullMap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.fullMapBoard {
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+}
+.period button:disabled {
+  opacity: 0.4;
+}

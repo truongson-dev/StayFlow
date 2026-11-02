@@ -1,0 +1,109 @@
+/* Opt-in media motion contract. This page owns choreography, widgets keep their layout.
+   No wheel listener, added scroll distance, animation runtime or content gate.
+   Static is the default on touch, reduced motion and browsers without view timelines. */
+.root {
+  min-width: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .root [data-scroll-motion] {
+      animation-name: enter-depth;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 42%;
+      transform-origin: center;
+    }
+    .root [data-scroll-motion='from-left'] {
+      animation-name: enter-left;
+    }
+    .root [data-scroll-motion='from-right'] {
+      animation-name: enter-right;
+    }
+    .root [data-scroll-motion='horizontal'] {
+      animation-name: travel-right;
+      animation-range: entry 0% cover 40%;
+    }
+    .root [data-motion-order='1'] {
+      animation-range: entry 0% cover 46%;
+    }
+    .root [data-motion-order='2'] {
+      animation-range: entry 0% cover 52%;
+    }
+    /* Interacting always wins over presentation: controls and a playing video stay still. */
+    .root [data-scroll-motion]:focus-within,
+    .root [data-scroll-motion]:has(iframe) {
+      animation: none;
+    }
+  }
+}
+
+/* Smaller screens keep only a short lift, with no horizontal sweep or perspective. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @media (max-width: 63.99rem), (pointer: coarse) {
+      .root [data-scroll-motion] {
+        animation: enter-mobile linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 30%;
+      }
+      .root [data-scroll-motion]:focus-within,
+      .root [data-scroll-motion]:has(iframe) {
+        animation: none;
+      }
+    }
+  }
+}
+@keyframes enter-mobile {
+  from {
+    opacity: 0.8;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes enter-left {
+  from {
+    opacity: 0.6;
+    transform: perspective(1400px) translate3d(-80px, 24px, 0) rotateY(7deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+@keyframes enter-right {
+  from {
+    opacity: 0.6;
+    transform: perspective(1400px) translate3d(80px, 24px, 0) rotateY(-7deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+@keyframes enter-depth {
+  from {
+    opacity: 0.65;
+    transform: perspective(1200px) translate3d(0, 40px, 0) rotateX(9deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+@keyframes travel-right {
+  from {
+    opacity: 0.5;
+    transform: perspective(1400px) translate3d(-120px, 0, 0) rotateY(9deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}

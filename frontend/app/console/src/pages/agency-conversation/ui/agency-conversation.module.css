@@ -1,0 +1,52 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: max(380px, calc(100dvh - var(--thread-top, 160px) - 16px));
+  border: 1px solid var(--desktopDivider);
+  border-radius: 12px;
+  background: var(--surfaceWhiteThemed);
+  overflow: hidden;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--desktopDivider);
+  flex-shrink: 0;
+}
+.messages {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.footer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 12px 20px;
+  gap: 8px;
+  border-top: 1px solid var(--desktopDivider);
+}
+@media (max-width: 480px) {
+  .header,
+  .messages {
+    padding: 12px;
+  }
+  .footer {
+    padding: 10px 12px;
+  }
+}

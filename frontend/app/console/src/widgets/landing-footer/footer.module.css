@@ -1,0 +1,230 @@
+/* Footer in the enterprise layout: brand block beside four link columns, a row of stable company contact details,
+   then the company line with the staff app stores. Rows are set apart by space and one faint rule each.
+   The footer is dark in both themes, so every color below is a light "on-strong" tone. */
+
+:global(.website-shell) .footer-shell.footer-shell {
+  background: var(--marketing-footer);
+}
+
+:global(.website-shell) .footer-main.footer-main {
+  display: grid;
+  gap: 3rem;
+  padding-block: 4rem 3rem;
+}
+
+@media (min-width: 64rem) {
+  :global(.website-shell) .footer-main.footer-main {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 4rem;
+    padding-block: 4.5rem 3.5rem;
+  }
+}
+
+:global(.website-shell) .footer-brand.footer-brand {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+:global(.website-shell) .footer-brand-desc.footer-brand-desc {
+  max-width: 24rem;
+  color: var(--marketing-on-strong-soft);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+/* Social links are round icon buttons; the label is their accessible name. */
+:global(.website-shell) .footer-socials.footer-socials {
+  display: flex;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+}
+
+:global(.website-shell) .footer-social-link.footer-social-link {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--marketing-on-strong) 10%, transparent);
+  color: var(--marketing-on-strong);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s;
+}
+
+:global(.website-shell) .footer-social-icon.footer-social-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+:global(.website-shell) .footer-columns.footer-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+  align-content: start;
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .footer-columns.footer-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+:global(.website-shell) .footer-column-title.footer-column-title {
+  color: var(--marketing-on-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+:global(.website-shell) .footer-column-list.footer-column-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Contact details: compact email beside a wider address on large screens, stacked on phones. */
+:global(.website-shell) .footer-contact.footer-contact {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding-block: 2rem;
+  border-top: 1px solid color-mix(in srgb, var(--marketing-on-strong) 12%, transparent);
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .footer-contact.footer-contact {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2rem;
+  }
+}
+
+:global(.website-shell) .footer-contact-item.footer-contact-item {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+
+:global(.website-shell) .footer-contact-label.footer-contact-label {
+  color: var(--marketing-on-strong-soft);
+  font-size: 0.8125rem;
+}
+
+:global(.website-shell) .footer-contact-value.footer-contact-value {
+  margin: 0;
+  color: var(--marketing-on-strong);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+:global(.website-shell) .footer-bottom.footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block: 1.5rem 2rem;
+  border-top: 1px solid color-mix(in srgb, var(--marketing-on-strong) 12%, transparent);
+  color: var(--marketing-on-strong-soft);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* The floating Zalo and back-to-top buttons sit in the bottom-right corner, so the row keeps clear of them. */
+@media (min-width: 64rem) {
+  :global(.website-shell) .footer-bottom.footer-bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline-end: 5.5rem;
+  }
+}
+
+:global(.website-shell) .footer-company.footer-company {
+  color: var(--marketing-on-strong);
+  font-weight: 600;
+}
+
+:global(.website-shell) .footer-apps.footer-apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+}
+
+:global(.website-shell) .footer-apps-label.footer-apps-label {
+  margin-inline-end: 0.25rem;
+}
+
+:global(.website-shell) .footer-chip.footer-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--marketing-on-strong) 10%, transparent);
+  color: var(--marketing-on-strong);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s;
+}
+
+/* Footer links are native anchors: the footer is dark in both themes, so hover and press use light colors only. */
+:global(.website-shell) .footer-link.footer-link {
+  color: var(--marketing-on-strong-soft);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s;
+}
+
+:global(.website-shell) .footer-contact-value.footer-contact-value .footer-link {
+  color: var(--marketing-on-strong);
+}
+
+:global(.website-shell) .footer-link.footer-link:focus-visible {
+  outline: 2px solid var(--footer-link-hover);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+:global(.website-shell) .footer-chip.footer-chip:focus-visible,
+:global(.website-shell) .footer-social-link.footer-social-link:focus-visible {
+  outline: 2px solid var(--footer-link-hover);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .footer-link.footer-link:hover {
+    color: var(--footer-link-hover);
+  }
+
+  :global(.website-shell) .footer-link.footer-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :global(.website-shell) .footer-chip.footer-chip:hover {
+    background: color-mix(in srgb, var(--marketing-on-strong) 18%, transparent);
+  }
+
+  :global(.website-shell) .footer-social-link[data-social='facebook']:hover {
+    background: var(--social-facebook);
+  }
+
+  :global(.website-shell) .footer-social-link[data-social='youtube']:hover {
+    background: var(--social-youtube);
+  }
+}
+
+:global(.website-shell) .footer-link.footer-link:active {
+  color: var(--marketing-on-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .footer-social-link.footer-social-link,
+  :global(.website-shell) .footer-chip.footer-chip,
+  :global(.website-shell) .footer-link.footer-link {
+    transition: none;
+  }
+}
