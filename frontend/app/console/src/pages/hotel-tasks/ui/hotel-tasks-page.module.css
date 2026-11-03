@@ -1,0 +1,323 @@
+.table {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+}
+
+.table [role='row']:has(> [role='columnheader']) {
+  background-color: var(--cardFooter);
+  border-bottom: 1px solid var(--desktopBorder);
+}
+
+.table [role='columnheader'] {
+  background-color: var(--cardFooter);
+  color: var(--desktopTextSecondary);
+  font-weight: 600;
+}
+
+.table [role='row']:has(> [role='columnheader']) + [role='row'] {
+  border-top-width: 0;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+}
+
+.dateFilter {
+  min-width: 0;
+}
+
+.dateControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.datePicker {
+  flex: 1;
+  min-width: 0;
+}
+
+.datePicker > * {
+  width: 100%;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: flex-end;
+  width: 100%;
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.searchRow > :first-child {
+  flex: 1;
+  min-width: 240px;
+}
+
+.taskCell,
+.timeCell,
+.statusCell {
+  display: flex;
+  min-width: 0;
+}
+
+.taskCell,
+.timeCell {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.taskCell > :first-child {
+  max-width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.statusCell {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobileList {
+  display: none;
+}
+
+.taskCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.taskCard:hover {
+  border-color: var(--primary);
+  background: var(--desktopSurfaceSubtle);
+}
+
+.taskCard:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cardTopline,
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardRoom,
+.cardTitle {
+  font-weight: 600;
+}
+
+.cardTitle {
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.cardMeta,
+.cardFooter {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pageActions {
+  display: flex;
+  gap: 8px;
+}
+
+.detailHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.detailTitle {
+  margin: 0;
+  color: var(--color);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 4px 0;
+  padding: 24px 0;
+  border-block: 1px solid var(--desktopBorder);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.metadata > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.metadata dt {
+  flex: 1 1 140px;
+  color: var(--muted);
+}
+
+.metadata dd {
+  flex: 2 1 180px;
+  margin: 0;
+  color: var(--color);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.activitySection {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.outcomeSection,
+.attachmentSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.outcomeSection {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--desktopSurfaceSubtle);
+}
+
+.outcomeSection > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.attachmentItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--desktopBorder);
+}
+
+.attachmentCopy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.activityItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--desktopBorder);
+}
+
+.activityItem:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1200px) {
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .searchRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .searchRow > :first-child {
+    min-width: 0;
+  }
+
+  .filters {
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter {
+    min-width: 0;
+  }
+
+  .dateFilter {
+    min-width: 0;
+  }
+
+  .desktopTable {
+    display: none;
+  }
+
+  .mobileList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .metadata > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metadata dt,
+  .metadata dd {
+    flex: auto;
+  }
+}

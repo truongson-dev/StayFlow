@@ -1,0 +1,174 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .photo-stack-frame.photo-stack-frame {
+  box-shadow: none;
+  background: var(--backgroundHover);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+:global(.website-shell) .photo-stack-slide.photo-stack-slide {
+  object-fit: cover;
+  opacity: 0;
+  will-change: opacity, transform;
+  width: 100%;
+  height: 100%;
+  transition:
+    opacity 0.9s,
+    transform 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  grid-area: 1 / 1;
+  inset: 0;
+  transform: scale(1.07);
+}
+
+:global(.website-shell) .photo-stack-slide.photo-stack-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+:global(.website-shell) .mt-3\.5.mt-3\.5 {
+  margin-top: calc(var(--spacing) * 3.5);
+}
+
+:global(.website-shell) .aspect-\[3\/2\].aspect-\[3\/2\] {
+  aspect-ratio: 3 / 2;
+}
+
+:global(.website-shell) .aspect-\[4\/3\].aspect-\[4\/3\] {
+  aspect-ratio: 4 / 3;
+}
+
+:global(.website-shell) .aspect-\[4\/5\].aspect-\[4\/5\] {
+  aspect-ratio: 4 / 5;
+}
+
+:global(.website-shell) .w-\[58\%\].w-\[58\%\] {
+  width: 58%;
+}
+
+:global(.website-shell) .w-\[78\%\].w-\[78\%\] {
+  width: 78%;
+}
+
+:global(.website-shell) .pb-\[15\%\].pb-\[15\%\] {
+  padding-bottom: 15%;
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .sm\:w-\[54\%\].sm\:w-\[54\%\] {
+    width: 54%;
+  }
+
+  :global(.website-shell) .sm\:w-\[72\%\].sm\:w-\[72\%\] {
+    width: 72%;
+  }
+}
+
+@media (min-width: 64rem) {
+  :global(.website-shell) .lg\:grid-cols-\[52fr_48fr\].lg\:grid-cols-\[52fr_48fr\] {
+    grid-template-columns: 52fr 48fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .photo-stack-slide.photo-stack-slide {
+    transition: none;
+    transform: none;
+  }
+}
+
+.photo-stack {
+  display: grid;
+  margin: 0;
+  min-width: 0;
+}
+.photo-stack-main {
+  width: 88%;
+  justify-self: end;
+  aspect-ratio: 4 / 5;
+}
+.photo-stack-frame {
+  display: grid;
+  grid-area: 1 / 1;
+}
+.photo-stack-front {
+  align-self: end;
+  justify-self: start;
+  width: 54%;
+  aspect-ratio: 3 / 2;
+  border: 4px solid var(--background);
+  transform: none;
+}
+
+/* Chiều sâu khi cuộn: ảnh trong khung phóng sẵn một chút và trôi chậm hơn
+   trang (parallax trong khung bo góc); khung nhỏ của cụm ảnh trôi nhanh hơn
+   khung lớn nên hai lớp tách nhau ra. Dùng `translate`/`scale` riêng để không
+   đè `transform` đang đặt vị trí khung. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-drift {
+      animation: drift-inside linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift-inside {
+  from {
+    scale: 1.1;
+    translate: 0 -4%;
+  }
+  to {
+    scale: 1.1;
+    translate: 0 4%;
+  }
+}
+@keyframes layer-rise {
+  from {
+    translate: 0 9%;
+  }
+  to {
+    translate: 0 -7%;
+  }
+}
+
+.request-layout {
+  align-items: start;
+}
+
+.assignment-layout {
+  align-items: start;
+}
+:global(.website-shell) .assignment-copy.assignment-copy h2 {
+  max-width: 20ch;
+}
+@media (min-width: 64rem) {
+  .assignment-copy {
+    padding-top: 1.5rem;
+  }
+}
+
+/* Softer, coordinated solid-icon colors scoped to the assignment section. */
+.assignment-copy [data-tone='blue'] {
+  color: #487fb8;
+}
+.assignment-copy [data-tone='amber'] {
+  color: #b78129;
+}
+.assignment-copy [data-tone='green'] {
+  color: #38866d;
+}
+.assignment-copy [data-tone='violet'] {
+  color: #8664ae;
+}
+:global(html.dark) .assignment-copy [data-tone='blue'] {
+  color: #8fb9e3;
+}
+:global(html.dark) .assignment-copy [data-tone='amber'] {
+  color: #e4bc70;
+}
+:global(html.dark) .assignment-copy [data-tone='green'] {
+  color: #81c5ad;
+}
+:global(html.dark) .assignment-copy [data-tone='violet'] {
+  color: #bea3de;
+}

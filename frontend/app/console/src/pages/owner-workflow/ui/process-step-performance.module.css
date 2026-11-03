@@ -1,0 +1,229 @@
+/* The step performance drawer: tabs, search and the step groups. Tone variables come from the page's toneScale. */
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The tabs and the search stay at the top of the drawer while the steps scroll under them. */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 12px;
+  background: var(--background);
+}
+.searchRow {
+  display: flex;
+  margin-inline: 16px;
+}
+.content {
+  padding: 4px 16px 16px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.empty {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+/* A heading over the steps that read alike;
+ the steps sit on the drawer itself, not in a card of their own. */
+.group {
+  --group-tone: var(--muted);
+  min-width: 0;
+}
+.group[data-tone='bad'] {
+  --group-tone: var(--tone-bad);
+}
+.group[data-tone='watch'] {
+  --group-tone: var(--tone-watch);
+}
+.group[data-tone='good'] {
+  --group-tone: var(--tone-good);
+}
+.groupHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid color-mix(in srgb, var(--group-tone) 40%, transparent);
+  color: var(--group-tone);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li + li {
+  border-top: 1px solid var(--desktopBorder);
+}
+/* One step: dot, name and its stage, then the mean;
+ a step to look at adds a bar against its standard. */
+.item {
+  --tone: var(--muted);
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  grid-template-areas: 'dot name value';
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item[data-kind='detail'] {
+  grid-template-areas:
+    'dot name value'
+    '. scale over';
+}
+.item:hover {
+  background: color-mix(in srgb, var(--tone) 6%, var(--background));
+}
+.item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.item[data-tone='good'] {
+  --tone: var(--tone-good);
+}
+.item[data-tone='watch'] {
+  --tone: var(--tone-watch);
+}
+.item[data-tone='warn'] {
+  --tone: var(--tone-warn);
+}
+.item[data-tone='bad'] {
+  --tone: var(--tone-bad);
+}
+.dot {
+  grid-area: dot;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.name {
+  grid-area: name;
+  display: grid;
+  min-width: 0;
+  font-size: 14px;
+}
+.name > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.hidden {
+  display: inline-block;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.value {
+  grid-area: value;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+.value strong {
+  font-size: 14px;
+}
+.value strong[data-empty] {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scale {
+  grid-area: scale;
+  display: grid;
+  grid-template-columns: 50% minmax(0, 1fr);
+  row-gap: 2px;
+  min-width: 0;
+}
+/* The track and a tick at the standard share one grid cell, so the tick draws over the bar without positioning. */
+.track {
+  grid-column: 1 / -1;
+  display: grid;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+.track > * {
+  grid-area: 1 / 1;
+}
+.track i {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--tone);
+}
+.track::after {
+  content: '';
+  grid-area: 1 / 1;
+  background: linear-gradient(
+    to right,
+    transparent calc(50% - 1px),
+    color-mix(in srgb, var(--color) 75%, transparent) calc(50% - 1px) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.scale small {
+  grid-column: 2;
+  padding-left: 4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.over {
+  grid-area: over;
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}

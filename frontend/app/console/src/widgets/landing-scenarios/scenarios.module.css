@@ -1,0 +1,466 @@
+/* Three open stories, matching the approved composition. Rails explain coordination; they are not separators. */
+:global(.website-shell) .scenarios.scenarios {
+  background: var(--background);
+}
+
+.note {
+  color: var(--marketing-faint);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.note {
+  margin: 0.75rem 0 0;
+}
+.stories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-top: 2.75rem;
+}
+
+.story {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  --flow-state: paused;
+}
+
+.story[data-running='true'] {
+  --flow-state: running;
+}
+
+.photoFrame {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--backgroundHover);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.kindIcon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--tone);
+}
+.icon {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+:global(.website-shell) .title.title {
+  margin: 0;
+  color: var(--color);
+  font-size: clamp(1.125rem, 1.55vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.role {
+  margin: 0;
+  color: var(--marketing-faint);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: 24px auto;
+  align-self: start;
+  row-gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+/* Each rail spans exactly half the photograph; labels stay inside its edges. */
+.step,
+.path {
+  display: contents;
+}
+.dot {
+  display: grid;
+  grid-row: 1;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--borderColor);
+  z-index: 1;
+}
+.step:nth-child(1) .dot {
+  grid-column: 1;
+  justify-self: start;
+}
+.step:nth-child(2) .dot {
+  grid-column: 3 / 5;
+  justify-self: center;
+}
+.step:nth-child(3) .dot {
+  grid-column: 6;
+  justify-self: end;
+}
+.dotFill,
+.done,
+.dot::after {
+  grid-area: 1 / 1;
+}
+.dotFill {
+  border-radius: inherit;
+  background: var(--primary);
+}
+.dot::after {
+  content: '';
+  border-radius: inherit;
+  background: var(--primary);
+  opacity: 0;
+  pointer-events: none;
+}
+.done {
+  align-self: center;
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  color: white;
+  z-index: 1;
+}
+.stepTitle {
+  grid-row: 2;
+  margin: 0;
+  min-width: 0;
+  color: var(--color);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.step:nth-child(1) .stepTitle {
+  grid-column: 1 / 3;
+  text-align: left;
+  padding-right: 0.25rem;
+}
+.step:nth-child(2) .stepTitle {
+  grid-column: 3 / 5;
+  text-align: center;
+  padding-inline: 0.25rem;
+}
+.step:nth-child(3) .stepTitle {
+  grid-column: 5 / 7;
+  text-align: right;
+  padding-left: 0.25rem;
+}
+.rail {
+  display: grid;
+  grid-row: 1;
+  align-self: center;
+  height: 6px;
+  overflow: hidden;
+}
+.step:nth-child(1) .rail {
+  grid-column: 1 / 4;
+  margin-inline: 26px 18px;
+}
+.step:nth-child(2) .rail {
+  grid-column: 4 / 7;
+  margin-inline: 18px 26px;
+}
+.rail::before,
+.rail > span {
+  content: '';
+  grid-area: 1 / 1;
+  align-self: center;
+  height: 2px;
+  border-radius: 2px;
+}
+.rail::before {
+  background: var(--borderColor);
+}
+.rail > span {
+  background: var(--primary);
+  transform-origin: left;
+}
+.signal {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dotFill,
+  .dot::after,
+  .rail > span,
+  .signal,
+  .done {
+    animation-duration: 6s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-delay: var(--flow-delay);
+    animation-fill-mode: both;
+    animation-play-state: var(--flow-state);
+  }
+  .step:nth-child(1) .dotFill {
+    animation-name: firstDot;
+  }
+  .step:nth-child(2) .dotFill {
+    animation-name: secondDot;
+  }
+  .step:nth-child(3) .dotFill {
+    animation-name: thirdDot;
+  }
+  .step:nth-child(1) .rail span {
+    animation-name: firstRail;
+  }
+  .step:nth-child(2) .rail span {
+    animation-name: secondRail;
+  }
+  .done {
+    animation-name: completed;
+  }
+  .signal {
+    display: grid;
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 6px;
+    justify-items: end;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .signal::after {
+    content: '';
+    width: 12px;
+    height: 6px;
+    border-radius: 6px;
+    background: var(--brand-ink);
+  }
+  .step:nth-child(1) .signal {
+    animation-name: firstSignal;
+  }
+  .step:nth-child(2) .signal {
+    animation-name: secondSignal;
+  }
+  .step:nth-child(1) .dot::after {
+    animation-name: firstPulse;
+  }
+  .step:nth-child(2) .dot::after {
+    animation-name: secondPulse;
+  }
+  .step:nth-child(3) .dot::after {
+    animation-name: thirdPulse;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photoFrame:hover .photo {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes firstDot {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes secondDot {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  38%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes thirdDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  68%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes firstRail {
+  0%,
+  10% {
+    transform: scale(var(--rail-start-x, 0), var(--rail-start-y, 1));
+    opacity: 1;
+  }
+  30%,
+  90% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes secondRail {
+  0%,
+  40% {
+    transform: scale(var(--rail-start-x, 0), var(--rail-start-y, 1));
+    opacity: 1;
+  }
+  60%,
+  90% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes completed {
+  0%,
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  75%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .stories {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+  .story {
+    grid-template-rows: auto;
+    grid-row: auto;
+    gap: 1rem;
+  }
+  .photoFrame {
+    aspect-ratio: 16 / 9;
+  }
+  :global(.website-shell) .title.title {
+    font-size: 1.375rem;
+  }
+  .flow {
+    margin-top: 0.75rem;
+  }
+}
+
+/* The concise three-label diagram now fits phones without a separate vertical layout. */
+@media (max-width: 37.5rem) {
+  .stepTitle {
+    font-size: 0.875rem;
+  }
+}
+
+@keyframes firstSignal {
+  0%,
+  8% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+@keyframes secondSignal {
+  0%,
+  38% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  42% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  68%,
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+@keyframes firstPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  5% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+  18%,
+  99% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@keyframes secondPulse {
+  0%,
+  32%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  38% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+  51%,
+  99% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@keyframes thirdPulse {
+  0%,
+  62%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  68% {
+    transform: scale(1);
+    opacity: 0.25;
+  }
+  81%,
+  99% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,913 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .hero-grid.hero-grid {
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 3rem;
+  display: grid;
+}
+
+@media (min-width: 1024px) {
+  :global(.website-shell) .hero-grid.hero-grid {
+    grid-template-columns: minmax(0, 48fr) minmax(460px, 52fr);
+    gap: clamp(48px, 4vw, 72px);
+  }
+}
+
+/* Tiêu đề hero theo thang chữ Haravan: 56px, đậm 600 trên desktop. */
+:global(.website-shell) .hero-title.hero-title {
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .hero-title.hero-title {
+    font-size: 3rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .hero-title.hero-title {
+    font-size: 3.5rem;
+  }
+}
+
+/* Nút chính dạng viên thuốc, icon nằm trong vòng tròn trắng như nút CTA của Haravan. */
+:global(.website-shell) .hero-cta.hero-cta {
+  gap: 14px;
+  padding: 6px 24px 6px 6px;
+  font-size: 1rem;
+}
+
+:global(.website-shell) .hero-cta-icon.hero-cta-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--primaryForeground);
+  color: var(--primary);
+  transition: transform 0.25s var(--ease-out);
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .hero-cta.hero-cta:hover .hero-cta-icon {
+    transform: translateX(3px);
+  }
+}
+
+:global(.website-shell) .hero-benefits-title.hero-benefits-title {
+  margin: 0 0 1.75rem;
+  color: var(--marketing-heading);
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+:global(.website-shell) .hero-steps.hero-steps {
+  --step-pad: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:global(.website-shell) .hero-step.hero-step {
+  display: grid;
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .hero-steps.hero-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+:global(.website-shell) .hero-step-card.hero-step-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.875rem;
+  margin-bottom: 0;
+  padding: var(--step-pad);
+  border: 1px solid var(--borderColor);
+  border-radius: 20px;
+  background: var(--background);
+}
+
+:global(.website-shell) .hero-step-icon.hero-step-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--background));
+  color: var(--tone);
+}
+
+:global(.website-shell) .hero-step-glyph.hero-step-glyph {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+:global(.website-shell) .hero-step-title.hero-step-title {
+  color: var(--color);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+:global(.website-shell) .hero-step-desc.hero-step-desc {
+  color: var(--marketing-faint);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 64rem) {
+  :global(.website-shell) .hero-steps.hero-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Product strengths run as an endless strip (two copies of the list, each sliding by its own width); hovering pauses it.
+   Without motion the first list wraps and the copy is hidden. */
+:global(.website-shell) .hero-marquee.hero-marquee {
+  display: flex;
+  margin-top: 2rem;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+:global(.website-shell) .hero-badges.hero-badges {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0.75rem 0 0;
+  list-style: none;
+  animation: badges-scroll 48s linear infinite;
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .hero-marquee.hero-marquee:hover .hero-badges {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes badges-scroll {
+  to {
+    translate: -100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .hero-marquee.hero-marquee {
+    mask-image: none;
+  }
+
+  :global(.website-shell) .hero-badges.hero-badges {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+    animation: none;
+  }
+
+  :global(.website-shell) .hero-badges[aria-hidden] {
+    display: none;
+  }
+
+  :global(.website-shell) .hero-badge.hero-badge {
+    white-space: normal;
+  }
+}
+
+/* Rotating headline words share one grid cell; the active one rises in. */
+:global(.website-shell) .hero-rotator.hero-rotator {
+  display: grid;
+}
+
+:global(.website-shell) .hero-rotator-highlight.hero-rotator-highlight {
+  color: var(--brand-ink);
+}
+
+:global(.website-shell) .hero-rotator-word.hero-rotator-word {
+  grid-area: 1 / 1;
+  opacity: 0;
+  translate: 0 0.4em;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:global(.website-shell) .hero-rotator-word.is-active {
+  opacity: 1;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .hero-rotator-word.hero-rotator-word {
+    transition: none;
+  }
+}
+
+:global(.website-shell) .hero-badge.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--borderColor);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--color);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+:global(.website-shell) .hero-badge-icon.hero-badge-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--brand-ink);
+}
+
+:global(.website-shell) .mt-2\.5.mt-2\.5 {
+  margin-top: calc(var(--spacing) * 2.5);
+}
+
+:global(.website-shell) .pb-12.pb-12 {
+  padding-bottom: calc(var(--spacing) * 12);
+}
+
+:global(.website-shell) .text-\[12px\].text-\[12px\] {
+  font-size: 12px;
+}
+
+:global(.website-shell) .text-\[14px\].text-\[14px\] {
+  font-size: 14px;
+}
+
+:global(.website-shell) .text-pretty.text-pretty {
+  text-wrap: pretty;
+}
+
+:global(.website-shell) .whitespace-pre-line.whitespace-pre-line {
+  white-space: pre-line;
+}
+
+@media (min-width: 40rem) {
+  :where(.sm\:space-y-2\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  :global(.website-shell) .sm\:pt-20.sm\:pt-20 {
+    padding-top: calc(var(--spacing) * 20);
+  }
+
+  :global(.website-shell) .sm\:text-\[12\.5px\].sm\:text-\[12\.5px\] {
+    font-size: 12.5px;
+  }
+
+  :global(.website-shell) .sm\:text-\[13px\].sm\:text-\[13px\] {
+    font-size: 13px;
+  }
+
+  :global(.website-shell) .sm\:text-\[15px\].sm\:text-\[15px\] {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .md\:mt-14.md\:mt-14 {
+    margin-top: calc(var(--spacing) * 14);
+  }
+
+  :global(.website-shell) .md\:pt-22.md\:pt-22 {
+    padding-top: calc(var(--spacing) * 22);
+  }
+
+  :global(.website-shell) .md\:pb-14.md\:pb-14 {
+    padding-bottom: calc(var(--spacing) * 14);
+  }
+}
+
+@media (min-width: 64rem) {
+  :global(.website-shell) .lg\:mx-0.lg\:mx-0 {
+    margin-inline: 0;
+  }
+
+  :global(.website-shell) .lg\:max-w-none.lg\:max-w-none {
+    max-width: none;
+  }
+
+  :global(.website-shell) .lg\:justify-start.lg\:justify-start {
+    justify-content: flex-start;
+  }
+
+  :global(.website-shell) .lg\:text-left.lg\:text-left {
+    text-align: left;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:global(.website-shell) .hero-reveal.hero-reveal {
+  opacity: 0;
+  animation: 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards fade-up;
+  animation-delay: var(--hero-delay, 0s);
+  will-change: opacity, transform;
+  transform: translateY(22px);
+}
+
+:global(.website-shell) .hero-visual.hero-visual {
+  opacity: 0;
+  will-change: opacity, transform;
+  animation: 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards hero-visual-in;
+  transform: translateY(26px);
+}
+
+@keyframes hero-visual-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:global(.website-shell) .hero-showcase.hero-showcase {
+  isolation: isolate;
+  width: 100%;
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  :global(.website-shell) .hero-showcase.hero-showcase {
+    max-width: 580px;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1536px) {
+  :global(.website-shell) .hero-showcase.hero-showcase {
+    max-width: 615px;
+  }
+}
+
+:global(.website-shell) .showcase-ambient.showcase-ambient {
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 34% at 62% 34%, var(--primary), transparent 72%),
+    radial-gradient(38% 30% at 40% 70%, var(--primary), transparent 74%),
+    radial-gradient(34% 11% at 52% 90%, #0e2d371c, transparent 72%);
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .showcase-ambient.showcase-ambient {
+    background:
+      radial-gradient(40% 34% at 62% 34%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 72%),
+      radial-gradient(38% 30% at 40% 70%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 74%),
+      radial-gradient(34% 11% at 52% 90%, #0e2d371c, transparent 72%);
+  }
+}
+
+:global(.website-shell) .showcase-ambient.showcase-ambient:after {
+  content: '';
+  aspect-ratio: 1;
+  background: linear-gradient(150deg, var(--primary), transparent 68%);
+  border-radius: 46% 54% 57% 43% / 52% 45% 55% 48%;
+  width: 54%;
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .showcase-ambient.showcase-ambient:after {
+    background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 15%, transparent), transparent 68%);
+  }
+}
+
+:global(.website-shell) .showcase-ambient.showcase-ambient:after {
+  filter: blur(36px);
+}
+
+:global(.website-shell) .showcase-monitor.showcase-monitor {
+  z-index: 10;
+  width: 82%;
+  margin-left: -6%;
+  position: relative;
+}
+
+:global(.website-shell) .showcase-monitor.showcase-monitor img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+:global(.website-shell) .showcase-phone.showcase-phone {
+  z-index: 30;
+  width: 50%;
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+@media (min-width: 1024px) {
+  :global(.website-shell) .showcase-phone.showcase-phone {
+  }
+}
+
+:global(.website-shell) .showcase-phone-shot.showcase-phone-shot {
+  opacity: 0;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.75s ease-in-out;
+  display: block;
+}
+
+:global(.website-shell) .showcase-phone-shot.showcase-phone-shot.is-active {
+  opacity: 1;
+}
+
+:global(.website-shell) .showcase-phone-shot.showcase-phone-shot:not(:first-child) {
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+:global(.website-shell) .showcase-card-stat.showcase-card-stat {
+  z-index: 40;
+  width: 52%;
+  max-width: 238px;
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+@media (min-width: 768px) {
+  :global(.website-shell) .showcase-card-stat.showcase-card-stat {
+    width: 41%;
+  }
+}
+
+@media (min-width: 1024px) {
+  :global(.website-shell) .showcase-card-stat.showcase-card-stat {
+  }
+}
+
+:global(.website-shell) .showcase-card-recent.showcase-card-recent {
+  z-index: 40;
+  width: 33%;
+  max-width: 206px;
+  display: none;
+  position: relative;
+  grid-area: 1 / 1;
+}
+
+:global(.website-shell) .showcase-card-recent.showcase-card-recent .showcase-card {
+  box-shadow: 0 8px 18px -16px #102d3714;
+}
+
+:global(.website-shell) .showcase-card-recent.showcase-card-recent,
+.hero-showcase:hover .showcase-card-recent {
+  filter: drop-shadow(0 10px 20px #102d3712);
+}
+
+@media (min-width: 1280px) {
+  :global(.website-shell) .showcase-card-recent.showcase-card-recent {
+    display: block;
+  }
+}
+
+:global(.website-shell) .showcase-item.showcase-item {
+  opacity: 0;
+  animation: 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards showcase-rise;
+  animation-delay: calc(0.56s + var(--sc-delay, 0s));
+  filter: drop-shadow(0 14px 26px #102d371c);
+  will-change: opacity, transform;
+  transition:
+    translate 0.35s,
+    filter 0.35s;
+  transform: translateY(20px);
+}
+
+@keyframes showcase-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:global(.website-shell) .hero-showcase.hero-showcase:hover .showcase-item {
+  filter: drop-shadow(0 18px 30px #102d3724);
+  translate: 0 -3px;
+}
+
+:global(.website-shell) .showcase-float.showcase-float {
+  animation: 6s ease-in-out infinite showcase-float;
+}
+
+:global(.website-shell) .showcase-float-slow.showcase-float-slow {
+  animation-duration: 7.5s;
+  animation-delay: -2s;
+}
+
+@keyframes showcase-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+:global(.website-shell) .showcase-card.showcase-card {
+  border: 1px solid var(--primary);
+  border-radius: 16px;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .showcase-card.showcase-card {
+    border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+}
+
+/* Card nổi phải đục hẳn: nền trong 90% để lộ màn hình và điện thoại phía sau,
+   và `backdrop-filter` không làm mờ được gì vì `.showcase-item` bọc ngoài đã có
+   `filter`, nên chữ trên card trông nhạt. */
+:global(.website-shell) .showcase-card.showcase-card {
+  background: var(--background);
+  padding: 11px 13px;
+  box-shadow: 0 10px 24px -18px #102d371a;
+}
+
+html:global(.dark) .hero-section,
+[data-theme='dark'] .hero-section {
+  background:
+    radial-gradient(54% 42% at 74% 24%, #2dd4dc0e, #0000 72%), radial-gradient(72% 52% at 50% 0, #101013 0%, #0000 66%),
+    linear-gradient(#0a0a0c 0%, #000 64%);
+}
+
+[data-theme='dark'] .showcase-ambient,
+html:global(.dark) .showcase-ambient {
+  background:
+    radial-gradient(40% 38% at 62% 32%, #2dd4dc12, #0000 70%), radial-gradient(52% 46% at 54%, #ffffff0d, #0000 72%);
+}
+
+[data-theme='dark'] .showcase-ambient:after,
+html:global(.dark) .showcase-ambient:after {
+  background: linear-gradient(150deg, #2dd4dc0d, #0000 68%);
+}
+
+[data-theme='dark'] .showcase-ambient:after,
+html:global(.dark) .showcase-ambient:after {
+  display: none;
+}
+
+/* Cùng độ đặc hiệu với luật chung ở trên cộng thêm `html.dark`, nếu không luật
+   chung thắng và card tối lại lấy nền đen trong suốt. */
+:global(html.dark) :global(.website-shell) .showcase-card.showcase-card {
+  background: var(--backgroundHover);
+  box-shadow: none;
+  border-color: #ffffff1f;
+}
+
+[data-theme='dark'] .showcase-item,
+html:global(.dark) .showcase-item {
+  filter: drop-shadow(0 18px 34px #000000b8);
+}
+
+[data-theme='dark'] .hero-showcase:hover .showcase-item,
+html:global(.dark) .hero-showcase:hover .showcase-item {
+  filter: drop-shadow(0 22px 38px #000000c7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .hero-reveal.hero-reveal,
+  :global(.website-shell) .hero-visual.hero-visual,
+  :global(.website-shell) .showcase-item.showcase-item,
+  :global(.website-shell) .showcase-float.showcase-float {
+    opacity: 1;
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+
+  :global(.website-shell) .hero-showcase.hero-showcase:hover .showcase-item {
+    filter: none;
+    translate: none;
+  }
+
+  :global(.website-shell) .showcase-phone-shot.showcase-phone-shot {
+    transition: none;
+  }
+}
+
+/* Product illustration layers share grid cells; no absolute positioning. */
+.hero-showcase {
+  display: grid;
+}
+.showcase-monitor,
+.showcase-phone,
+.showcase-card-stat,
+.showcase-card-recent,
+.showcase-ambient {
+  grid-area: 1 / 1;
+}
+.showcase-monitor {
+  align-self: center;
+}
+.showcase-phone {
+  display: grid;
+  align-self: end;
+  justify-self: end;
+  margin-bottom: 7%;
+  margin-right: 2%;
+}
+.showcase-phone-shot {
+  grid-area: 1 / 1;
+}
+.showcase-card-stat {
+  align-self: end;
+  justify-self: start;
+  margin-bottom: 11%;
+}
+.showcase-card-recent {
+  align-self: start;
+  justify-self: end;
+  margin-right: -1%;
+}
+.showcase-ambient {
+  align-self: stretch;
+  margin: -16% -12% -10%;
+}
+.showcase-ambient::after {
+  display: block;
+  margin: 4% 6% 0 auto;
+}
+@media (min-width: 1024px) {
+  .showcase-card-stat {
+    margin-left: -7%;
+  }
+}
+
+:global(.website-shell) .hero-title.hero-title {
+  color: var(--marketing-heading);
+}
+/* Hero content stacks in two grid rows: the copy/product row, then the cards. */
+.hero-section {
+  display: grid;
+  /* One column no wider than the page: the endless badge strip must not widen the track on phones. */
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  /* Nền nhạt màu thương hiệu cho khối mở đầu, cùng cách Haravan tách hero khỏi phần thân. */
+  background: var(--marketing-brand-subtle);
+}
+/* Decorative photo shares the hero grid row; content remains real, selectable HTML. */
+.hero-section::before {
+  content: '';
+  grid-area: 1 / 1;
+  margin-top: -5.5rem;
+  margin-bottom: -3.5rem;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    linear-gradient(to top, var(--marketing-brand-subtle), transparent 28%),
+    linear-gradient(90deg, color-mix(in srgb, var(--marketing-brand-subtle) 48%, transparent) 0%, transparent 52%),
+    url('/landing-page/art/hotel-interior-v1.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+:global(html.dark) .hero-section::before {
+  background-image:
+    linear-gradient(to top, var(--marketing-brand-subtle), transparent 35%),
+    linear-gradient(90deg, var(--marketing-brand-subtle) 12%, #0a0a0c99),
+    url('/landing-page/art/hotel-interior-v1.webp');
+}
+
+@media (max-width: 63.999rem) {
+  .hero-section::before {
+    background-image:
+      linear-gradient(to top, var(--marketing-brand-subtle), transparent 35%),
+      linear-gradient(var(--marketing-brand-subtle) 15%, transparent 85%),
+      url('/landing-page/art/hotel-interior-v1.webp');
+    background-position:
+      center,
+      center,
+      60% center;
+  }
+}
+
+.hero-section > :nth-child(1) {
+  grid-area: 1 / 1;
+}
+.hero-section > :nth-child(2) {
+  grid-area: 2 / 1;
+}
+
+/* Chuyển động theo cuộn (chỉ ở trình duyệt hỗ trợ scroll-driven animation):
+   khi rời hero, cụm ảnh sản phẩm trôi nhanh hơn trang (lớp gần), chữ đi theo trang, tạo cảm giác có chiều sâu.
+   Dùng thuộc tính `translate` riêng để không đè `transform` của animation vào trang. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :global(.website-shell) .hero-visual.hero-visual {
+      animation:
+        0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards hero-visual-in,
+        hero-depth-near linear both;
+      animation-timeline: auto, scroll(root block);
+      animation-range:
+        normal,
+        0 100vh;
+    }
+  }
+}
+@keyframes hero-depth-near {
+  to {
+    translate: 0 -6vh;
+  }
+}
+
+/* Bốn bước hiện lần lượt thay vì cùng lúc; thẻ nổi lên khi rê chuột. */
+.hero-steps > li {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-steps > li:nth-child(2) {
+  transition-delay: 0.09s;
+}
+.hero-steps > li:nth-child(3) {
+  transition-delay: 0.18s;
+}
+.hero-steps > li:nth-child(4) {
+  transition-delay: 0.27s;
+}
+:global(.reveal.in).hero-steps > li {
+  opacity: 1;
+  translate: none;
+}
+:global(.website-shell) .hero-step-card.hero-step-card {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s,
+    box-shadow 0.28s;
+}
+@media (hover: hover) {
+  :global(.website-shell) .hero-step-card.hero-step-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 26%, var(--borderColor));
+    box-shadow: var(--shadow-strong);
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-steps > li {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  :global(.website-shell) .hero-step-card.hero-step-card {
+    transition: none;
+  }
+}
+
+.hero-social {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Round icon links to the StayFlow pages at the end of the hero button row. Each icon keeps its brand color and sends out a soft
+   ring now and then; on hover the button fills with the brand color and the icon wiggles. */
+:global(.website-shell) .social-link.social-link {
+  --social-color: var(--nav-ink);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--social-color) 45%, var(--nav-border));
+  border-radius: 999px;
+  background: var(--nav-surface);
+  color: var(--social-color);
+  animation: social-ping 2.4s ease-out infinite;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+:global(.website-shell) .social-link.social-link[data-social='facebook'] {
+  --social-color: var(--social-facebook);
+}
+
+:global(.website-shell) .social-link.social-link[data-social='youtube'] {
+  --social-color: var(--social-youtube);
+  animation-delay: 1.2s;
+}
+
+:global(.website-shell) .social-link-icon.social-link-icon {
+  width: 18px;
+  height: 18px;
+}
+
+:global(.website-shell) .social-link.social-link:focus-visible {
+  outline: 2px solid var(--nav-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .social-link.social-link:hover {
+    border-color: var(--social-color);
+    background: var(--social-color);
+    color: #fff;
+    animation: social-wiggle 0.6s ease-in-out;
+  }
+}
+
+:global(.website-shell) .social-link.social-link:active {
+  background: color-mix(in srgb, var(--social-color) 80%, black);
+  border-color: color-mix(in srgb, var(--social-color) 80%, black);
+  color: #fff;
+}
+
+@keyframes social-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--social-color) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--social-color) 0%, transparent);
+  }
+}
+
+@keyframes social-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: -14deg;
+  }
+  40% {
+    rotate: 12deg;
+  }
+  60% {
+    rotate: -8deg;
+  }
+  80% {
+    rotate: 5deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .social-link.social-link,
+  :global(.website-shell) .social-link.social-link:hover {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* One short perspective entrance; final geometry remains the approved hero layout. */
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :global(.website-shell) .hero-visual.hero-visual {
+    animation-name: hero-cinematic-in;
+  }
+  @supports (animation-timeline: scroll()) {
+    :global(.website-shell) .hero-visual.hero-visual {
+      animation-name: hero-cinematic-in, hero-depth-near;
+    }
+  }
+}
+@keyframes hero-cinematic-in {
+  from {
+    opacity: 0.45;
+    transform: perspective(1400px) translate3d(56px, 24px, 0) rotateY(-10deg) rotateX(5deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
+  }
+}

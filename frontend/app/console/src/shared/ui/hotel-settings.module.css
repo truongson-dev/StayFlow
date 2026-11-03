@@ -1,0 +1,272 @@
+.section {
+  min-width: 0;
+  scroll-margin-top: 24px;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--desktopBorder);
+}
+.section:first-child {
+  padding-top: 0;
+}
+.section:last-child {
+  border-bottom: 0;
+}
+.section[hidden] {
+  display: none;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 24px;
+  color: var(--color);
+}
+.help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.help:hover {
+  background: var(--cardFooter);
+}
+.help:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.actions {
+  display: flex;
+  margin-left: auto;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.footer {
+  display: flex;
+  min-width: 0;
+  padding: 12px 18px;
+  background: var(--cardFooter);
+}
+.readGroup {
+  min-width: 0;
+}
+.groupTitle {
+  margin: 0 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.values {
+  margin: 0;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+  overflow: hidden;
+}
+.valueRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.valueRow + .valueRow {
+  border-top: 1px solid var(--desktopBorder);
+}
+.valueRow dt {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.valueRow dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--color);
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 599px) {
+  .section {
+    padding-block: 22px;
+    scroll-margin-top: 24px;
+  }
+  .header {
+    gap: 8px;
+  }
+  .valueRow {
+    gap: 12px;
+    padding: 12px;
+  }
+  .footer {
+    padding: 12px;
+  }
+}
+
+.editingCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--desktopSelectionBorder);
+  border-radius: 12px;
+  background: var(--background);
+}
+.editingCard .body {
+  gap: 0;
+}
+.editRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 42%);
+  align-items: start;
+  gap: 28px;
+  min-width: 0;
+  padding: 12px 18px;
+}
+.editRow > label {
+  align-self: center;
+}
+.editControl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.formGroup {
+  min-width: 0;
+}
+.formGroupTitle {
+  margin: 0;
+  padding: 12px 18px;
+  background: var(--cardFooter);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.editorActions {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  .editRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  .formGroupTitle {
+    padding-inline: 12px;
+  }
+}
+
+.titleRow {
+  flex-wrap: wrap;
+}
+.title {
+  transition: color 160ms ease;
+}
+.section[data-active='true'] .title {
+  color: var(--primary);
+}
+.policyBadge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--desktopSelectionBorder);
+  border-radius: 999px;
+  background: var(--operationsInfoSurfaceThemed);
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.policyBadge[data-source='customized'] {
+  border-color: color-mix(in srgb, var(--operationsSuccessTextThemed) 32%, transparent);
+  background: var(--operationsSuccessSurfaceThemed);
+  color: var(--operationsSuccessTextThemed);
+}
+@media (prefers-reduced-motion: reduce) {
+  .title {
+    transition: none;
+  }
+}
+
+.inputIcon {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 12px;
+}
+.inputUnit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 56px;
+  height: 34px;
+  padding: 0 12px;
+  border-left: 1px solid var(--desktopBorder);
+  background: var(--cardFooter);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* The public select className scopes Settings geometry to this Console surface. */
+.settingsSelect > button[role='combobox'],
+.settingsSelect[data-density] input {
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}

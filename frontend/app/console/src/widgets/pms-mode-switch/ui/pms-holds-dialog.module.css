@@ -1,0 +1,126 @@
+/* A blocking notice: no close button and no outside click, only the one action ends it. The list scrolls inside. */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--background);
+  color: var(--color);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgb(15 23 42 / 0.28);
+}
+.dialog:not([open]) {
+  display: none;
+}
+.dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 32px 12px;
+  text-align: center;
+}
+.title {
+  margin: 0;
+  max-width: 100%;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.title:focus {
+  outline: none;
+}
+.body {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 32px;
+}
+.group {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borderColor);
+}
+.group:first-child {
+  border-top: 0;
+}
+.icon {
+  display: flex;
+  grid-row: 1;
+  padding-top: 1px;
+}
+.groupTitle {
+  grid-column: 2;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.rows {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-top: 1px solid var(--borderColor);
+}
+.row:first-child {
+  border-top: 0;
+}
+.text {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding: 12px 32px 20px;
+  border-top: 1px solid var(--borderColor);
+}
+@media (min-width: 481px) {
+  .footer {
+    align-items: flex-end;
+  }
+}
+@media (max-width: 480px) {
+  .header {
+    padding: 20px 20px 8px;
+  }
+  .list {
+    padding: 0 20px;
+  }
+  .group {
+    column-gap: 12px;
+  }
+  .footer {
+    padding: 12px 20px 16px;
+  }
+}

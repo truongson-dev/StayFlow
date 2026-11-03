@@ -1,0 +1,133 @@
+/* =========================================================
+   Design Tokens — VIEWER CHROME ONLY
+   Nguồn: THEME-DESIGN.md
+   Lưu ý: các token này KHÔNG áp vào nội dung 22 trang brochure
+   (nội dung giữ nguyên bản thiết kế Yaraa gốc).
+   ========================================================= */
+
+:root {
+  /* Brand / Action */
+  --color-primary: #0e7c82;
+  --color-primary-hover: #0b6e74;
+  --color-primary-active: #095e63;
+  --color-primary-soft: #ddeeec;
+  --color-primary-subtle: #eef6f4;
+
+  /* Background & Surface */
+  --color-bg: #ffffff;
+  --color-bg-soft: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-header: #ffffff;
+
+  /* Text */
+  --color-text-primary: #23292e;
+  --color-text-secondary: #5a646b;
+  --color-text-muted: #8b949b;
+  --color-text-inverse: #ffffff;
+
+  /* Border */
+  --color-border: #e6eaf0;
+  --color-border-strong: #d3dae3;
+  --color-divider: rgba(28, 39, 54, 0.08);
+
+  /* Overlay / Shadow / Focus */
+  --color-overlay: rgba(20, 25, 30, 0.42);
+  --shadow-card: 0 12px 32px rgba(30, 34, 30, 0.07);
+  --shadow-button: 0 6px 16px rgba(9, 30, 35, 0.16);
+  --shadow-strong: 0 28px 64px -24px rgba(30, 34, 30, 0.18);
+  --ring-focus: 0 0 0 3px rgba(14, 124, 130, 0.22);
+
+  /* Radius (scale tĩnh) */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-btn: 12px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+
+  /* Spacing (base 8px) */
+  --sp-2xs: 2px;
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+  --sp-xl: 32px;
+  --sp-2xl: 40px;
+
+  --font-sans: 'Be Vietnam Pro', 'Noto Sans KR', ui-sans-serif, system-ui, sans-serif;
+
+  /* Nền ngoài sách — light: xám lạnh nhạt cho sách nổi lên */
+  --stage-bg: #f5f7fa;
+  --book-shadow: 0 28px 64px -24px rgba(30, 34, 30, 0.28);
+}
+
+:root[data-theme='dark'] {
+  /* Dark = đen tuyền, không accent thương hiệu. Primary = trắng. */
+  --color-primary: #ffffff;
+  --color-primary-hover: #f0f0fa;
+  --color-primary-active: #e0e0e8;
+  --color-primary-soft: #141416;
+  --color-primary-subtle: #0a0a0a;
+
+  --color-bg: #000000;
+  --color-bg-soft: #0a0a0a;
+  --color-surface: #0a0a0a;
+  --color-surface-elevated: #141416;
+  --color-header: #000000;
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #b8b8bf;
+  --color-text-muted: #8a8a90;
+  --color-text-inverse: #000000;
+
+  --color-border: #3a3a3f;
+  --color-border-strong: #4a4a50;
+  --color-divider: rgba(255, 255, 255, 0.1);
+
+  --color-overlay: rgba(0, 0, 0, 0.72);
+  /* Dark: không drop-shadow — độ sâu bằng hairline */
+  --shadow-card: 0 0 0 1px var(--color-border);
+  --shadow-button: none;
+  --shadow-strong: 0 0 0 1px var(--color-border-strong);
+  --ring-focus: 0 0 0 2px rgba(255, 255, 255, 0.6);
+
+  --stage-bg: #000000;
+  --book-shadow: 0 0 0 1px var(--color-border-strong);
+}
+
+/* ---------- Reset tối thiểu ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--stage-bg);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+}

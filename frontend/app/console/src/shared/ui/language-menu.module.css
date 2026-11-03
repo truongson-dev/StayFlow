@@ -1,0 +1,47 @@
+/* Pill trigger; the menu itself is the shared CardActionsMenu. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--color) 10%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surfaceWhiteThemed) 85%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color) 6%, transparent);
+  color: var(--color);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.trigger > * {
+  white-space: nowrap !important;
+}
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background: var(--surfaceWhiteThemed);
+  border-color: color-mix(in srgb, var(--color) 16%, transparent);
+}
+.trigger:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+/* Locale name and chevron; hidden when a collapsible trigger shrinks to its icon. */
+.detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Same breakpoint as the shell's drawer layout. */
+@media (max-width: 1023px) {
+  .collapsible {
+    justify-content: center;
+  }
+  .collapsible .detail {
+    display: none;
+  }
+}

@@ -1,0 +1,266 @@
+/* Full-section photography: grid layers preserve document flow without positioned UI. */
+.scene {
+  display: grid;
+  isolation: isolate;
+  background: #292723;
+  scroll-margin-top: 80px;
+}
+.backdrop,
+.sceneContent {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.backdrop {
+  display: grid;
+  contain: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+.photo {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 700ms ease-in-out;
+}
+.photo[data-active='true'] {
+  opacity: 1;
+}
+.sceneContent {
+  z-index: 1;
+  padding: clamp(3rem, 5vw, 5.5rem) 0 1.25rem;
+  /* prettier-ignore */
+  background: linear-gradient(90deg, rgb(12 15 15 / 78%), rgb(12 15 15 / 52%) 48%, rgb(12 15 15 / 24%)); /* taste-skill-ignore: neutral scrim for readable text over real photography. */
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+.copy {
+  min-width: 0;
+  max-width: 35rem;
+}
+:global(.website-shell) .title.title {
+  display: block;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+:global(.website-shell) .description.description {
+  margin: 1.5rem 0 0;
+  color: #f1efec;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.benefits {
+  display: grid;
+  gap: 0.875rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: #fff;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  height: 24px;
+  color: #fff;
+}
+.formCard {
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 20px;
+  background: var(--background);
+}
+:global(.website-shell) .formTitle.formTitle {
+  display: block;
+  margin: 0;
+  color: var(--color);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+:global(.website-shell) .formIntro.formIntro {
+  display: block;
+  margin: 0.625rem 0 1.75rem;
+  color: var(--marketing-faint);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.field {
+  display: grid;
+  min-width: 0;
+}
+.fullWidth {
+  grid-column: 1 / -1;
+}
+:global(.website-shell) .control.control {
+  grid-area: 1 / 1;
+  min-width: 0;
+  height: 60px;
+  min-height: 60px;
+  border-radius: 8px;
+  padding: 24px 16px 8px;
+  color: var(--color);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--background);
+  transition: box-shadow 180ms ease;
+}
+:global(.website-shell) textarea.control.control {
+  height: 104px;
+  min-height: 104px;
+  padding-top: 26px;
+}
+:global(.website-shell) .label.label {
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 1;
+  margin: 18px 16px 0;
+  max-width: calc(100% - 32px);
+  color: var(--marketing-faint);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 180ms ease;
+}
+:global(.website-shell) .control:focus + .label,
+:global(.website-shell) .control:not(:placeholder-shown) + .label,
+:global(.website-shell) .control:autofill + .label {
+  transform: translateY(-11px) scale(0.75);
+  color: var(--brand-ink);
+}
+:global(.website-shell) .control:focus-visible {
+  /* taste-skill-ignore: focus ring, shared Tamagui focus resets outline width. */
+  box-shadow: 0 0 0 2px var(--brand-ink); /* taste-skill-ignore: keyboard focus indicator only. */
+}
+:global(.website-shell) .submit.submit {
+  grid-column: 1 / -1;
+  min-height: 52px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.galleryFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  width: calc(100% - 2 * clamp(20px, 4vw, 80px));
+  max-width: 1440px;
+  margin: 2rem auto 0;
+}
+.galleryControls {
+  display: flex;
+  align-items: center;
+}
+:global(.website-shell) .dot.dot,
+:global(.website-shell) .playback.playback {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff;
+  border-radius: 50%;
+}
+.dot span {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  opacity: 0.45;
+  border-radius: 50%;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+.dot[aria-pressed='true'] span {
+  opacity: 1;
+  transform: scale(1.4);
+}
+.dot:focus-visible,
+.playback:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 63.99rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .copy {
+    max-width: 42rem;
+  }
+  .formCard {
+    width: 100%;
+    max-width: 42rem;
+  }
+  .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sceneContent {
+    background: rgb(12 15 15 / 70%);
+  }
+}
+@media (max-width: 39.99rem) {
+  .sceneContent {
+    padding-top: 2.5rem;
+  }
+  .layout {
+    gap: 1.75rem;
+  }
+  .benefits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .formCard {
+    padding: 1.5rem 1rem;
+    border-radius: 16px;
+  }
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :global(.website-shell) .formTitle.formTitle {
+    font-size: 1.5rem;
+  }
+  .galleryFooter {
+    margin-top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .dot span,
+  :global(.website-shell) .label.label,
+  :global(.website-shell) .control.control {
+    transition: none;
+  }
+}

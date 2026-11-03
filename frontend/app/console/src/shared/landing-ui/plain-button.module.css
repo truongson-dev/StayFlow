@@ -1,0 +1,57 @@
+/* A native button with the browser look removed. The reset has zero specificity, so any class the caller adds
+   (padding, border, background, colors) wins. Hover and press come only from the caller's own CSS, which keeps
+   text and background colors paired in every state. */
+:where(.plain-button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.plain-button):disabled {
+  cursor: not-allowed;
+}
+
+.plain-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Full-width submit action of the website forms. Text and fill stay paired in every state: hover and press only darken
+   the brand fill, so the white label gains contrast instead of losing it. */
+.primary {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primaryForeground);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--primary) 86%, black);
+  }
+}
+
+.primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 72%, black);
+}
+
+.primary:disabled {
+  opacity: 0.65;
+}

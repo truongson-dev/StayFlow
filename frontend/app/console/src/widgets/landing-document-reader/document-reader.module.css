@@ -1,0 +1,574 @@
+/* Long-form document reader (policies, terms, user guide). Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .sticky.sticky {
+  position: sticky;
+}
+
+:global(.website-shell) .top-2.top-2 {
+  top: calc(var(--spacing) * 2);
+}
+
+:global(.website-shell) .top-16.top-16 {
+  top: calc(var(--spacing) * 16);
+}
+
+:global(.website-shell) .top-24.top-24 {
+  top: calc(var(--spacing) * 24);
+}
+
+:global(.website-shell) .z-30.z-30 {
+  z-index: 30;
+}
+
+:global(.website-shell) .-mx-4.-mx-4 {
+  margin-inline: calc(var(--spacing) * -4);
+}
+
+:global(.website-shell) .mt-7.mt-7 {
+  margin-top: calc(var(--spacing) * 7);
+}
+
+:global(.website-shell) .mt-\[11px\].mt-\[11px\] {
+  margin-top: 11px;
+}
+
+:global(.website-shell) .inline-block.inline-block {
+  display: inline-block;
+}
+
+:global(.website-shell) .h-\[3px\].h-\[3px\] {
+  height: 3px;
+}
+
+:global(.website-shell) .min-h-0.min-h-0 {
+  min-height: 0;
+}
+
+:global(.website-shell) .w-24.w-24 {
+  width: calc(var(--spacing) * 24);
+}
+
+:global(.website-shell) .w-\[calc\(100\%-2rem\)\].w-\[calc\(100\%-2rem\)\] {
+  width: calc(100% - 2rem);
+}
+
+:global(.website-shell) .max-w-\[1200px\].max-w-\[1200px\] {
+  max-width: 1200px;
+}
+
+:global(.website-shell) .resize.resize {
+  resize: both;
+}
+
+/* Leave room for both the site header and the collapsed mobile contents bar. */
+:global(.website-shell) .doc-section.doc-section {
+  scroll-margin-top: calc(var(--spacing) * 44);
+}
+
+:global(.website-shell) .grid-rows-\[0fr\].grid-rows-\[0fr\] {
+  grid-template-rows: 0fr;
+}
+
+:global(.website-shell) .grid-rows-\[1fr\].grid-rows-\[1fr\] {
+  grid-template-rows: 1fr;
+}
+
+:where(.space-y-0\.5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 0.5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 0.5) * calc(1 - var(--tw-space-y-reverse)));
+}
+
+:where(.space-y-4 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+}
+
+:where(.space-y-10 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 10) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 10) * calc(1 - var(--tw-space-y-reverse)));
+}
+
+:global(.website-shell) .gap-x-16.gap-x-16 {
+  column-gap: calc(var(--spacing) * 16);
+}
+
+:global(.website-shell) .gap-y-3.gap-y-3 {
+  row-gap: calc(var(--spacing) * 3);
+}
+
+:global(.website-shell) .border-l-2.border-l-2 {
+  border-left-style: var(--tw-border-style);
+  border-left-width: 2px;
+}
+
+:global(.website-shell) .border-transparent.border-transparent {
+  border-color: #0000;
+}
+
+:global(.website-shell) .bg-page-soft.bg-page-soft,
+.bg-page-soft\/60 {
+  background-color: var(--backgroundHover);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .bg-page-soft\/60.bg-page-soft\/60 {
+    background-color: color-mix(in oklab, var(--backgroundHover) 60%, transparent);
+  }
+}
+
+:global(.website-shell) .bg-page\/90.bg-page\/90 {
+  background-color: var(--background);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .bg-page\/90.bg-page\/90 {
+    background-color: color-mix(in oklab, var(--background) 90%, transparent);
+  }
+}
+
+:global(.website-shell) .bg-transparent.bg-transparent {
+  background-color: #0000;
+}
+
+:global(.website-shell) .pt-1\.5.pt-1\.5 {
+  padding-top: calc(var(--spacing) * 1.5);
+}
+
+:global(.website-shell) .pt-10.pt-10 {
+  padding-top: calc(var(--spacing) * 10);
+}
+
+:global(.website-shell) .pr-2.pr-2 {
+  padding-right: calc(var(--spacing) * 2);
+}
+
+:global(.website-shell) .pl-3.pl-3 {
+  padding-left: calc(var(--spacing) * 3);
+}
+
+:global(.website-shell) .leading-7.leading-7 {
+  --tw-leading: calc(var(--spacing) * 7);
+  line-height: calc(var(--spacing) * 7);
+}
+
+:global(.website-shell) .font-normal.font-normal {
+  --tw-font-weight: var(--font-weight-normal);
+  font-weight: var(--font-weight-normal);
+}
+
+:global(.website-shell) .transition-\[grid-template-rows\].transition-\[grid-template-rows\] {
+  transition-property: grid-template-rows;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+:global(.website-shell) .duration-200.duration-200 {
+  --tw-duration: 0.2s;
+  transition-duration: 0.2s;
+}
+
+:global(.website-shell) .first\:border-t-0.first\:border-t-0:first-child {
+  border-top-style: var(--tw-border-style);
+  border-top-width: 0;
+}
+
+:global(.website-shell) .first\:pt-0.first\:pt-0:first-child {
+  padding-top: 0;
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .sm\:w-auto.sm\:w-auto {
+    width: auto;
+  }
+
+  :global(.website-shell) .sm\:gap-3.sm\:gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  :global(.website-shell) .sm\:text-xl.sm\:text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .doc-section.doc-section {
+    scroll-margin-top: calc(var(--spacing) * 46);
+  }
+
+  :global(.website-shell) .md\:top-\[72px\].md\:top-\[72px\] {
+    top: 72px;
+  }
+
+  :global(.website-shell) .md\:py-20.md\:py-20 {
+    padding-block: calc(var(--spacing) * 20);
+  }
+
+  :global(.website-shell) .md\:pt-\[72px\].md\:pt-\[72px\] {
+    padding-top: 72px;
+  }
+
+  :global(.website-shell) .md\:text-\[2\.75rem\].md\:text-\[2\.75rem\] {
+    font-size: 2.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :global(.website-shell) .doc-section.doc-section {
+    scroll-margin-top: calc(var(--spacing) * 28);
+  }
+
+  :global(.website-shell) .lg\:block.lg\:block {
+    display: block;
+  }
+
+  :global(.website-shell) .lg\:hidden.lg\:hidden {
+    display: none;
+  }
+
+  :global(.website-shell) .lg\:max-w-\[760px\].lg\:max-w-\[760px\] {
+    max-width: 760px;
+  }
+
+  :global(.website-shell) .lg\:grid-cols-\[240px_minmax\(0\,1fr\)\].lg\:grid-cols-\[240px_minmax\(0\,1fr\)\] {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+:global(.website-shell) .doc-callout.doc-callout {
+  border: 1px solid var(--primary);
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px 22px;
+  display: flex;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .doc-callout.doc-callout {
+    border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+}
+
+:global(.website-shell) .doc-callout.doc-callout {
+  background: var(--primary);
+  border-radius: 16px;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .doc-callout.doc-callout {
+    background: color-mix(in srgb, var(--primary) 7%, var(--background));
+  }
+}
+
+:global(.website-shell) .doc-callout__icon.doc-callout__icon {
+  width: 20px;
+  height: 20px;
+  color: var(--brand-ink);
+  flex: none;
+  margin-top: 2px;
+}
+
+:global(.website-shell) .doc-callout__content.doc-callout__content {
+  min-width: 0;
+  line-height: 1.7;
+}
+
+:global(.website-shell) .doc-contact-card.doc-contact-card {
+  border: 1px solid var(--borderColor);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  display: flex;
+}
+
+@media (min-width: 640px) {
+  :global(.website-shell) .doc-contact-card.doc-contact-card {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 26px;
+  }
+}
+
+:global(.website-shell) .doc-progress.doc-progress {
+  transform-origin: 0;
+  transform: scaleX(var(--progress, 0));
+  transition: transform 0.12s linear;
+}
+
+:global(.website-shell) .doc-anchor.doc-anchor {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+:global(.website-shell) .doc-heading.doc-heading:hover .doc-anchor,
+.doc-heading:focus-within .doc-anchor {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .doc-progress.doc-progress,
+  :global(.website-shell) .doc-toc-panel.doc-toc-panel {
+    transition: none;
+  }
+}
+
+/* Hero */
+:global(.website-shell) .doc-eyebrow.doc-eyebrow {
+  color: var(--brand-ink);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+:global(.website-shell) .doc-hero-stack.doc-hero-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  display: flex;
+}
+
+/* Callout tones: note (default), tip, warning. */
+:global(.website-shell) .doc-callout.doc-callout {
+  flex-direction: row;
+}
+
+:global(.website-shell) .doc-callout--warning.doc-callout--warning {
+  --doc-tone: var(--marketing-warning);
+  border-color: color-mix(in srgb, var(--doc-tone) 30%, transparent);
+  background: color-mix(in srgb, var(--doc-tone) 7%, var(--background));
+}
+
+:global(.website-shell) .doc-callout--warning .doc-callout__icon {
+  color: var(--doc-tone);
+}
+
+:global(.website-shell) .doc-callout__body.doc-callout__body {
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  display: flex;
+}
+
+:global(.website-shell) .doc-callout__title.doc-callout__title {
+  color: var(--color);
+  font-weight: 700;
+}
+
+/* Subheading inside a section */
+:global(.website-shell) .doc-subheading.doc-subheading {
+  color: var(--color);
+  padding-top: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Numbered steps */
+:global(.website-shell) .doc-steps.doc-steps {
+  counter-reset: doc-step;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+:global(.website-shell) .doc-step.doc-step {
+  counter-increment: doc-step;
+  color: var(--muted);
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+  display: flex;
+}
+
+:global(.website-shell) .doc-step.doc-step:before {
+  content: counter(doc-step);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  color: var(--brand-ink);
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+}
+
+/* Tables scroll inside their own frame so the page never scrolls sideways. */
+:global(.website-shell) .doc-table-frame.doc-table-frame {
+  border: 1px solid var(--borderColor);
+  border-radius: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:global(.website-shell) .doc-table.doc-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 480px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+:global(.website-shell) .doc-table th {
+  background: var(--backgroundHover);
+  color: var(--color);
+  text-align: left;
+  padding: 12px 16px;
+  font-weight: 700;
+}
+
+:global(.website-shell) .doc-table td {
+  border-top: 1px solid var(--borderColor);
+  color: var(--muted);
+  vertical-align: top;
+  padding: 12px 16px;
+}
+
+:global(.website-shell) .doc-table td:first-child {
+  color: var(--color);
+  font-weight: 600;
+}
+
+/* Section body: blocks are spaced by gap, figures get extra room so step text and
+   callouts never sit flush against a screenshot. */
+:global(.website-shell) .doc-body.doc-body {
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+  display: flex;
+}
+
+/* Figures */
+:global(.website-shell) .doc-figure.doc-figure {
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+  display: flex;
+}
+
+:global(.website-shell) .doc-figure__row.doc-figure__row {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 24px;
+  display: flex;
+}
+
+:global(.website-shell) .doc-shot-item.doc-shot-item {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+}
+
+:global(.website-shell) .doc-shot-item--screen.doc-shot-item--screen {
+  flex: 1 1 320px;
+}
+:global(.website-shell) .doc-shot-item--phone.doc-shot-item--phone {
+  flex: 0 1 220px;
+  width: 220px;
+}
+:global(.website-shell) .doc-shot-item--inset.doc-shot-item--inset {
+  flex: 0 1 420px;
+  width: 420px;
+}
+:global(.website-shell) .doc-shot-item--bare.doc-shot-item--bare {
+  flex: 0 1 320px;
+  width: 320px;
+}
+
+:global(.website-shell) .doc-shot.doc-shot {
+  border: 1px solid var(--borderColor);
+  background: var(--backgroundHover);
+  box-shadow: 0 10px 30px -18px rgb(15 23 42 / 0.35);
+  border-radius: 14px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+:global(.website-shell) .doc-shot--phone.doc-shot--phone {
+  border-radius: 22px;
+}
+
+/* Device mockups already carry their own frame and transparency. */
+:global(.website-shell) .doc-shot--bare.doc-shot--bare {
+  box-shadow: none;
+  background: none;
+  border: 0;
+}
+
+:global(.website-shell) .doc-figure__caption.doc-figure__caption {
+  color: var(--muted);
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* Embedded demo video: stays a readable width next to the screenshots. */
+:global(.website-shell) .doc-video.doc-video {
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin: 16px auto;
+  display: flex;
+}
+
+/* Active marker sits on the list item: the shared link control resets its own borders. */
+:global(.website-shell) .doc-toc-item.doc-toc-item {
+  border-left: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+:global(.website-shell) .doc-toc-item.doc-toc-item:hover {
+  border-left-color: var(--borderColor);
+}
+
+:global(.website-shell) .doc-toc-item.is-active.is-active {
+  border-left-color: var(--primary);
+}
+
+:global(.website-shell) .doc-contact-card__email.doc-contact-card__email {
+  color: var(--brand-ink);
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* TOC entries read as a left-aligned list, with or without a section number. */
+:global(.website-shell) .doc-toc-link.doc-toc-link {
+  text-align: left;
+  justify-content: flex-start;
+}
+
+/* Mục lục bám theo khi cuộn nhưng không cao quá màn hình; phần dư cuộn bên
+   trong khung (xem `useKeepActiveInView`). */
+:global(.website-shell) .doc-toc.doc-toc {
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 1rem;
+}
+/* Số mục có độ rộng cố định để tiêu đề mục 1–9 và 10–26 thẳng một cột. */
+:global(.website-shell) .doc-toc-number.doc-toc-number {
+  min-width: 1.75em;
+}

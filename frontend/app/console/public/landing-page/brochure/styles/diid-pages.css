@@ -1,0 +1,1518 @@
+/* =========================================================
+   DIID COMPANY BROCHURE — HE THIET KE TRANG
+   ---------------------------------------------------------
+   Phong cach: Startup Technology (Stripe / Linear / Vercel).
+   Nguyen tac: nhieu khoang trang, typography lam chu dao,
+   trang tri toi thieu, hairline thay cho do bong, san pham
+   la nhan vat chinh.
+
+   LUU Y: file nay CHI danh cho noi dung trang brochure.
+   Chrome cua viewer (header, thumbnails, nut) dung theme.css.
+
+   MAU + FONT: dung chung he Yaraa voi brochure san pham
+   (apps/brochure/src/styles/pages.css) de hai an pham nhin
+   cung mot bo nhan dien. Gradient thuong hieu #10b2b4 -> #0078ad
+   la truc chinh; neutral la xam trung tinh (KHONG am xanh la);
+   font hien thi la Outfit. Bo cuc 6 trang van giu phong cach
+   Stripe/Linear nhu thiet ke ban dau.
+
+   Khung thiet ke: 1600 x 1131 px = ty le A4 ngang (1.414),
+   in ra A4 landscape khong bi cat. Moi px trong file nay la
+   px tren canvas do, sau do ca trang duoc scale bang
+   --pg-scale cho vua kho sach that.
+   ========================================================= */
+
+:root {
+  --pg-w: 1600;
+  --pg-h: 1131;
+
+  /* --- Muc chinh (xam trung tinh, dong bo brochure san pham) --- */
+  --d-ink: #202020; /* gan den, dung cho tieu de (= --y-ink) */
+  --d-ink-2: #404040; /* than bai tren nen sang */
+  --d-muted: #6b7a7b; /* chu phu */
+  --d-faint: #a5a5a5; /* chu rat phu, so trang (= --y-grey) */
+
+  /* --- Thuong hieu Yaraa (nguon: apps/brochure/src/styles/pages.css) --- */
+  --d-teal: #10b2b4; /* dau gradient */
+  --d-teal-deep: #0078ad; /* cuoi gradient — xanh duong */
+  --d-teal-900: #00567d; /* xanh duong dam, dung cho chu tren nen nhat */
+  --d-cyan: #61ffc5; /* mint — accent tren nen thuong hieu */
+  --d-cyan-soft: #a2f3e5; /* aqua */
+
+  /* Gradient thuong hieu — giong het --y-grad ben brochure san pham */
+  --d-grad: #05677a;
+
+  /* --- Giay & duong ke (xam trung tinh) --- */
+  --d-paper: #ffffff;
+  --d-paper-2: #f4f7f8;
+  --d-paper-3: #ececec;
+  --d-line: #e0e0e0;
+  --d-line-2: #cccccc;
+
+  /* --- Nen thuong hieu (bia truoc / bia sau) --- */
+  --d-dark: #0078ad; /* mau nen du phong duoi gradient */
+  --d-dark-2: #10b2b4;
+  --d-dark-line: rgba(255, 255, 255, 0.34);
+  --d-dark-muted: rgba(255, 255, 255, 0.9);
+
+  /* Chep nguyen --f-biennale cua brochure san pham (apps/brochure/src/styles/
+     pages.css) de hai quyen co cung ca thu tu du phong, khong chi cung Outfit. */
+  --d-font: 'Outfit', 'Noto Sans KR', 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+  /* Le trang: rong rai theo chuan an pham cao cap */
+  --d-mx: 104px; /* le trai/phai */
+  --d-my: 88px; /* le tren/duoi */
+}
+
+/* ---------------------------------------------------------
+   1. Khung trang
+   --------------------------------------------------------- */
+
+/* Vo canvas cung phai la Outfit. Khong dat dong nay thi .pg-canvas an theo
+   --font-sans cua theme.css (Plus Jakarta Sans) — hien chua lo ra vi moi chu
+   deu nam trong .pg, nhung chu nao dat thang tren canvas se lech font.
+   Ben brochure san pham, pages.css cung dat .pg-canvas { font-family } nhu vay. */
+.pg-canvas {
+  font-family: var(--d-font);
+}
+
+.pg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--d-my) var(--d-mx);
+  display: flex;
+  flex-direction: column;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  font-family: var(--d-font);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Trang nen thuong hieu — dung cho bia truoc va bia sau.
+   Dung dung --d-grad nhu ben brochure san pham: teal o goc tren phai
+   -> xanh duong o goc duoi trai, nen cot chu ben trai nam tren phan
+   xanh duong dam nhat, doc ro nhat.
+   Lop trang 25% phu len tren: giong het trang bia ben brochure san pham
+   (DioCover.jsx) — lam diu gradient de khong bi gat, va de anh chup
+   san pham mau sang khong bi nen "danh nhau" voi mau nen. */
+.pg--dark {
+  background: var(--d-dark);
+  background: var(--d-grad);
+  color: #fff;
+}
+
+.pg--soft {
+  background: var(--d-paper-2);
+}
+
+/* So trang + ten muc o chan trang */
+.pg__folio {
+  position: absolute;
+  left: var(--d-mx);
+  right: var(--d-mx);
+  bottom: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--d-faint);
+}
+
+.pg--dark .pg__folio {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+/* Dau hieu thuong hieu o chan trang giu dung cach viet hoa cua wordmark
+   ("DiiD"), khong bi text-transform cua .pg__folio bien thanh "DIID". */
+.pg__folio b {
+  font-weight: 600;
+  color: var(--d-muted);
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-size: 19px;
+}
+
+.pg--dark .pg__folio b {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------------------------------------------------------
+   2. Thang chu
+   --------------------------------------------------------- */
+
+/* Cach dung Outfit o day DO THEO brochure san pham (apps/brochure) de hai
+   quyen doc ra cung mot chu. Da do truc tiep tren trang dio:
+     - bia / chu display  : weight 600, letter-spacing NORMAL  (DioCover, 100.84px)
+     - tieu de muc (h1)   : weight 500, letter-spacing -1.1px tren 50px
+                            = -0.022em, line-height 55/50 = 1.1
+                            (mau lap lai o DioPage09/15, dung 3 lan)
+     - tieu de the (h2/h3): weight 600, KHONG giat chu
+   Truoc day file nay siet chu -0.032/-0.038em kieu Stripe/Linear nen tuy
+   cung font Outfit van doc ra nhu mot phong chu khac. Dung them am hon. */
+
+.t-display {
+  margin: 0;
+  font-size: 104px;
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.t-h1 {
+  margin: 0;
+  font-size: 72px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+
+.t-h2 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.t-h3 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.t-lead {
+  margin: 0;
+  font-size: 31px;
+  line-height: 1.46;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--d-muted);
+}
+
+.t-body {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.56;
+  color: var(--d-ink-2);
+}
+
+.t-small {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--d-muted);
+}
+
+.t-eyebrow {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--d-teal);
+}
+
+.pg--dark .t-lead,
+.pg--dark .t-body,
+.pg--dark .t-small {
+  color: var(--d-dark-muted);
+}
+
+.pg--dark .t-eyebrow {
+  color: var(--d-cyan);
+}
+
+.t-ink {
+  color: var(--d-ink);
+}
+.t-teal {
+  color: var(--d-teal);
+}
+.pg--dark .t-teal {
+  color: var(--d-cyan);
+}
+
+/* Chieu rong doc thoai mai — khong de dong chu dai qua 70 ky tu */
+.measure-sm {
+  max-width: 560px;
+}
+.measure {
+  max-width: 720px;
+}
+.measure-lg {
+  max-width: 920px;
+}
+
+/* ---------------------------------------------------------
+   3. Khoi dau trang
+   --------------------------------------------------------- */
+
+.pg__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 64px;
+  flex: 0 0 auto;
+}
+
+.pg__head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Duong ke manh — thay cho vien nang */
+.rule {
+  height: 2px;
+  background: var(--d-line);
+  border: 0;
+  margin: 0;
+}
+
+.pg--dark .rule {
+  background: var(--d-dark-line);
+}
+
+/* ---------------------------------------------------------
+   4. The (card)
+   --------------------------------------------------------- */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--d-paper);
+  border: 1px solid var(--d-line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.card--pad {
+  padding: 32px 34px;
+  gap: 18px;
+}
+.card--soft {
+  background: var(--d-paper-2);
+}
+
+.pg--dark .card {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--d-dark-line);
+}
+
+/* Vung anh trong the san pham */
+.card__media {
+  position: relative;
+  flex: 0 0 auto;
+  background: var(--d-paper-3);
+  border-bottom: 2px solid var(--d-line);
+  overflow: hidden;
+}
+
+.card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.card__body {
+  padding: 26px 30px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Nhan nho tren the */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--d-line);
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--d-muted);
+  background: var(--d-paper);
+}
+
+.pg--dark .tag {
+  border-color: var(--d-dark-line);
+  color: var(--d-dark-muted);
+  background: transparent;
+}
+
+.tag--teal {
+  color: var(--d-teal-900);
+  border-color: rgba(16, 178, 180, 0.34);
+  background: rgba(16, 178, 180, 0.08);
+}
+
+/* ---------------------------------------------------------
+   5. Icon net mong
+   --------------------------------------------------------- */
+
+.icon {
+  display: block;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* O chua icon — vuong bo tron, hairline, khong to mau loe loet */
+.icon-box {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--d-line);
+  border-radius: 15px;
+  color: var(--d-teal);
+  background: var(--d-paper);
+}
+
+.icon-box--sm {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.pg--dark .icon-box {
+  border-color: var(--d-dark-line);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------------------------------------------------------
+   STAYFLOW PRODUCT BROCHURE · 16 PAGES
+   --------------------------------------------------------- */
+
+.product-page.pg--dark {
+  background: #05677a;
+}
+
+.product-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.product-brand img {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+
+.product-brand div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.product-brand strong {
+  color: var(--d-ink);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.product-brand span {
+  color: var(--d-muted);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.product-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(420px, 0.75fr);
+  align-items: end;
+  gap: 72px;
+  margin-bottom: 44px;
+}
+
+.product-heading h2 {
+  margin: 0;
+  max-width: 850px;
+  color: var(--d-ink);
+  font-size: 58px;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.product-heading p {
+  margin: 0;
+  color: var(--d-ink-2);
+  font-size: 22px;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.product-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
+  background: #eaf3f5;
+}
+
+.product-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 72px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.product-cover__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding-bottom: 70px;
+}
+
+.product-cover h1 {
+  margin: 0;
+  max-width: 620px;
+  color: #fff;
+  font-size: 86px;
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.product-cover__copy > div:nth-child(2) > p {
+  margin: 34px 0 0;
+  max-width: 610px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 25px;
+  line-height: 1.48;
+}
+
+.product-cover__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #fff;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.product-cover__meta span {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.product-cover__media {
+  display: grid;
+  grid-template-rows: minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: 22px;
+  min-height: 0;
+}
+
+.product-cover__media > .product-shot {
+  object-fit: cover;
+  object-position: right center;
+}
+
+.product-cover__phones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  min-height: 0;
+}
+
+.product-cover__phones .product-shot {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.product-contents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 70px;
+  align-content: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 60px;
+}
+
+.product-contents > div {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 8px 0;
+  border-bottom: 2px solid var(--d-line);
+}
+
+.product-contents span {
+  color: var(--d-teal-900);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-contents strong {
+  color: var(--d-ink);
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.product-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 54px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 64px;
+}
+
+.product-split--equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: 510px;
+  padding-bottom: 18px;
+}
+
+.product-split--media-wide {
+  grid-template-columns: minmax(0, 1.35fr) minmax(380px, 0.65fr);
+}
+
+.product-split--reverse {
+  grid-template-columns: minmax(380px, 0.65fr) minmax(0, 1.35fr);
+}
+
+.product-split > .product-shot {
+  object-fit: contain;
+  max-height: 690px;
+}
+
+.product-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  min-width: 0;
+}
+
+.product-stack--compact {
+  gap: 18px;
+}
+
+.product-stack h3 {
+  margin: 0;
+  color: var(--d-ink);
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.product-statement {
+  margin: 0;
+  color: var(--d-ink);
+  font-size: 30px;
+  line-height: 1.38;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-list li {
+  position: relative;
+  margin: 0;
+  padding-left: 28px;
+  color: var(--d-ink-2);
+  font-size: 21px;
+  line-height: 1.42;
+}
+
+.product-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--d-teal);
+}
+
+.product-list--inverse li {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.product-list--inverse li::before {
+  background: #fff;
+}
+
+.product-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px;
+  padding: 22px 0 64px;
+}
+
+.product-pillars article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-pillars h3,
+.product-pillars p {
+  margin: 0;
+}
+
+.product-pillars h3 {
+  color: var(--d-ink);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.product-pillars p {
+  color: var(--d-muted);
+  font-size: 18px;
+  line-height: 1.48;
+}
+
+.product-communication {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(250px, 0.46fr) minmax(0, 1.14fr);
+  gap: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 64px;
+  overflow: hidden;
+  background: #e8f2f4;
+}
+
+.product-communication__surface {
+  min-height: 0;
+  overflow: hidden;
+  background: #e8f2f4;
+}
+
+.product-communication__surface .product-shot {
+  background: transparent;
+}
+
+.product-communication__surface--mobile {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 30px;
+}
+
+.product-communication__surface--mobile .product-shot {
+  width: auto;
+  height: 118%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.product-communication__capabilities {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-height: 0;
+  padding: 36px 34px;
+  color: #fff;
+  background: #05677a;
+}
+
+.product-communication__capabilities > div {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 24px 0;
+}
+
+.product-communication__capabilities > div + div {
+  border-top: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.product-communication__capabilities h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 30px;
+  line-height: 1.14;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.product-communication__surface--extension {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.product-communication__surface--extension .product-shot {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right center;
+  clip-path: inset(0 0 0 68%);
+  transform: scale(1.9);
+  transform-origin: right center;
+}
+
+.product-surface-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 60px;
+}
+
+.product-surface-grid article {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 0;
+  padding: 20px;
+  background: var(--d-paper);
+}
+
+.product-surface-grid .product-shot {
+  max-height: 290px;
+}
+
+.product-surface-grid h3,
+.product-surface-grid p {
+  margin: 0;
+}
+
+.product-surface-grid h3 {
+  color: var(--d-ink);
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.product-surface-grid p {
+  margin-top: 12px;
+  color: var(--d-muted);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.product-phone-row {
+  display: grid;
+  grid-template-columns: 230px 230px 230px minmax(0, 1fr);
+  gap: 22px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 62px;
+}
+
+.product-phone-row > .product-shot {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.product-phone-feature {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr) 310px;
+  gap: 52px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 62px;
+}
+
+.product-phone-feature > .product-shot {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.product-note {
+  margin: 0;
+  padding: 22px 24px;
+  color: var(--d-ink-2);
+  font-size: 18px;
+  line-height: 1.48;
+  background: #e6f3f4;
+}
+
+.product-note--wide {
+  margin-top: 34px;
+}
+
+.product-flow {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+.product-flow > div {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  min-height: 112px;
+  color: var(--d-ink);
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.product-flow span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--d-teal);
+}
+
+.product-flow > div + div {
+  border-top: 2px solid var(--d-line);
+}
+
+.product-pms-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.product-pms-map > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 180px;
+  padding: 28px;
+  color: var(--d-ink);
+  background: var(--d-paper);
+}
+
+.product-pms-map strong {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.product-pms-map span {
+  color: var(--d-muted);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.product-module-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 70px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 62px;
+}
+
+.product-module-list article {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 26px 0;
+  border-bottom: 2px solid var(--d-line);
+}
+
+.product-module-list h3,
+.product-module-list p {
+  margin: 0;
+}
+
+.product-module-list h3 {
+  color: var(--d-ink);
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.product-module-list p {
+  color: var(--d-muted);
+  font-size: 19px;
+  line-height: 1.48;
+}
+
+.product-platform-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.product-platform-grid article {
+  grid-column: span 2;
+  min-height: 210px;
+  padding: 28px;
+  background: var(--d-paper-2);
+}
+
+.product-platform-grid article:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.product-platform-grid h3,
+.product-platform-grid p {
+  margin: 0;
+}
+
+.product-platform-grid h3 {
+  color: var(--d-ink);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.product-platform-grid p {
+  margin-top: 14px;
+  color: var(--d-muted);
+  font-size: 17px;
+  line-height: 1.48;
+}
+
+.product-rollout {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 28px;
+  padding: 24px 28px;
+  color: #fff;
+  background: #05677a;
+}
+
+.product-rollout strong {
+  flex: 0 0 auto;
+  font-size: 22px;
+}
+
+.product-rollout span {
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.product-contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 56px;
+}
+
+.product-contact h2 {
+  margin: 0;
+  max-width: 1120px;
+  color: #fff;
+  font-size: 82px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.product-contact > div:nth-child(2) > p {
+  margin: 30px 0 0;
+  max-width: 860px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 27px;
+  line-height: 1.48;
+}
+
+.product-contact__info {
+  display: grid;
+  grid-template-columns: 0.8fr 0.9fr 1.8fr;
+  gap: 24px;
+}
+
+.product-contact__info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 28px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.product-contact__info span {
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 17px;
+}
+
+.product-contact__info strong {
+  font-size: 20px;
+  line-height: 1.42;
+}
+
+.product-contact__legal {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 16px;
+}
+
+/* ---------------------------------------------------------
+   6. O anh cho (IMAGE SLOT)
+   Chua co anh that -> ve khung dung ty le, ghi ro can anh gi.
+   Khi co anh: thay bang <img> vao dung o nay.
+   --------------------------------------------------------- */
+
+.slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  background: var(--d-paper-2);
+  border: 1px dashed var(--d-line-2);
+  border-radius: 16px;
+  color: var(--d-faint);
+}
+
+.slot__label {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--d-muted);
+}
+
+.slot__hint {
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--d-faint);
+  max-width: 82%;
+}
+
+.pg--dark .slot {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--d-dark-line);
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.pg--dark .slot__label {
+  color: rgba(255, 255, 255, 0.9);
+}
+.pg--dark .slot__hint {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/* ---------------------------------------------------------
+   7. Anh chup san pham
+   Khung "cua so" mo phong thiet bi — thang, khong xoay nghieng
+   (chu trong anh phai doc duoc).
+   --------------------------------------------------------- */
+
+.shot {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--d-line);
+  border-radius: 14px;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* Khung dien thoai */
+.shot--phone {
+  border-radius: 26px;
+  border-width: 6px;
+  border-color: #202020;
+}
+
+.pg--dark .shot {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.pg--dark .shot--phone {
+  border-color: #202020;
+}
+
+/* ---------------------------------------------------------
+   8. Bo cuc phu tro
+   --------------------------------------------------------- */
+
+.row {
+  display: flex;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.grow {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.grid {
+  display: grid;
+}
+
+/* Dai so lieu / thong tin nhanh */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--d-line);
+}
+
+.fact {
+  padding: 26px 28px 0 0;
+}
+.fact__k {
+  font-size: 17px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--d-faint);
+}
+.fact__v {
+  margin-top: 10px;
+  font-size: 27px;
+  font-weight: 600;
+  color: var(--d-ink);
+}
+
+.pg--dark .facts {
+  border-color: var(--d-dark-line);
+}
+.pg--dark .fact__k {
+  color: rgba(255, 255, 255, 0.6);
+}
+.pg--dark .fact__v {
+  color: #fff;
+}
+
+/* ---------------------------------------------------------
+   9. Trang 04 — so do ba lop nang luc
+   Mot dai = mot lop kien truc. Cot trai goi ten lop, cot phai
+   la cac nang luc trong lop do.
+   --------------------------------------------------------- */
+
+.band {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 56px;
+  padding-top: 30px;
+  border-top: 2px solid var(--d-line);
+}
+
+.band__no {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--d-teal);
+}
+
+.band__name {
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.band__note {
+  margin: 10px 0 0;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--d-muted);
+  max-width: 260px;
+}
+
+.tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.tile__t {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 600;
+}
+.tile__d {
+  margin: 7px 0 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--d-muted);
+}
+
+/* ---------------------------------------------------------
+   10. Trang 05 — khoi nganh
+   --------------------------------------------------------- */
+
+.ind {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--d-line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--d-paper);
+}
+
+.ind__media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ind__media > .slot {
+  border: none;
+  border-radius: 0;
+}
+.ind__body {
+  flex: 0 0 auto;
+  padding: 24px 30px 28px;
+  border-top: 2px solid var(--d-line);
+}
+
+/* ---------------------------------------------------------
+   11. Trang 06 — khoi lien he
+   --------------------------------------------------------- */
+
+.contact {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 34px 64px;
+}
+.contact__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.contact__k {
+  font-size: 17px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+.contact__v {
+  margin-top: 8px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: #fff;
+}
+
+/* ---------------------------------------------------------
+   12. Gach dau dong
+   Brief yeu cau moi trang co 3-6 bullet de quet. Dau dong la
+   mot cham tron nho mau thuong hieu, KHONG dung ky tu bullet
+   cua trinh duyet (canh le khong deu khi in).
+   --------------------------------------------------------- */
+
+.bul {
+  display: grid;
+  gap: 14px 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bul__i {
+  display: grid;
+  grid-template-columns: 11px 1fr;
+  align-items: start;
+  gap: 15px;
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--d-ink-2);
+}
+
+.bul__d {
+  width: 7px;
+  height: 7px;
+  margin-top: 11px;
+  border-radius: 50%;
+  background: var(--d-teal);
+}
+
+.bul__i b {
+  font-weight: 600;
+  color: var(--d-ink);
+}
+
+.pg--dark .bul__i {
+  color: var(--d-dark-muted);
+}
+.pg--dark .bul__i b {
+  color: #fff;
+}
+.pg--dark .bul__d {
+  background: var(--d-cyan);
+}
+
+/* ---------------------------------------------------------
+   13. Bac thang nang luc (trang 06) va lo trinh (trang 14)
+   Mot hang = mot bac. So thu tu chay o cot trai, duong noi
+   doc keo suot de mat doc thay day la mot chuoi lien tuc.
+   --------------------------------------------------------- */
+
+/* Cot so 52px (khong phai 78): 78 + gap 26 de lai 104px trong giua so
+   thu tu va noi dung — thua. `.step` chi duoc dung o trang 07 nen sua
+   o day khong dong toi trang nao khac. */
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 22px;
+  align-items: start;
+  padding: 0 0 26px;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+/* Duong noi doc giua cac bac */
+.step::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 60px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--d-line);
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.step__n {
+  position: relative;
+  z-index: 1;
+  width: 52px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--d-teal);
+  background: var(--d-paper);
+}
+
+.pg--soft .step__n {
+  background: var(--d-paper-2);
+}
+
+.step__t {
+  margin: 14px 0 0;
+  font-size: 27px;
+  font-weight: 600;
+}
+.step__d {
+  margin: 8px 0 0;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--d-muted);
+}
+
+/* ---------------------------------------------------------
+   14. Dai ghi chu / dan chung (chung nhan, luu y phap ly)
+   --------------------------------------------------------- */
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 22px 28px;
+  border: 1px solid var(--d-line);
+  border-radius: 16px;
+  background: var(--d-paper-2);
+}
+
+.note__t {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--d-ink);
+}
+.note__d {
+  margin: 6px 0 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--d-muted);
+}
+
+.pg--dark .note {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--d-dark-line);
+}
+
+.pg--dark .note__t {
+  color: #fff;
+}
+.pg--dark .note__d {
+  color: var(--d-dark-muted);
+}
+
+/* ---------------------------------------------------------
+   15. O ma tran linh vuc (trang 10)
+   Khong ve khung cho tung o — chi dung hairline chia luoi,
+   giong bang bieu an pham in.
+   --------------------------------------------------------- */
+
+.mx {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 2px solid var(--d-line);
+  border-left: 2px solid var(--d-line);
+}
+
+.mx__c {
+  padding: 30px 34px 32px;
+  border-right: 2px solid var(--d-line);
+  border-bottom: 2px solid var(--d-line);
+}
+
+.mx__h {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mx__t {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+.mx__d {
+  margin: 12px 0 0;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--d-muted);
+}

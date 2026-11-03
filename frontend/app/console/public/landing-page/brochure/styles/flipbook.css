@@ -1,0 +1,713 @@
+/* =========================================================
+   Flipbook viewer chrome — dùng token trong theme.css
+   ========================================================= */
+
+/* Khung thiết kế gốc mỗi trang: Figma 3300x2400 @0.5 => 1650x1200 */
+:root {
+  --pg-w: 1650;
+  --pg-h: 1200;
+  --toolbar-h: 64px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  height: 100vh;
+}
+
+/* ---------------- Header ---------------- */
+.site-header {
+  flex: 0 0 auto;
+  min-height: var(--toolbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: 0 var(--sp-lg);
+  background: var(--color-header);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+.brand__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  flex: 0 0 auto;
+}
+
+.brand__sub {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.header__spacer {
+  flex: 1 1 auto;
+}
+
+/* ---------------- Nút ---------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-sm);
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    color 0.18s ease;
+  white-space: nowrap;
+}
+
+.btn--icon {
+  width: 40px;
+  padding: 0;
+}
+
+/* Nut tai PDF: co chu ben canh icon (khac cac nut chi-icon con lai) vi day
+   la hanh dong nguoi dung tim kiem, khong nen doan qua bieu tuong. */
+.btn--pdf {
+  padding: 0 14px 0 12px;
+}
+
+.btn--pdf svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-button);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+/* Dark: primary là nút ghost viền trắng, hover đổ nền trắng chữ đen */
+:root[data-theme='dark'] .btn-primary {
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .btn-primary:hover {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------- Stage (vùng chứa sách) ---------------- */
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--stage-bg);
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Vignette nhẹ quanh mép sân khấu — cảm giác bàn đọc ấn phẩm in,
+   bớt vẻ nền phẳng kiểu SaaS template. Không đè lên tương tác. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(120% 95% at 50% 40%, transparent 58%, rgba(10, 34, 40, 0.09) 100%);
+}
+
+:root[data-theme='dark'] .stage::before {
+  background: radial-gradient(120% 95% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+.stage__inner {
+  position: relative;
+  z-index: 2; /* sách nằm trên lớp vignette của .stage::before */
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 0.22s ease;
+}
+
+.stage__inner.is-panning {
+  transition: none;
+}
+
+/* Bìa trước/sau chỉ chiếm nửa khung -> dịch để canh giữa như sách thật */
+.book-shift {
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Trang do StPageFlip quản lý.
+   Bóng đặt trên từng trang (không đặt trên #flipbook) để nửa khung
+   trống khi ở bìa không bị vẽ bóng thừa. */
+.page {
+  background: #fff;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: var(--book-shadow);
+}
+
+/* Khung nội dung cố định 1650x1200, scale để vừa trang thật */
+.pg-canvas {
+  position: relative;
+  width: calc(var(--pg-w) * 1px);
+  height: calc(var(--pg-h) * 1px);
+  transform-origin: top left;
+  transform: scale(var(--pg-scale, 1));
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Trang chưa dựng xong -> khung chờ */
+.pg-canvas--todo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9aa4ad;
+  font-size: 42px;
+  font-weight: 600;
+  background: #f2f4f7;
+}
+
+/* Lớp bắt gesture pan — chỉ bật khi đã zoom, để không nuốt thao tác lật trang */
+.pan-catch {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  touch-action: none;
+}
+
+/* ---------------- Toolbar dưới ---------------- */
+.toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-sm) var(--sp-md);
+  background: var(--color-header);
+  border-top: 1px solid var(--color-border);
+  z-index: 30;
+}
+
+.toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+}
+
+.toolbar__divider {
+  width: 1px;
+  height: 24px;
+  background: var(--color-divider);
+  margin: 0 var(--sp-xs);
+}
+
+.page-indicator {
+  min-width: 92px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.zoom-level {
+  min-width: 52px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+/* ---------------- Menu chế độ xem / fit ---------------- */
+.menu-wrap {
+  position: relative;
+}
+
+.menu-wrap .btn.is-open {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 230px;
+  padding: 6px;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-strong);
+  z-index: 60;
+}
+
+.menu__label {
+  padding: 8px 10px 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.menu__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+.menu__item:hover {
+  background: var(--color-bg-soft);
+}
+
+.menu__item.is-active {
+  color: var(--color-primary);
+}
+
+.menu__check {
+  margin-left: auto;
+  display: inline-flex;
+}
+
+.menu__check svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu__divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--color-divider);
+}
+
+/* ---------------- Panel thumbnail ---------------- */
+.thumbs {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(340px, 84vw);
+  background: var(--color-surface-elevated);
+  border-right: 1px solid var(--color-border);
+  box-shadow: var(--shadow-strong);
+  transform: translateX(-100%);
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+}
+
+.thumbs.is-open {
+  transform: translateX(0);
+}
+
+.thumbs__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-md);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.thumbs__list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--sp-md);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-sm);
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 1650 / 1200;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-bg-soft);
+  padding: 0;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.thumb:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.thumb.is-current {
+  border-color: var(--color-primary);
+  box-shadow: var(--ring-focus);
+}
+
+.thumb__shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.thumb__inner {
+  display: block;
+  transform-origin: top left;
+}
+
+.thumb__no {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-overlay);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.26s ease;
+  z-index: 35;
+}
+
+.scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------------- Nút lật trái/phải nổi ---------------- */
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.nav-arrow:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.nav-arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.nav-arrow--prev {
+  left: var(--sp-md);
+}
+
+.nav-arrow--next {
+  right: var(--sp-md);
+}
+
+.nav-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------- Hint mobile ---------------- */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-md);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-overlay);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  z-index: 25;
+  pointer-events: none;
+  animation: hint-fade 4.5s ease forwards;
+}
+
+@keyframes hint-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------------- Loading ---------------- */
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--stage-bg);
+  z-index: 50;
+  transition: opacity 0.3s ease;
+}
+
+.loader.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader__spin {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: var(--radius-pill);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------- Responsive ---------------- */
+/* Header gộp khá dài — bỏ tagline sớm để không tràn trên laptop hẹp */
+@media (max-width: 1220px) {
+  .brand__sub {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .nav-arrow {
+    width: 42px;
+    height: 42px;
+  }
+  .nav-arrow--prev {
+    left: var(--sp-sm);
+  }
+  .nav-arrow--next {
+    right: var(--sp-sm);
+  }
+  /* Tablet: an nut phu (zoom don le, trang dau/cuoi, fullscreen) de header
+     khong tran; van con menu view/fit + pinch zoom */
+  .hide-tablet {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --toolbar-h: 56px;
+  }
+  .site-header {
+    padding: 0 var(--sp-md);
+  }
+  .brand__sub {
+    display: none;
+  }
+  /* Gop header: an cac nut phu tren mobile, giu prev/indicator/next de lat duoc */
+  .hide-mobile {
+    display: none !important;
+  }
+  .site-header {
+    gap: var(--sp-xs);
+    padding: 0 var(--sp-sm);
+  }
+  .brand > span:not(.brand__sub) {
+    display: none;
+  }
+  .btn {
+    height: 38px;
+    padding: 0 10px;
+  }
+  .btn--icon {
+    width: 38px;
+  }
+  .btn__label {
+    display: none;
+  }
+  /* Mobile: nut PDF thu ve chi con icon */
+  .btn--pdf {
+    width: 38px;
+    padding: 0;
+  }
+  .btn--pdf .btn__text {
+    display: none;
+  }
+  .page-indicator {
+    min-width: 74px;
+    font-size: 0.8rem;
+  }
+  .thumbs__list {
+    grid-template-columns: 1fr;
+  }
+  /* Mobile: ẩn mũi tên nổi, dùng vuốt + toolbar */
+  .nav-arrow {
+    display: none;
+  }
+}
+
+/* Màn hẹp: bỏ bớt nút phụ để toolbar không tràn */
+@media (max-width: 480px) {
+  .hide-narrow {
+    display: none !important;
+  }
+  #btnFirst,
+  #btnLast,
+  #btnZoomReset {
+    display: none;
+  }
+  .toolbar__divider {
+    margin: 0;
+  }
+  .zoom-level {
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------- Logo + doi ngon ngu (chrome) ---------------- */
+/* Anh logo la file vuong 512px: khong co rang buoc kich thuoc thi header
+   phinh ra bang ca man hinh — phai khoa kich thuoc o day. */
+.brand__logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-soft);
+  margin-right: 8px;
+  flex: 0 0 auto;
+}
+
+.lang-switch__btn {
+  min-width: 40px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.lang-switch__btn:hover {
+  color: var(--color-text-primary);
+}
+
+.lang-switch__btn.is-active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+@media (max-width: 640px) {
+  .lang-switch__btn {
+    min-width: 34px;
+    padding: 0 6px;
+  }
+}

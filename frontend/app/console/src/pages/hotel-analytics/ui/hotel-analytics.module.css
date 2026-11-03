@@ -1,0 +1,46 @@
+/* Head: tabs on the left, the range choice on the right; they stack on a phone. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-width: 0;
+}
+.tabs {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.period {
+  flex: 0 1 340px;
+  min-width: 0;
+}
+.notices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .stats,
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .period {
+    flex: 1 1 100%;
+  }
+}

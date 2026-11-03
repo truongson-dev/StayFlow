@@ -1,0 +1,53 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .my-7.my-7 {
+  margin-block: calc(var(--spacing) * 7);
+}
+
+:where(.space-y-3\.5 > :not(:last-child)) {
+  --tw-space-y-reverse: 0;
+  margin-block-start: calc(calc(var(--spacing) * 3.5) * var(--tw-space-y-reverse));
+  margin-block-end: calc(calc(var(--spacing) * 3.5) * calc(1 - var(--tw-space-y-reverse)));
+}
+
+:global(.website-shell) .pt-28.pt-28 {
+  padding-top: calc(var(--spacing) * 28);
+}
+
+:global(.website-shell) .pb-20.pb-20 {
+  padding-bottom: calc(var(--spacing) * 20);
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .sm\:pt-32.sm\:pt-32 {
+    padding-top: calc(var(--spacing) * 32);
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .md\:pt-36.md\:pt-36 {
+    padding-top: calc(var(--spacing) * 36);
+  }
+
+  :global(.website-shell) .md\:pb-28.md\:pb-28 {
+    padding-bottom: calc(var(--spacing) * 28);
+  }
+
+  :global(.website-shell) .md\:text-\[2\.1rem\].md\:text-\[2\.1rem\] {
+    font-size: 2.1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :global(.website-shell) .lg\:grid-cols-\[1fr_0\.85fr\].lg\:grid-cols-\[1fr_0\.85fr\] {
+    grid-template-columns: 1fr 0.85fr;
+  }
+
+  :global(.website-shell) .lg\:gap-14.lg\:gap-14 {
+    gap: calc(var(--spacing) * 14);
+  }
+
+  :global(.website-shell) .lg\:p-10.lg\:p-10 {
+    padding: calc(var(--spacing) * 10);
+  }
+}

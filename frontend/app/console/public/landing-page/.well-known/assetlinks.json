@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.diid.stayflow",
+      "sha256_cert_fingerprints": [
+        "02:9E:B5:17:E7:09:0B:4E:B0:A0:14:E9:B3:F2:C8:D2:05:5E:9F:37:75:69:6E:DE:F8:E8:7D:3A:ED:63:88:58"
+      ]
+    }
+  }
+]

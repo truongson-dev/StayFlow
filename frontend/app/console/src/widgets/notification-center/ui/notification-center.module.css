@@ -1,0 +1,132 @@
+/* The panel hangs from the bell like the other Console menus; everything inside stays in flex flow. */
+.root {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background: var(--cardFooter);
+  border-color: var(--desktopBorder);
+}
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--desktopDestructiveAction);
+  color: var(--surfaceWhiteThemed);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: min(520px, calc(100vh - 96px));
+  padding: 8px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--surfaceWhiteThemed);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color) 10%, transparent);
+  overflow-y: auto;
+}
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+.note {
+  margin: 0;
+  padding: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.item {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover {
+  background: var(--cardFooter);
+}
+.item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.item[data-unread='true'] {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.itemIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+.itemText small {
+  color: var(--muted);
+  font-size: 12px;
+}

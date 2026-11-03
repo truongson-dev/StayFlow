@@ -1,0 +1,75 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--background);
+  border: 1px solid var(--desktopBorder);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid var(--desktopBorder);
+}
+.heading {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--color);
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.tabs {
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--desktopBorder);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+}
+.body > * + * {
+  margin-top: 24px;
+}
+.footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+.footer > * {
+  flex: 1;
+}
+@media (max-width: 1099px) {
+  .panel {
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
+  /* The overlay supplies the page gutter. The panel keeps its own 12px one: an action pulled to the content edge
+     (see reservation-stay-tab) keeps its hit area inside the panel, which clips what sticks out of it. */
+  .body {
+    overflow: visible;
+    padding: 16px 12px;
+  }
+  .header {
+    padding: 0 12px 12px;
+  }
+  .tabs {
+    padding: 0 12px;
+  }
+  .footer {
+    padding: 14px 12px 0;
+  }
+}

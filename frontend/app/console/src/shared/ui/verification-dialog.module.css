@@ -1,0 +1,11 @@
+/* Why a verified action cannot start yet. */
+.blocked {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--desktopCautionBorder);
+  background: var(--desktopCautionSurface);
+  color: var(--desktopCautionText);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}

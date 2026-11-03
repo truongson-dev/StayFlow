@@ -1,0 +1,75 @@
+.calendarToolbar {
+  min-width: 0;
+}
+.filter {
+  width: 100%;
+  min-width: 0;
+}
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.date {
+  width: 230px;
+  max-width: 100%;
+}
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.scaleSelect {
+  width: 112px;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.history {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.history > svg {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .navigation {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  .navigation {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .date {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  .scale {
+    display: none;
+  }
+  .mobileFilters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mobileFilters .filter,
+  .mobileFilters .scaleSelect {
+    width: 100%;
+  }
+}

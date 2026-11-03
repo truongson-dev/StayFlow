@@ -1,0 +1,16 @@
+/* The widget owns its columns: it measures its own width, not the viewport, so a narrow host keeps one column. */
+.root {
+  container-type: inline-size;
+  min-width: 0;
+}
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 32px;
+  align-items: start;
+}
+@container (min-width: 560px) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

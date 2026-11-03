@@ -1,0 +1,53 @@
+/* A blocking notice: no close button and no outside click, only the one action ends it. */
+.dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--background);
+  color: var(--color);
+  overflow: auto;
+  box-shadow: 0 24px 64px rgb(15 23 42 / 0.28);
+}
+.dialog::backdrop {
+  background: rgb(15 23 42 / 0.45);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 32px 28px;
+  text-align: center;
+}
+.title {
+  margin: 0;
+  max-width: 100%;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.title:focus {
+  outline: none;
+}
+.body {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.action {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  padding-top: 8px;
+}
+@media (max-width: 480px) {
+  .content {
+    padding: 24px 20px 20px;
+  }
+}

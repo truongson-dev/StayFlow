@@ -1,0 +1,283 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.avatarLarge {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+.meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.percent {
+  font-weight: 600;
+  text-align: right;
+}
+.back {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  color: var(--primary);
+  background: transparent;
+  font-size: 14px;
+}
+.chart {
+  margin: 0;
+}
+.plot {
+  width: 100%;
+  min-height: 200px;
+}
+.plot svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.tick {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.areaTop {
+  stop-color: var(--primary);
+  stop-opacity: 0.32;
+}
+.areaBottom {
+  stop-color: var(--primary);
+  stop-opacity: 0.02;
+}
+.line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw 0.9s ease-out both;
+}
+.area {
+  animation: fade 0.9s ease-out both;
+}
+.focus {
+  fill: var(--primary);
+  stroke: var(--background);
+  stroke-width: 2;
+}
+.cursor {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.6;
+}
+.callout {
+  fill: var(--color);
+}
+.calloutText {
+  fill: var(--background);
+  font-size: 12px;
+  font-weight: 600;
+}
+.live {
+  fill: var(--primary);
+  stroke: var(--background);
+  stroke-width: 2;
+  animation: pulse 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .area,
+  .live {
+    animation: none;
+  }
+}
+.work {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.workItem {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-top: 1px solid var(--desktopBorder);
+  color: var(--color);
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+}
+.work li:first-child .workItem {
+  border-top: 0;
+}
+.workItem small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Header of the staff drawer: avatar and the one-line reading beside it. */
+.doneHead,
+.doneRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(70px, 1fr) 70px 100px 90px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 1px solid var(--desktopBorder);
+  color: var(--color);
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+}
+.doneHead {
+  border-top: 0;
+  border-bottom: 1px solid var(--desktopBorder);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.doneRow strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.full {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  color: var(--primary);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* Headline figures above the roster. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 14px;
+  background: var(--background);
+}
+.cardIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cardBody > span:first-child,
+.cardBody > small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cardBody strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.cardBody strong small {
+  margin-left: 6px;
+  color: var(--color);
+  font-size: 15px;
+  font-weight: 500;
+}
+/* Tabs of the staff drawer. */
+.drawerTabs {
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .workItem {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .doneHead {
+    display: none;
+  }
+  .doneRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .doneRow > :nth-child(2),
+  .doneRow > :nth-child(3),
+  .doneRow > :nth-child(4) {
+    display: none;
+  }
+}

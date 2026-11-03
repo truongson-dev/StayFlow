@@ -1,0 +1,252 @@
+/* Header controls (theme, language, mobile menu) and header links use the website's own palette instead of the shared controls.
+   Every text/icon pair below was checked against WCAG 2.2: text >= 4.5:1, borders, rings and icons >= 3:1.
+   Hover only applies where a real pointer exists, so a tap never leaves a control stuck in its hover colors. */
+
+.header-control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+  background: var(--nav-surface);
+  color: var(--nav-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.header-control:focus-visible {
+  outline: 2px solid var(--nav-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .header-control:hover {
+    border-color: var(--nav-hover-border);
+    background: var(--nav-hover-surface);
+    color: var(--nav-hover-ink);
+  }
+}
+
+.header-control[aria-expanded='true'] {
+  border-color: var(--nav-hover-border);
+  background: var(--nav-open-surface);
+  color: var(--nav-hover-ink);
+}
+
+.header-control:active {
+  background: var(--nav-press-surface);
+  color: var(--nav-press-ink);
+}
+
+.language-trigger {
+  padding: 0 12px;
+}
+
+.language-code {
+  letter-spacing: 0.04em;
+}
+
+.language-chevron {
+  transition: transform 0.15s;
+}
+
+.language-trigger[aria-expanded='true'] .language-chevron {
+  transform: rotate(180deg);
+}
+
+/* The menu is a popover in the browser top layer. Its fixed coordinates are set from the trigger when it opens,
+   so it is never clipped by the header and nothing is absolutely positioned. */
+.language-menu {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  min-width: 11rem;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--nav-menu-border);
+  border-radius: 16px;
+  background: var(--nav-menu-surface);
+  color: var(--nav-ink);
+  box-shadow: var(--nav-menu-shadow);
+}
+
+.language-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: language-menu-in 0.14s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--nav-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.language-option[aria-checked='true'] {
+  background: var(--nav-open-surface);
+  color: var(--nav-hover-ink);
+  font-weight: 700;
+}
+
+.language-option:focus-visible {
+  outline: 2px solid var(--nav-ring);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .language-option:hover {
+    background: var(--nav-hover-surface);
+    color: var(--nav-hover-ink);
+  }
+}
+
+.language-option:active {
+  background: var(--nav-press-surface);
+  color: var(--nav-press-ink);
+}
+
+.language-check {
+  flex-shrink: 0;
+  color: var(--nav-check);
+}
+
+/* Header links. Light theme text is >= 7:1 and the teal accent 5.8:1; the dark accent is the lighter brand teal,
+   because the brand primary only reaches 3.6:1 on black. */
+.nav-link,
+.nav-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+  color: var(--nav-link-ink);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.nav-link {
+  color: var(--nav-ink);
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.nav-signin {
+  padding: 8px 14px;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+  background: var(--nav-surface);
+  color: var(--nav-press-ink);
+  font-weight: 600;
+}
+
+.nav-link:focus-visible,
+.nav-signin:focus-visible {
+  outline: 2px solid var(--nav-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .nav-link:hover,
+  .nav-signin:hover {
+    background: var(--nav-hover-surface);
+    color: var(--nav-hover-ink);
+  }
+}
+
+.nav-link[aria-current='page'] {
+  background: var(--nav-open-surface);
+  color: var(--nav-hover-ink);
+}
+
+.nav-link:active,
+.nav-signin:active {
+  background: var(--nav-press-surface);
+  color: var(--nav-press-ink);
+}
+
+/* Links inside the opened mobile menu are full width with larger touch targets. */
+.menu-link {
+  display: flex;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+
+.menu-signin {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--nav-border);
+  background: var(--nav-surface);
+  color: var(--nav-hover-ink);
+  font-weight: 600;
+}
+
+@keyframes language-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-control,
+  .language-option,
+  .language-chevron,
+  .nav-link,
+  .nav-signin {
+    transition: none;
+  }
+
+  .language-menu:popover-open {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .language-option {
+    min-height: 44px;
+  }
+}

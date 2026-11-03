@@ -1,0 +1,31 @@
+{
+  "name": "@repo/pwa",
+  "private": true,
+  "version": "0.1.17",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../tooling/build/with-development-env.cjs pwa next dev --webpack",
+    "build": "node ../../tooling/build/with-production-env.cjs pwa next build --webpack",
+    "start": "next start",
+    "typecheck": "node ../../tooling/build/with-development-env.cjs pwa sh -c 'next typegen && tsc --noEmit'",
+    "lint": "eslint .",
+    "build:dev": "node ../../tooling/build/with-development-env.cjs pwa env NODE_ENV=production next build --webpack"
+  },
+  "dependencies": {
+    "@di/ui": "workspace:*",
+    "@repo/entities": "workspace:*",
+    "@repo/features": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "@tanstack/react-query": "5.90.21",
+    "next": "16.4.5",
+    "qr-decode-wechat": "1.0.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native-web": "0.21.2"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "typescript": "~5.9.3"
+  }
+}
