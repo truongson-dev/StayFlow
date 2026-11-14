@@ -1,0 +1,10 @@
+{
+  "extends": ["./.wxt/tsconfig.json", "../../tsconfig.base.json"],
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
+    "jsx": "react-jsx",
+    "types": ["wxt/vite-builder-env"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": ["entrypoints", "src", "wxt.config.ts", ".wxt/wxt.d.ts"]
+}

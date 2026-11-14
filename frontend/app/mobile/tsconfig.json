@@ -1,0 +1,13 @@
+{
+  "extends": ["expo/tsconfig.base", "../../tsconfig.base.json"],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "jsx": "react-jsx",
+    "moduleSuffixes": [".native", ""],
+    "types": ["react", "node"]
+  },
+  "include": ["app/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/shared/mobile-ui/components/picker-popover.tsx", "src/shared/mobile-ui/components/donut-chart.tsx"]
+}
