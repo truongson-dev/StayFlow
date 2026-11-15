@@ -1,0 +1,87 @@
+{
+  "expo": {
+    "name": "StayFlow",
+    "slug": "stayflow",
+    "version": "0.1.17",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "bundleIdentifier": "com.diid.stayflow",
+      "supportsTablet": true,
+      "buildNumber": "18",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "versionCode": 16,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.diid.stayflow"
+    },
+    "scheme": "stayflow",
+    "platforms": ["android", "ios"],
+    "plugins": [
+      "./plugins/withIosScenes.cjs",
+      "./plugins/withIosFirebase.cjs",
+      [
+        "expo-router",
+        {
+          "root": "./app"
+        }
+      ],
+      [
+        "@livekit/react-native-expo-plugin",
+        {
+          "android": {
+            "audioType": "communication",
+            "enableScreenShareService": false
+          }
+        }
+      ],
+      "@config-plugins/react-native-webrtc",
+      "./plugins/withVpnNetworkMonitor.cjs",
+      "./plugins/withVoiceListening.cjs",
+      "./plugins/withAppUpdates.cjs",
+      "./plugins/withReleaseSigning.cjs",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "staff-notifications"
+        }
+      ],
+      "expo-secure-store",
+      "expo-system-ui",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Cho phép chụp ảnh và quay video để gửi tin nhắn, bổ sung bằng chứng công việc.",
+          "microphonePermission": "Cho phép thu âm khi quay video.",
+          "photosPermission": "Cho phép chọn ảnh và video để gửi."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép quét mã QR khai báo để nhận phòng.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "experiments": {
+      "autolinkingModuleResolution": true
+    }
+  }
+}
