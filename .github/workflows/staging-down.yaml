@@ -1,0 +1,36 @@
+# Xoa mot moi truong staging khi QA test xong (DB, file tai ve, cong).
+# Moi truong giu nguyen cho den khi rc tiep theo thay the no hoac workflow nay duoc chay.
+name: Staging down
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag rc cần xoá, vd v0.1.6-rc.1'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: staging
+  cancel-in-progress: false
+jobs:
+  down:
+    name: Remove staging environment
+    runs-on: stayflow
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /infrastructure/deployment/staging/
+      - name: Remove environment
+        env:
+          STAGING_TAG: ${{ inputs.tag }}
+          STAGING_SSH_HOST: ${{ vars.STAGING_SSH_HOST }}
+          STAGING_SSH_PORT: ${{ vars.STAGING_SSH_PORT }}
+          STAGING_SSH_USER: ${{ vars.STAGING_SSH_USER }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: bash infrastructure/deployment/staging/deploy.sh down

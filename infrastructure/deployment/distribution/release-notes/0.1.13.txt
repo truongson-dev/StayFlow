@@ -1,0 +1,3 @@
+Bản cập nhật nhỏ.
+- Ứng dụng chạy ổn định hơn và khớp với hệ thống khách sạn mới nhất.
+- Cách dùng không thay đổi so với bản trước.

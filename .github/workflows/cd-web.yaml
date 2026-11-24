@@ -1,0 +1,73 @@
+name: CD Web
+# Main only delivers: the PWA/Console digests Prod seal sealed for main's tree (the staged rc's images)
+# replace PWA_IMAGE/CONSOLE_IMAGE in the manual Compose env, then only those two services are recreated.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+env:
+  REGISTRY: 100.95.210.7:3000
+  IMAGE_REPOSITORY: 100.95.210.7:3000/phucbruh/stayflow-backend
+  FE_IMAGE_PREFIX: 100.95.210.7:3000/phucbruh/stayflow
+  SEAL_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-prod-seal
+  REPOSITORY: ${{ github.repository }}
+jobs:
+  # Fails closed: no seal for main's tree ("Chưa có prod seal cho tree này") stops the delivery.
+  seal:
+    name: Resolve the sealed PWA and Console images
+    runs-on: stayflow
+    timeout-minutes: 10
+    outputs:
+      pwa: ${{ steps.seal.outputs.pwa_image }}
+      console: ${{ steps.seal.outputs.console_image }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-tools
+        with:
+          tools: docker
+      - name: Resolve the seal of main's tree
+        id: seal
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: python3 -B infrastructure/deployment/production/seal.py resolve --verify-images
+
+  deploy:
+    name: Recreate PWA and Console on the sealed digests
+    needs: seal
+    # Off until the deploy user may edit /etc/stayflow/deployment.production.env and pull from the registry.
+    if: vars.WEB_DEPLOY_ENABLED == 'true'
+    runs-on: stayflow
+    timeout-minutes: 15
+    env:
+      TARGET: ${{ vars.PROD_SSH_USER }}@${{ vars.PROD_SSH_HOST }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # The host key is pinned from a secret; an unknown or changed host fails the job.
+      - name: Configure SSH
+        env:
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$PROD_SSH_KEY" > "$HOME/.ssh/id_deploy" && chmod 600 "$HOME/.ssh/id_deploy"
+          printf '%s\n' "$PROD_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' > "$HOME/.ssh/config"
+      - name: Pull, switch the env digests and recreate PWA and Console
+        env:
+          PWA_IMAGE: ${{ needs.seal.outputs.pwa }}
+          CONSOLE_IMAGE: ${{ needs.seal.outputs.console }}
+        run: ssh "$TARGET" "bash -s -- '$PWA_IMAGE' '$CONSOLE_IMAGE'" < infrastructure/deployment/production/deploy-web.sh
+      - name: Remove SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/id_deploy"

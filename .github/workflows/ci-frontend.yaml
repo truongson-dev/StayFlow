@@ -1,0 +1,932 @@
+# YAML coordinates jobs; substantive logic lives in the CI scripts.
+# Branch flows and cache policy: .github/README.md.
+name: CI Frontend
+'on':
+  workflow_dispatch:
+  pull_request:
+    branches: [develop, 'release/**']
+  push:
+    branches: ['release/**']
+permissions:
+  contents: read
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  EVENT: ${{ github.event_name }}
+  REF: ${{ github.ref }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+  ENABLE_MAC_TESTS: ${{ vars.ENABLE_MAC_TESTS }}
+  CI_REPOSITORY: ${{ github.repository }}
+  CI_SERVER_URL: ${{ github.server_url }}
+  CI_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_RUN_ID: ${{ github.run_id }}
+  CI_RUN_ATTEMPT: ${{ github.run_attempt }}
+  CI_EVENT: ${{ github.event_name }}
+  CI_REF: ${{ github.ref }}
+  CI_BASE_REF: ${{ github.base_ref }}
+  CI_HEAD_REF: ${{ github.head_ref }}
+  CI_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  REPOSITORY: ${{ github.repository }}
+  REGISTRY: 100.95.210.7:3000
+  FE_IMAGE_PREFIX: 100.95.210.7:3000/phucbruh/stayflow
+  FE_EVIDENCE_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-frontend-ci
+  FE_BUILD_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-frontend-build
+  FE_RELEASE_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-release-frontend
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+  FE_BROWSER_SHARDS: ${{ vars.CI_BROWSER_SHARDS || '3' }}
+  FE_BUILD_WORKERS: ${{ vars.CI_FE_BUILD_WORKERS || '2' }}
+  FE_SERVICE_WORKERS: ${{ vars.CI_FE_SERVICE_WORKERS || '1' }}
+  FE_UNIT_WORKERS: ${{ vars.CI_FE_UNIT_WORKERS || '2' }}
+  FE_TEST_TIMINGS: .ci-cache/browser-timings.json
+  NODE_OPTIONS: --max-old-space-size=1536
+jobs:
+  plan:
+    name: Select apps, suites and verified release reuse
+    runs-on: stayflow
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CI_API_URL: ${{ github.api_url }}
+      CI_ACTIONS_TOKEN: ${{ secrets.GITEA_TOKEN }}
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      apps: ${{ steps.plan.outputs.apps }}
+      checks: ${{ steps.plan.outputs.checks }}
+      inherited: ${{ steps.plan.outputs.inherited }}
+      suite: ${{ steps.plan.outputs.suite }}
+      selection: ${{ steps.plan.outputs.selection }}
+      fingerprint: ${{ steps.plan.outputs.fingerprint }}
+      proof: ${{ steps.plan.outputs.proof }}
+      release_build: ${{ steps.builds.outputs.release_build }}
+      fingerprints: ${{ steps.builds.outputs.fingerprints }}
+      build_web: ${{ steps.builds.outputs.build_web }}
+      build_ipa: ${{ steps.builds.outputs.build_ipa }}
+      build_aab: ${{ steps.builds.outputs.build_aab }}
+      builds: ${{ steps.builds.outputs.builds }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        fetch-depth: 0
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /.github/workflows/ci-frontend.yaml
+          /frontend/tooling/ci/
+          /infrastructure/deployment/distribution/
+          /frontend/app/mobile/android.sh
+          /frontend/tooling/verification/mobile/verify-reports.py
+          /frontend/tooling/verification/run-headless-live.mjs
+          /frontend/app/*/package.json
+          /frontend/packages/*/package.json
+          /backend/ci/
+          /infrastructure/ci/lib/
+          /backend/pom.xml
+          /backend/Dockerfile.dev
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker
+      id: docker-setup
+      if: github.event_name != 'pull_request' || github.base_ref == 'main' || startsWith(github.base_ref, 'release/')
+    - run: python3 frontend/tooling/ci/plan.py
+      id: plan
+      env:
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+        BASE: ${{ github.base_ref }}
+        HEAD: ${{ github.head_ref }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+    - run: python3 -B -m unittest discover -s frontend/tooling/ci/tests
+      if: steps.plan.outputs.mode != 'sync'
+    # Per-artifact identity on every release event, inherited or not; verified builds are reused.
+    - run: python3 frontend/tooling/ci/release/artifacts.py plan
+      id: builds
+      env:
+        MODE: ${{ steps.plan.outputs.mode }}
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+        BASE: ${{ github.base_ref }}
+    - run: bash backend/ci/image.sh cleanup-auth
+      if: always()
+  # Sequence source checks, Semgrep and E2E to limit contention on the shared worker.
+  # Failed source checks still collect SAST and journey diagnostics via always().
+  e2e:
+    permissions:
+      contents: read
+      actions: read
+    name: Components, service API, web and Android journeys
+    needs: [plan, checks, sast]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.checks == 'true'
+    runs-on: stayflow-heavy
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --init --shm-size=1g
+    timeout-minutes: 90
+    env:
+      APPS: ${{ needs.plan.outputs.apps }}
+      SUITE: ${{ needs.plan.outputs.suite }}
+      MODE: ${{ needs.plan.outputs.mode }}
+      FE_TEST_SELECTION: ${{ needs.plan.outputs.selection }}
+      FE_EVENT_NAME: ${{ github.event_name }}
+    steps:
+    - name: Restore repository objects
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: source-cache
+      with:
+        path: .git
+        key: frontend-git-v1-${{ github.event.pull_request.head.sha || github.sha }}
+        restore-keys: frontend-git-v1-
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - name: Prepare worker SSH transport
+      run: command -v ssh >/dev/null || bash frontend/tooling/ci/waydroid-prepare.sh
+    - name: Execute e2e on test-server with bounded srv fallback
+      id: remote
+      env:
+        CI_REMOTE_ENABLED: ${{ vars.CI_REMOTE_BACKEND || 'false' }}
+        CI_REMOTE_HOST: ${{ vars.CI_REMOTE_HOST }}
+        CI_REMOTE_KEY: ${{ secrets.CI_REMOTE_KEY }}
+        CI_REMOTE_KNOWN_HOSTS: ${{ secrets.CI_REMOTE_KNOWN_HOSTS }}
+        WAYDROID_HOST: ${{ vars.WAYDROID_HOST }}
+        WAYDROID_KNOWN_HOSTS: ${{ vars.WAYDROID_KNOWN_HOSTS }}
+        WAYDROID_SSH_KEY: ${{ secrets.WAYDROID_SSH_KEY }}
+      run: python3 infrastructure/ci/runner/frontend.py e2e
+    - uses: ./.github/actions/setup-frontend
+      if: steps.remote.outputs.handled != 'true'
+      id: pnpm
+    - name: Save repository objects before running checks
+      if: steps.source-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: .git
+        key: frontend-git-v1-${{ github.event.pull_request.head.sha || github.sha }}
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      if: steps.remote.outputs.handled != 'true'
+      id: package-cache
+      with:
+        path: |
+          ${{ steps.pnpm.outputs.store-path }}
+          ~/.cache/pnpm
+        key: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+        restore-keys: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-
+    - run: node frontend/tooling/ci/check.mjs install
+      if: steps.remote.outputs.handled != 'true'
+      id: packages
+      env:
+        PNPM_CACHE_HIT: ${{ steps.package-cache.outputs.cache-hit }}
+    - name: Preserve downloaded packages before checks
+      if: steps.packages.outcome == 'success' && steps.package-cache.outcome == 'success' && steps.package-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ steps.pnpm.outputs.store-path }}
+          ~/.cache/pnpm
+        key: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+    - uses: ./.github/actions/setup-java
+      if: steps.remote.outputs.handled != 'true'
+    - name: Select dependency cache day
+      if: steps.remote.outputs.handled != 'true'
+      id: cache-day
+      run: bash backend/ci/scan.sh cache-key
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      if: steps.remote.outputs.handled != 'true'
+      id: maven-cache
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.cache-day.outputs.day }}
+        restore-keys: |
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+    - uses: ./.github/actions/setup-tools
+      if: steps.remote.outputs.handled != 'true'
+      with:
+        tools: docker
+      id: docker-setup
+    - name: Restore optional browser placement timings
+      if: steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: frontend/.ci-cache/browser-timings.json
+        key: browser-timings-v1-${{ hashFiles('frontend/tooling/verification/**', 'frontend/app/**/src/**/*test*') }}
+        restore-keys: browser-timings-v1-
+    - name: Restore compiler caches
+      if: steps.remote.outputs.handled != 'true'
+      id: compiler-cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          frontend/app/pwa/.next/cache
+          frontend/app/console/.next/cache
+          /tmp/metro-cache
+        key: frontend-e2e-node24-${{ hashFiles('frontend/pnpm-lock.yaml') }}-${{ github.event.pull_request.head.sha || github.sha
+          }}
+        restore-keys: frontend-e2e-node24-${{ hashFiles('frontend/pnpm-lock.yaml') }}-
+    - name: Restore job-private Gradle cache
+      id: android-cache
+      if: contains(fromJSON(needs.plan.outputs.apps), 'mobile') && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          frontend/.ci-gradle/caches
+          frontend/.ci-gradle/wrapper
+          frontend/.ci-gradle/robolectric
+        key: frontend-android-gradle-v4-${{ hashFiles('frontend/pnpm-lock.yaml', 'frontend/app/mobile/package.json', 'frontend/app/mobile/app.json', 'frontend/app/mobile/app.config.ts', 'frontend/app/mobile/plugins/**', 'frontend/tooling/verification/mobile/build-test-apk.mjs', 'frontend/tooling/ci/robolectric.gradle', 'frontend/tooling/ci/mobile.sh', 'frontend/tooling/ci/config.json') }}
+        restore-keys: |
+          frontend-android-gradle-v4-
+          frontend-android-gradle-v3-
+    - name: Prepare pinned Android toolchain
+      if: contains(fromJSON(needs.plan.outputs.apps), 'mobile') && steps.remote.outputs.handled != 'true'
+      env:
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: bash frontend/tooling/ci/toolchain.sh
+    - name: Restore Android transport packages
+      if: contains(fromJSON(needs.plan.outputs.apps), 'mobile') && steps.remote.outputs.handled != 'true'
+      id: transport-cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: ${{ runner.temp }}/waydroid-packages
+        key: frontend-transport-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/tooling/ci/config.json', 'frontend/tooling/ci/waydroid-prepare.sh') }}
+    - name: Prepare Android device transport and report parser
+      if: contains(fromJSON(needs.plan.outputs.apps), 'mobile') && steps.remote.outputs.handled != 'true'
+      id: transport
+      run: bash frontend/tooling/ci/waydroid-prepare.sh
+    - name: Preserve Android transport packages
+      if: steps.transport.outcome == 'success' && steps.transport-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: ${{ runner.temp }}/waydroid-packages
+        key: frontend-transport-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/tooling/ci/config.json', 'frontend/tooling/ci/waydroid-prepare.sh') }}
+    - run: node frontend/tooling/ci/e2e.mjs
+      if: steps.remote.outputs.handled != 'true'
+      id: journeys
+      env:
+        CI_BACKEND_REUSE: 'true'
+        CI_API_URL: ${{ github.api_url }}
+        CI_REPOSITORY: ${{ github.repository }}
+        CI_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        CI_EVENT: ${{ github.event_name }}
+        CI_REF: ${{ github.ref }}
+        CI_BASE_REF: ${{ github.base_ref }}
+        CI_RUN_ID: ${{ github.run_id }}
+        CI_RUN_ATTEMPT: ${{ github.run_attempt }}
+        CI_ACTIONS_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        WAYDROID_HOST: ${{ vars.WAYDROID_HOST }}
+        WAYDROID_KNOWN_HOSTS: ${{ vars.WAYDROID_KNOWN_HOSTS }}
+        WAYDROID_SSH_KEY: ${{ secrets.WAYDROID_SSH_KEY }}
+    - name: Remove completed Gradle cache locks
+      if: always() && steps.android-cache.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      run: bash frontend/tooling/ci/android-cache.sh
+    - name: Preserve Android compiler and dependency cache
+      if: always() && steps.journeys.outcome == 'success' && steps.android-cache.outcome == 'success' && steps.android-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          frontend/.ci-gradle/caches
+          frontend/.ci-gradle/wrapper
+          frontend/.ci-gradle/robolectric
+        key: frontend-android-gradle-v4-${{ hashFiles('frontend/pnpm-lock.yaml', 'frontend/app/mobile/package.json', 'frontend/app/mobile/app.json', 'frontend/app/mobile/app.config.ts', 'frontend/app/mobile/plugins/**', 'frontend/tooling/verification/mobile/build-test-apk.mjs', 'frontend/tooling/ci/robolectric.gradle', 'frontend/tooling/ci/mobile.sh', 'frontend/tooling/ci/config.json') }}
+    - name: Save browser placement timings
+      if: always() && steps.journeys.outcome != 'skipped' && steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: frontend/.ci-cache/browser-timings.json
+        key: browser-timings-v1-${{ hashFiles('frontend/tooling/verification/**', 'frontend/app/**/src/**/*test*') }}
+    - name: Remove run-owned services
+      if: always() && steps.docker-setup.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      run: node frontend/tooling/ci/cleanup.mjs --fixtures-only
+    - name: Remove build output
+      if: always() && steps.remote.outputs.handled != 'true'
+      run: node frontend/tooling/ci/cleanup.mjs --files-only
+    - name: Preserve Maven downloads even when E2E fails
+      if: always() && steps.maven-cache.outcome == 'success' && steps.maven-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.cache-day.outputs.day }}
+    - name: Preserve compiler caches even when E2E fails
+      if: always() && steps.compiler-cache.outcome == 'success' && steps.compiler-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          frontend/app/pwa/.next/cache
+          frontend/app/console/.next/cache
+          /tmp/metro-cache
+        key: frontend-e2e-node24-${{ hashFiles('frontend/pnpm-lock.yaml') }}-${{ github.event.pull_request.head.sha || github.sha
+          }}
+    - name: Preserve test diagnostics
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-e2e
+        path: frontend/test-results/ci/
+        retention-days: 7
+    - name: Publish checked web outputs for release packaging
+      if: success() && needs.plan.outputs.mode != 'check'
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-build-web
+        path: frontend/test-results/builds/*.tar.gz
+        if-no-files-found: error
+  # The Mac job shares only the plan dependency with Android; both can run together.
+  ios:
+    name: Native iOS Simulator tests
+    needs: plan
+    if: vars.ENABLE_MAC_TESTS != 'false' && needs.plan.outputs.checks == 'true' && contains(fromJSON(needs.plan.outputs.apps), 'mobile')
+    runs-on: stayflow-ios
+    timeout-minutes: 90
+    env:
+      NODE_OPTIONS: --max-old-space-size=2048
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - run: node frontend/tooling/verification/mobile/ci-ios.mjs --native-only
+    - name: Confirm Simulator cleanup
+      if: always()
+      run: node frontend/tooling/verification/mobile/run-ios.mjs --cleanup
+    - name: Preserve native verification evidence
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: ios-verification
+        retention-days: 7
+        if-no-files-found: error
+        path: |
+          frontend/test-results/ios/*.log
+          frontend/test-results/ios/*.json
+          frontend/test-results/ios/*.jsonl
+          frontend/test-results/ios/ui.xcresult
+  # One private installation; independent named checks all run before the fail-closed batch gate.
+  checks:
+    name: Frontend source checks
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: stayflow-heavy
+    timeout-minutes: 120
+    env:
+      APPS: ${{ needs.plan.outputs.apps }}
+    steps:
+    - name: Restore repository objects
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: .git
+        key: frontend-git-v1-${{ github.event.pull_request.head.sha || github.sha }}
+        restore-keys: frontend-git-v1-
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - name: Prepare worker SSH transport
+      run: command -v ssh >/dev/null || bash frontend/tooling/ci/waydroid-prepare.sh
+    - name: Execute checks on test-server with bounded srv fallback
+      id: remote
+      env:
+        CI_REMOTE_ENABLED: ${{ vars.CI_REMOTE_BACKEND || 'false' }}
+        CI_REMOTE_HOST: ${{ vars.CI_REMOTE_HOST }}
+        CI_REMOTE_KEY: ${{ secrets.CI_REMOTE_KEY }}
+        CI_REMOTE_KNOWN_HOSTS: ${{ secrets.CI_REMOTE_KNOWN_HOSTS }}
+      run: python3 infrastructure/ci/runner/frontend.py checks
+    - uses: ./.github/actions/setup-frontend
+      if: steps.remote.outputs.handled != 'true'
+      id: pnpm
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      if: steps.remote.outputs.handled != 'true'
+      id: package-cache
+      with:
+        path: |
+          ${{ steps.pnpm.outputs.store-path }}
+          ~/.cache/pnpm
+        key: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+        restore-keys: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-
+    - run: node frontend/tooling/ci/check.mjs install
+      if: steps.remote.outputs.handled != 'true'
+      id: packages
+      env:
+        PNPM_CACHE_HIT: ${{ steps.package-cache.outputs.cache-hit }}
+    - name: Preserve downloaded packages before checks
+      if: steps.packages.outcome == 'success' && steps.package-cache.outcome == 'success' && steps.package-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ steps.pnpm.outputs.store-path }}
+          ~/.cache/pnpm
+        key: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+    - name: Restore validated Turbo typecheck cache
+      if: steps.remote.outputs.handled != 'true'
+      id: types-cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: frontend/.turbo
+        key: frontend-types-node24-${{ hashFiles('frontend/pnpm-lock.yaml') }}-${{ github.event.pull_request.head.sha || github.sha }}
+        restore-keys: frontend-types-node24-${{ hashFiles('frontend/pnpm-lock.yaml') }}-
+    - name: Frontend format
+      id: format
+      if: always() && steps.packages.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      timeout-minutes: 20
+      run: node frontend/tooling/ci/check.mjs format
+    - name: Frontend quality
+      id: quality
+      if: always() && steps.packages.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      timeout-minutes: 20
+      run: node frontend/tooling/ci/check.mjs quality
+    - name: Frontend types
+      id: types
+      if: always() && steps.packages.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      timeout-minutes: 20
+      run: node frontend/tooling/ci/check.mjs types
+    - name: Frontend unit
+      id: unit
+      if: always() && steps.packages.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      timeout-minutes: 20
+      run: node frontend/tooling/ci/check.mjs portfolio && node frontend/tooling/ci/check.mjs unit
+    - name: Frontend dependencies
+      id: dependencies
+      if: always() && steps.packages.outcome == 'success' && steps.remote.outputs.handled != 'true'
+      continue-on-error: true
+      timeout-minutes: 20
+      run: node frontend/tooling/ci/check.mjs dependencies
+    - name: Preserve successful typecheck cache independently of sibling failures
+      if: always() && steps.types.outcome == 'success' && steps.types-cache.outcome == 'success' && steps.types-cache.outputs.cache-hit != 'true' && steps.remote.outputs.handled != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: frontend/.turbo
+        key: frontend-types-node24-${{ hashFiles('frontend/pnpm-lock.yaml') }}-${{ github.event.pull_request.head.sha || github.sha }}
+    - name: Require every source check to pass
+      if: always() && steps.remote.outputs.handled != 'true'
+      run: python3 frontend/tooling/ci/gate.py batch
+      env:
+        CHECK_RESULTS: >-
+          {"format":{"outcome":"${{ steps.format.outcome }}"},"quality":{"outcome":"${{ steps.quality.outcome }}"},"types":{"outcome":"${{ steps.types.outcome }}"},"unit":{"outcome":"${{ steps.unit.outcome }}"},"dependencies":{"outcome":"${{ steps.dependencies.outcome }}"}}
+    - name: Preserve diagnostics on success or failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-checks
+        path: frontend/test-results/ci/
+        retention-days: 7
+  secrets:
+    name: Secret scan (Gitleaks)
+    needs: plan
+    if: needs.plan.outputs.inherited != 'true' && needs.plan.outputs.mode != 'sync'
+    runs-on: stayflow
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: gitleaks
+    - run: bash frontend/tooling/ci/scan.sh secrets
+    - name: Preserve diagnostics on success or failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-secrets
+        path: frontend/test-results/ci/
+        retention-days: 7
+  cve:
+    name: Lockfile CVE scan (Trivy)
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: stayflow
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /frontend/
+          !/frontend/app/
+          !/frontend/packages/
+          /backend/ci/
+          /infrastructure/ci/lib/
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: trivy
+    - run: bash backend/ci/scan.sh cache-key
+      id: advisories
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: trivy-cache
+      with:
+        path: ${{ runner.temp }}/trivy-cache/db
+        key: frontend-trivy-0.74.0-${{ steps.advisories.outputs.day }}
+        restore-keys: frontend-trivy-0.74.0-
+    - run: bash frontend/tooling/ci/scan.sh cve-db
+    - name: Save advisory DB before scanning for findings
+      if: steps.trivy-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: ${{ runner.temp }}/trivy-cache/db
+        key: frontend-trivy-0.74.0-${{ steps.advisories.outputs.day }}
+    - run: bash frontend/tooling/ci/scan.sh cve
+    - name: Preserve diagnostics on success or failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-cve
+        path: frontend/test-results/ci/
+        retention-days: 7
+  sast:
+    name: SAST (Semgrep)
+    needs: [plan, checks]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.checks == 'true'
+    runs-on: stayflow
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker
+    - run: python3 backend/ci/semgrep.py frontend
+    - name: Preserve diagnostics on success or failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-sast
+        path: frontend/test-results/ci/
+        retention-days: 7
+  # Release build lane: separate from tests, one job per toolchain, only artifacts without a verified build.
+  build-web:
+    name: Build release PWA/Console images and staging extension
+    needs: plan
+    if: needs.plan.outputs.release_build == 'true' && needs.plan.outputs.build_web != '[]'
+    runs-on: stayflow-heavy
+    timeout-minutes: 90
+    env:
+      BUILD_WEB: ${{ needs.plan.outputs.build_web }}
+      RELEASE_FINGERPRINTS: ${{ needs.plan.outputs.fingerprints }}
+      RUN_NUMBER: ${{ github.run_number }}  # Fourth manifest version part of the staging extension.
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/setup-frontend
+      id: pnpm
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: package-cache
+      with:
+        path: |
+          ${{ steps.pnpm.outputs.store-path }}
+          ~/.cache/pnpm
+        key: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+        restore-keys: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-
+    - run: node frontend/tooling/ci/check.mjs install
+      id: packages
+      env:
+        PNPM_CACHE_HIT: ${{ steps.package-cache.outputs.cache-hit }}
+    - name: Preserve downloaded packages before builds
+      if: steps.packages.outcome == 'success' && steps.package-cache.outcome == 'success' && steps.package-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ steps.pnpm.outputs.store-path }}
+          ~/.cache/pnpm
+        key: frontend-pnpm-v2-11.25.0-node24-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker trivy
+    - run: bash backend/ci/scan.sh cache-key
+      id: advisories
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: trivy-cache
+      with:
+        path: ${{ runner.temp }}/trivy-cache/db
+        key: frontend-trivy-0.74.0-${{ steps.advisories.outputs.day }}
+        restore-keys: frontend-trivy-0.74.0-
+    - name: Build, scan, push and record selected artifacts
+      run: python3 frontend/tooling/ci/release/artifacts.py build-web
+    - name: Preserve image advisory DB on failure too
+      if: always() && steps.advisories.outcome == 'success' && steps.trivy-cache.outcome == 'success' && steps.trivy-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: ${{ runner.temp }}/trivy-cache/db
+        key: frontend-trivy-0.74.0-${{ steps.advisories.outputs.day }}
+    - name: Preserve scan diagnostics on success or failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-release-build-web
+        path: frontend/test-results/ci/images/
+        retention-days: 7
+        if-no-files-found: ignore
+    - name: Remove local images and build output
+      if: always()
+      run: python3 frontend/tooling/ci/release/artifacts.py clean pwa console extension
+    - run: bash backend/ci/image.sh cleanup-auth
+      if: always()
+  # Required: a failed build, signature or upload is a red run, no release manifest is published and staging does
+  # not deploy the commit. App Store signed with the production certificate/profile and uploaded to TestFlight
+  # (internal testers) unless App Store Connect already holds the build. Apple secrets only in their step, never for
+  # another repository.
+  build-ipa:
+    name: Build, sign and upload the staging IPA to TestFlight
+    needs: plan
+    if: needs.plan.outputs.release_build == 'true' && needs.plan.outputs.build_ipa == 'true' && (github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: stayflow-ios
+    timeout-minutes: 150
+    env:
+      NODE_OPTIONS: --max-old-space-size=2048
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+      RELEASE_FINGERPRINTS: ${{ needs.plan.outputs.fingerprints }}
+      RUN_NUMBER: ${{ github.run_number }}
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      EVENT: ${{ github.event_name }}
+      REF: ${{ github.ref }}
+      BASE: ${{ github.base_ref }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - name: Find a stored IPA and its TestFlight upload
+      id: job
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 frontend/tooling/ci/release/artifacts.py ipa-job
+    - name: Install mobile dependencies with the provisioned toolchain
+      id: install
+      if: steps.job.outputs.stored != 'true'
+      run: APPS='["mobile"]' node frontend/tooling/ci/check.mjs install
+    - name: Build the App Store signed IPA
+      id: build
+      if: steps.job.outputs.stored != 'true'
+      env:
+        IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+        IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+        IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+        IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
+        GOOGLE_SERVICES_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICES_PLIST_BASE64 }}
+      run: python3 frontend/tooling/ci/release/artifacts.py run ipa -- bash frontend/tooling/ci/release/ipa.sh build
+    - name: Record the IPA build
+      id: publish
+      if: steps.job.outputs.stored != 'true'
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 frontend/tooling/ci/release/artifacts.py publish ipa
+    - name: Fetch the stored IPA for its delivery
+      id: fetch
+      if: steps.job.outputs.stored == 'true' && steps.job.outputs.upload == 'true'
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 frontend/tooling/ci/release/artifacts.py fetch-ipa
+    - name: Upload to TestFlight unless it already holds the build, labelled STAGING
+      id: upload
+      if: steps.job.outputs.upload == 'true'
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+        ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+        ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+      run: python3 frontend/tooling/ci/release/artifacts.py testflight
+    - name: Remove build output
+      if: always()
+      run: python3 frontend/tooling/ci/release/artifacts.py clean ipa
+  # Required like the IPA: a failed build, signature or upload is a red run and the commit is not deployed to staging.
+  # The AAB is signed with the production release key and uploaded to the Google Play
+  # internal track unless Google Play already holds the versionCode, so it runs on the dedicated signing runner (the
+  # Prod seal's image), never on a PR runner. Release key and Play credentials only in their step, never for another repository.
+  build-aab:
+    name: Build, sign and upload the staging AAB to Google Play internal testing
+    needs: plan
+    if: needs.plan.outputs.release_build == 'true' && needs.plan.outputs.build_aab == 'true' && (github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: stayflow-distribution-android
+    timeout-minutes: 120
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      RELEASE_FINGERPRINTS: ${{ needs.plan.outputs.fingerprints }}
+      RUN_NUMBER: ${{ github.run_number }}
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      EVENT: ${{ github.event_name }}
+      REF: ${{ github.ref }}
+      BASE: ${{ github.base_ref }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - name: Find a stored AAB and its Google Play upload
+      id: job
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 frontend/tooling/ci/release/artifacts.py aab-job
+    - name: Install mobile dependencies
+      id: install
+      if: steps.job.outputs.stored != 'true'
+      run: APPS='["mobile"]' node frontend/tooling/ci/check.mjs install
+    - name: Build the release-key signed AAB
+      id: build
+      if: steps.job.outputs.stored != 'true'
+      env:
+        DISTRIBUTION_ANDROID_BUILD_ENV_JSON: ${{ secrets.DISTRIBUTION_ANDROID_BUILD_ENV_JSON }}
+        ANDROID_SIGNING_SHA256: ${{ vars.ANDROID_SIGNING_SHA256 }}
+      run: python3 frontend/tooling/ci/release/artifacts.py run aab -- bash frontend/tooling/ci/release/aab.sh build
+    - name: Record the AAB build
+      id: publish
+      if: steps.job.outputs.stored != 'true'
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 frontend/tooling/ci/release/artifacts.py publish aab
+    - name: Fetch the stored AAB for its delivery
+      id: fetch
+      if: steps.job.outputs.stored == 'true' && steps.job.outputs.upload == 'true'
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 frontend/tooling/ci/release/artifacts.py fetch-aab
+    - name: Upload to Google Play internal testing unless it already holds the build, named STAGING
+      id: upload
+      if: steps.job.outputs.upload == 'true'
+      env:
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      run: python3 frontend/tooling/ci/release/artifacts.py play-internal
+    - name: Remove build output
+      if: always()
+      run: python3 frontend/tooling/ci/release/artifacts.py clean aab
+  # Staging consumes exactly this per-commit manifest; every artifact, both store builds included, is required.
+  release-manifest:
+    name: Publish frontend release manifest
+    needs:
+    - plan
+    - build-web
+    - build-ipa
+    - build-aab
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.release_build == 'true'
+    runs-on: stayflow
+    timeout-minutes: 30
+    env:
+      RELEASE_FINGERPRINTS: ${{ needs.plan.outputs.fingerprints }}
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /frontend/tooling/ci/
+          /infrastructure/deployment/distribution/
+          /backend/ci/
+          /infrastructure/ci/lib/
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker
+    - run: python3 frontend/tooling/ci/release/artifacts.py manifest
+    - name: Remove downloaded files
+      if: always()
+      run: python3 frontend/tooling/ci/release/artifacts.py clean
+    - run: bash backend/ci/image.sh cleanup-auth
+      if: always()
+  # Validate first; check-only runs never queue a separate release job.
+  merge-gate:
+    name: Frontend merge gate
+    needs:
+    - plan
+    - secrets
+    - checks
+    - sast
+    - cve
+    - e2e
+    - ios
+    - build-web
+    - build-ipa
+    - build-aab
+    - release-manifest
+    if: always()
+    runs-on: ${{ (needs.plan.outputs.mode == 'check' || needs.plan.outputs.mode == 'sync') && 'stayflow' || 'stayflow-heavy' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+        sparse-checkout: |
+          /.github/actions/
+          /frontend/tooling/ci/
+          /backend/ci/
+          /infrastructure/ci/lib/
+          /frontend/app/pwa/public/
+          /frontend/app/console/public/
+        sparse-checkout-cone-mode: false
+    - run: python3 frontend/tooling/ci/gate.py checks
+      id: gate
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+        MODE: ${{ needs.plan.outputs.mode }}
+        CHECKS: ${{ needs.plan.outputs.checks }}
+        INHERITED: ${{ needs.plan.outputs.inherited }}
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker trivy
+      if: steps.gate.outputs.release == 'true'
+    - uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a
+      if: steps.gate.outputs.publish == 'true'
+      with:
+        name: frontend-build-web
+        path: frontend/test-results/builds
+    - run: bash frontend/tooling/ci/image.sh build
+      if: steps.gate.outputs.publish == 'true'
+    - run: bash backend/ci/scan.sh cache-key
+      id: advisories
+      if: steps.gate.outputs.publish == 'true'
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: trivy-cache
+      if: steps.gate.outputs.publish == 'true'
+      with:
+        path: ${{ runner.temp }}/trivy-cache/db
+        key: frontend-trivy-0.74.0-${{ steps.advisories.outputs.day }}
+        restore-keys: frontend-trivy-0.74.0-
+    - run: bash frontend/tooling/ci/image.sh scan
+      if: steps.gate.outputs.publish == 'true'
+    - name: Preserve image advisory DB on failure too
+      if: always() && steps.gate.outputs.release == 'true' && steps.advisories.outcome == 'success' && steps.trivy-cache.outcome
+        == 'success' && steps.trivy-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: ${{ runner.temp }}/trivy-cache/db
+        key: frontend-trivy-0.74.0-${{ steps.advisories.outputs.day }}
+    - run: bash frontend/tooling/ci/image.sh push
+      if: steps.gate.outputs.publish == 'true'
+    - run: python3 frontend/tooling/ci/evidence.py release
+      if: steps.gate.outputs.release == 'true'
+      id: verification
+      env:
+        CHECK_RESULTS: ${{ steps.gate.outputs.results }}
+    - name: Preserve diagnostics on success or failure
+      if: always() && steps.gate.outputs.release == 'true'
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: frontend-release-images
+        path: frontend/test-results/ci/
+        retention-days: 7
+    - run: bash frontend/tooling/ci/image.sh cleanup
+      if: always() && steps.gate.outputs.release == 'true'
+    - run: bash backend/ci/image.sh cleanup-auth
+      if: always() && steps.gate.outputs.release == 'true'
+    - run: python3 frontend/tooling/ci/gate.py finish
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+        MODE: ${{ needs.plan.outputs.mode }}
+        CHECKS: ${{ needs.plan.outputs.checks }}
+        INHERITED: ${{ needs.plan.outputs.inherited }}
+        STEPS: ${{ toJSON(steps) }}
+      name: Require all checks and applicable release verification
+      if: always()
+    env:
+      CI_API_URL: ${{ github.api_url }}
+      CI_ACTIONS_TOKEN: ${{ secrets.GITEA_TOKEN }}
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      FINGERPRINT: ${{ needs.plan.outputs.fingerprint }}
+      PROOF: ${{ needs.plan.outputs.proof }}
+      APPS: ${{ needs.plan.outputs.apps }}
+      BUILDS: ${{ needs.plan.outputs.builds }}

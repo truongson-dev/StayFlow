@@ -1,0 +1,45 @@
+# The private nginx in front of the backend colors. Long-lived: a switch only rewrites the generated state file and
+# reloads it, the container is never recreated to change color.
+#
+# conf.d/ and main/ (nginx.conf) come from the release (git). The generated nginx state (which color is live, who may use the
+# trusted listener, the admin marker secret) is host state, mounted read-only from $STAYFLOW_STATE_DIR/nginx.
+# Run it through lib.sh (nginx_compose); the BG_* names come from there.
+#
+# No port is published. The public edge (prod-nginx) reaches it over the backend network at <prefix>-nginx:8080
+# (public), :8081 (trusted, admin over the tailnet) and :8082 (preview of the spare color).
+name: ${BG_PREFIX:?BG_PREFIX missing}-prod-nginx
+
+services:
+  nginx:
+    image: ${NGINX_IMAGE:-nginx:1.27-alpine}
+    container_name: ${BG_NGINX:?BG_NGINX missing}
+    # The main config is nginx/main/nginx.conf; lib.sh (NGINX_CONF) names the same path for nginx -t and reload.
+    command: [nginx, -c, /etc/nginx/main/nginx.conf, -g, 'daemon off;']
+    restart: unless-stopped
+    volumes:
+      # Directories, never a single file: CD replaces files (new inode) and a file bind-mount keeps the old one.
+      - ./main:/etc/nginx/main:ro
+      - ./conf.d:/etc/nginx/conf.d:ro
+      - ${STAYFLOW_STATE_DIR:?STAYFLOW_STATE_DIR missing}/nginx:/etc/nginx/state:ro
+    # The JSON access log goes to stdout; watch.sh and errors.sh read it with `docker logs`.
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: '5'
+    mem_limit: 128m
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS -o /dev/null --max-time 2 http://127.0.0.1:81/healthz']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    networks:
+      stayflow:
+        # Stable name for DiFlow, LiveKit and the Console: it always reaches the live color.
+        aliases:
+          - ${BG_API_ALIAS:?BG_API_ALIAS missing}
+
+networks:
+  stayflow:
+    name: ${BG_NET:?BG_NET missing}
+    external: true

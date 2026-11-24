@@ -1,0 +1,207 @@
+name: CD Distribution
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Upload the sealed files of one platform or all enabled platforms (main only)'
+        type: choice
+        options: [all, extension, android, ios]
+        default: all
+      retry_ack:
+        description: 'Manifest SHA256 only after checking an uncertain previous upload in the store'
+        type: string
+        required: false
+      publish_retry_ack:
+        description: 'Chrome publish-attempt SHA256 only after confirming the previous submission was not accepted'
+        type: string
+        required: false
+permissions:
+  contents: read
+# Serialize mutations and preserve interrupted-upload markers. Never cancel a delivery.
+concurrency:
+  group: cd-distribution
+  cancel-in-progress: false
+env:
+  REGISTRY: 100.95.210.7:3000
+  IMAGE_REPOSITORY: 100.95.210.7:3000/phucbruh/stayflow-backend
+  FE_IMAGE_PREFIX: 100.95.210.7:3000/phucbruh/stayflow
+  SEAL_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-prod-seal
+  REPOSITORY: ${{ github.repository }}
+# Main never builds: Prod seal built the app files into the ledger and sealed their hashes for this tree.
+# Every lane restores exactly those bytes, verifies them against the seal and only uploads.
+jobs:
+  # Fails closed: no seal for main's tree ("Chưa có prod seal cho tree này") stops every lane.
+  seal:
+    name: Resolve the seal of main's tree
+    runs-on: stayflow
+    timeout-minutes: 5
+    outputs:
+      seal: ${{ steps.seal.outputs.seal }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Resolve the seal
+        id: seal
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: python3 -B infrastructure/deployment/production/seal.py resolve
+
+  plan:
+    needs: seal
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      extension: ${{ steps.plan.outputs.extension }}
+      android: ${{ steps.plan.outputs.android }}
+      ios: ${{ steps.plan.outputs.ios }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select explicitly enabled distributors
+        id: plan
+        env:
+          DISTRIBUTION_PLATFORM: ${{ inputs.platform }}
+          DISTRIBUTION_EXTENSION_ENABLED: ${{ vars.DISTRIBUTION_EXTENSION_ENABLED }}
+          DISTRIBUTION_ANDROID_ENABLED: ${{ vars.DISTRIBUTION_ANDROID_ENABLED }}
+          DISTRIBUTION_IOS_ENABLED: ${{ vars.DISTRIBUTION_IOS_ENABLED }}
+        run: python3 -B infrastructure/deployment/distribution/run.py plan
+
+  extension:
+    needs: [seal, plan]
+    if: needs.plan.outputs.extension == 'true'
+    runs-on: stayflow-distribution
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provisioned tools
+        run: python3 --version
+      - name: Restore the sealed extension, upload and submit it for automatic publication
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_SEAL_JSON: ${{ needs.seal.outputs.seal }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          DISTRIBUTION_CONFIG_REVISION: ${{ vars.DISTRIBUTION_EXTENSION_CONFIG_REVISION }}
+          DISTRIBUTION_INITIAL_VERSION: ${{ vars.DISTRIBUTION_EXTENSION_INITIAL_VERSION }}
+          DISTRIBUTION_RETRY_ACK: ${{ inputs.retry_ack }}
+          DISTRIBUTION_PUBLISH_RETRY_ACK: ${{ inputs.publish_retry_ack }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+          # Same value as APP_RELEASE_PUBLISH_TOKEN in the production backend env: the update notice of this build.
+          APP_RELEASE_PUBLISH_TOKEN: ${{ secrets.APP_RELEASE_PUBLISH_TOKEN }}
+        run: python3 -B infrastructure/deployment/distribution/run.py upload extension
+      - name: Preserve distribution evidence and exact binaries
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: distribution-extension-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/extension/
+
+  android:
+    needs: [seal, plan]
+    if: needs.plan.outputs.android == 'true'
+    runs-on: stayflow-distribution-android
+    timeout-minutes: 90
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provisioned tools
+        run: python3 --version
+      - name: Restore and upload the sealed android bundle
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_SEAL_JSON: ${{ needs.seal.outputs.seal }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          DISTRIBUTION_CONFIG_REVISION: ${{ vars.DISTRIBUTION_ANDROID_CONFIG_REVISION }}
+          DISTRIBUTION_INITIAL_VERSION: ${{ vars.DISTRIBUTION_ANDROID_INITIAL_VERSION }}
+          DISTRIBUTION_RETRY_ACK: ${{ inputs.retry_ack }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_TRACK: ${{ vars.PLAY_TRACK }}
+          ANDROID_SIGNING_SHA256: ${{ vars.ANDROID_SIGNING_SHA256 }}
+          # Same value as APP_RELEASE_PUBLISH_TOKEN in the production backend env: the update notice of this build.
+          APP_RELEASE_PUBLISH_TOKEN: ${{ secrets.APP_RELEASE_PUBLISH_TOKEN }}
+        run: python3 -B infrastructure/deployment/distribution/run.py upload android
+      - name: Preserve distribution evidence and exact binaries
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: distribution-android-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/android/
+
+  ios:
+    needs: [seal, plan]
+    if: needs.plan.outputs.ios == 'true'
+    runs-on: stayflow-ios
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provisioned tools
+        run: python3 --version
+      - name: Restore the sealed ios IPA, upload it and submit it to App Store review
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_SEAL_JSON: ${{ needs.seal.outputs.seal }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          DISTRIBUTION_CONFIG_REVISION: ${{ vars.DISTRIBUTION_IOS_CONFIG_REVISION }}
+          DISTRIBUTION_INITIAL_VERSION: ${{ vars.DISTRIBUTION_IOS_INITIAL_VERSION }}
+          DISTRIBUTION_RETRY_ACK: ${{ inputs.retry_ack }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          # Same value as APP_RELEASE_PUBLISH_TOKEN in the production backend env: the update notice of this build.
+          APP_RELEASE_PUBLISH_TOKEN: ${{ secrets.APP_RELEASE_PUBLISH_TOKEN }}
+        run: python3 -B infrastructure/deployment/distribution/run.py upload ios
+      - name: Preserve distribution evidence and exact binaries
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: distribution-ios-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/ios/
+
+  # Gitea release vX.Y.Z (CLAUDE.md: APK + AAB + IPA + extension zip + SHA256SUMS) from the sealed ledger bytes.
+  gitea-release:
+    needs: seal
+    if: vars.DISTRIBUTION_RELEASE_ENABLED == 'true'
+    runs-on: stayflow
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Attach the sealed files to the Gitea release and read them back
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_SEAL_JSON: ${{ needs.seal.outputs.seal }}
+          GITEA_RELEASE_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+        run: python3 -B infrastructure/deployment/distribution/run.py gitea-release
+      - name: Preserve the release checksums
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: distribution-gitea-release-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/gitea-release/

@@ -1,0 +1,59 @@
+name: iOS dev client
+# Manual, on the branch chosen in "Use workflow from". Tests the code the iOS app ships, then builds the Expo dev client
+# of the mobile app on the Mac runner and uploads it to TestFlight as com.diid.stayflow.dev ("StayFlow Dev"). Developers
+# install it once and point it at their Metro server; a new build is needed only when native code changes.
+# Execution and details: frontend/tooling/ci/dev-client/ios_dev_client.py, frontend/app/mobile/README.md.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+# One build at a time on the Mac runner; never cancel a build that is uploading.
+concurrency:
+  group: ios-dev-client
+  cancel-in-progress: false
+jobs:
+  # One job, one native build: the dev client carries no JavaScript (it loads it from Metro), so the archive itself
+  # proves the native code and a separate Simulator build would only test a bundle the dev client never runs.
+  # Apple signing and App Store Connect credentials exist only in the build step, never at job level.
+  build:
+    name: Test, build, sign and upload the iOS dev client to TestFlight
+    runs-on: stayflow-ios
+    timeout-minutes: 120
+    env:
+      APPS: '["mobile"]'
+      NODE_OPTIONS: --max-old-space-size=2048
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+      RUN_NUMBER: ${{ github.run_number }}
+      REF: ${{ github.ref }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check provisioned native toolchain
+        run: |
+          test "$(node --version)" = v24.15.0
+          test "$(pnpm --version)" = 11.25.0
+          test "$(pod --version)" = 1.17.0
+          xcodebuild -checkFirstLaunchStatus
+      - name: Install mobile dependencies with the provisioned toolchain
+        run: node frontend/tooling/ci/check.mjs install
+      # A red test stops the run before anything is built or uploaded.
+      - name: Type-check the mobile app and its packages
+        run: node frontend/tooling/ci/check.mjs types
+      - name: Unit tests of the mobile app and its packages
+        run: node frontend/tooling/ci/check.mjs unit shipped
+      - name: Build, sign and upload the dev client unless TestFlight already holds it
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_DEV_PROFILE_BASE64: ${{ secrets.IOS_DEV_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: python3 frontend/tooling/ci/dev-client/ios_dev_client.py build
+      - name: Remove the generated native project and private signing files
+        if: always()
+        run: python3 frontend/tooling/ci/dev-client/ios_dev_client.py cleanup

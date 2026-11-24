@@ -1,0 +1,9 @@
+# Added under `modules:` in <central>/blackbox.yml on the monitoring server (srv). /api/authentication/me answers 401 to an
+# anonymous request on every backend version (same fact internal.conf relies on), so 401 means "the API answers".
+  http_expect_401:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes:
+      - 401

@@ -1,0 +1,25 @@
+# Grafana file provisioning for the Telegram ops channel ("Hội sập server"); install as
+# <central>/provisioning/alerting/telegram.yml on the monitoring server (srv) with @TELEGRAM_CHAT_ID@ replaced by the
+# channel's chat id (README, "Giám sát (Grafana)"): host constants stay out of git.
+# The bot token is never in this file: Grafana reads it from the secret file mounted by the compose service
+#   ./secrets/telegram_ops_bot_token:/run/secrets/telegram_ops_bot_token:ro    (same pattern as smtp_password)
+# This defines the contact point only. Routing (alerts with product=stayflow go to email AND here) is the notification
+# policy, set through the Grafana API; existing rules keep their routing.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: DiiD Telegram
+    receivers:
+      - uid: diid-telegram
+        type: telegram
+        is_default: false
+        disableResolveMessage: false
+        settings:
+          bottoken: $__file{/run/secrets/telegram_ops_bot_token}
+          chatid: "@TELEGRAM_CHAT_ID@"
+          parse_mode: None
+          message: |-
+            {{ if eq .Status "firing" }}CẢNH BÁO{{ else }}ĐÃ KHÔI PHỤC{{ end }} · {{ .CommonLabels.alertname }}
+            {{ range .Alerts }}{{ .Annotations.summary }}
+            {{ .Annotations.measurement }}
+            {{ end }}Bảng: {{ (index .Alerts 0).Annotations.dashboard_url }}

@@ -1,0 +1,276 @@
+name: stayflow-dev
+services:
+  postgres:
+    image: postgres:16.14-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mail-data:/data
+    ports:
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${MAILPIT_HTTP_PORT:-18025}:8025"
+    mem_limit: 128m
+
+  livekit:
+    image: livekit/livekit-server:v1.13.6
+    restart: unless-stopped
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        bind_addresses: ["0.0.0.0"]
+        rtc:
+          tcp_port: 7881
+          udp_port: 7882
+          node_ip: ${DEV_BIND_ADDRESS:?}
+          use_external_ip: false
+        keys:
+          ${LIVEKIT_API_KEY:?}: ${LIVEKIT_API_SECRET:?}
+        webhook:
+          api_key: ${LIVEKIT_API_KEY:?}
+          urls:
+            - ${DEV_LIVEKIT_WEBHOOK_URL:?}
+    ports:
+      # Advertise and expose media only on the host's Tailnet address.
+      - "${DEV_BIND_ADDRESS:?}:7881:7881/tcp"
+      - "${DEV_BIND_ADDRESS:?}:7882:7882/udp"
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:7880/']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: ../../../backend
+      dockerfile: Dockerfile.dev
+    image: stayflow-backend:dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      livekit:
+        condition: service_healthy
+    env_file: ${STAYFLOW_DEVELOPMENT_ENV_DIR:-/etc/stayflow}/backend.development.env
+    extra_hosts:
+      # Resolve the Tailnet TLS endpoint even when Docker uses public DNS.
+      - "${DEV_API_HOST:?}:${DEV_BIND_ADDRESS:?}"
+    environment:
+      # Pinned here, never taken from the env file. A dev clock offset is set only by `compose.sh recreate backend`.
+      STAYFLOW_DEPLOYMENT_ENVIRONMENT: development
+      STAYFLOW_DEV_CLOCK_OFFSET: ""
+      # No edge proxy marks the admin network here, so a local run treats every request as coming from it.
+      ADMIN_NETWORK_ENFORCED: "false"
+      # Only the lifecycle helper may opt in from this worktree's private .env.dev.
+      # Native Compose must not inherit AI credentials/features from shared files.
+      CHATBOT_ENABLED: "false"
+      PMS_AUTOMATION_ENABLED: "false"
+      OPENROUTER_API_KEY: ""
+      OPENROUTER_BASE_URL: https://openrouter.ai/api/v1
+      CHATBOT_ENCRYPTION_KEY: ""
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      COMMUNICATION_MEDIA_ROOT: /app/storage/communication-media
+      TASK_MEDIA_ROOT: /app/storage/task-media
+      SUPPORT_MEDIA_ROOT: /app/storage/support-media
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?}
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "false"
+    volumes:
+      - backend-storage:/app/storage
+    mem_limit: 1280m
+    cpus: 2
+    healthcheck:
+      # /me must reject an anonymous request, but must actually respond.
+      test: [CMD-SHELL, 'test "$$(curl -s --max-time 3 -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/api/authentication/me)" = 401']
+      interval: 10s
+      timeout: 5s
+      start_period: 45s
+      retries: 12
+
+  seed:
+    image: postgres:16.14-alpine
+    restart: "no"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:?}
+      PGUSER: ${POSTGRES_USER:?}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    entrypoint: [psql]
+    command: [-X, --set=ON_ERROR_STOP=1, --file=/seed/bootstrap.psql]
+    volumes:
+      - type: bind
+        source: ./seed.psql
+        target: /seed/bootstrap.psql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../../backend/src/main/resources/db/seeds/V0_1_17__seed_dev_test_data.sql
+        target: /seed/development.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 128m
+
+  pwa:
+    build:
+      context: ../../../frontend
+      dockerfile: app/pwa/Dockerfile
+      args:
+        PWA_API_BASE_URL: ${PWA_DOCKER_API_BASE_URL:?}
+    image: stayflow-pwa:dev
+    restart: unless-stopped
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: ${PWA_HTTP_PORT:?}
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:' + process.env.PORT).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 6
+
+  console:
+    build:
+      context: ../../../frontend
+      dockerfile: app/console/Dockerfile
+      args:
+        CONSOLE_API_BASE_URL: ${CONSOLE_DOCKER_API_BASE_URL:?}
+    image: stayflow-console:dev
+    environment:
+      RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+    restart: unless-stopped
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/provider/clients').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 6
+
+  # Stops backend, pwa, console and LiveKit after WAKER_IDLE_MINUTES without traffic and starts them on the next request.
+  waker:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    init: true
+    command: [python, -u, /waker/waker.py]
+    environment:
+      # lifecycle.py scopes this to the instance's io.stayflow.dev.* labels and may set the idle minutes (0 = never sleep).
+      WAKER_SCOPE_LABELS: com.docker.compose.project=stayflow-dev
+      WAKER_IDLE_MINUTES: "30"
+      WAKER_STATUS_URL: http://nginx:8082/nginx_status
+      WAKER_ACTIVITY_FILE: /activity/activity.log
+    volumes:
+      - activity-log:/activity
+      - type: bind
+        source: ./waker.py
+        target: /waker/waker.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+    mem_limit: 64m
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:8090/healthz']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      waker:
+        condition: service_started
+      seed:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
+        restart: true
+      pwa:
+        condition: service_healthy
+        restart: true
+      console:
+        condition: service_healthy
+        restart: true
+    environment:
+      DEV_API_HOST: ${DEV_API_HOST:?}
+      DEV_BACKEND_UPSTREAM_URL: ${DEV_BACKEND_UPSTREAM_URL:?}
+      DEV_LIVEKIT_UPSTREAM_URL: ${DEV_LIVEKIT_UPSTREAM_URL:?}
+      PWA_UPSTREAM_URL: ${PWA_UPSTREAM_URL:?}
+      CONSOLE_UPSTREAM_URL: ${CONSOLE_UPSTREAM_URL:?}
+    ports:
+      - "${DEV_BIND_ADDRESS:?}:${DEV_HTTPS_PORT:-9443}:443"
+      - "${DEV_BIND_ADDRESS:?}:${PWA_HTTPS_PORT:?}:445"
+      - "${DEV_BIND_ADDRESS:?}:${LIVEKIT_HTTPS_PORT:-9444}:444"
+      - "${DEV_BIND_ADDRESS:?}:${CONSOLE_HTTPS_PORT:?}:446"
+      - "127.0.0.1:${BACKEND_HTTP_PORT:-10119}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx-wake.conf:/etc/nginx/snippets/wake.conf:ro
+      - activity-log:/var/log/stayflow
+      - type: bind
+        source: ../../../.tls.dev.crt
+        target: /etc/nginx/certs/api.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../../.tls.dev.key
+        target: /etc/nginx/certs/api.key
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 128m
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:8081/healthz']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres-data:
+    external: true
+    name: ${DEV_POSTGRES_VOLUME:-stayflow-dev-postgres}
+  mail-data:
+    external: true
+    name: ${DEV_MAIL_VOLUME:-stayflow-dev-mail}
+  backend-storage:
+    name: stayflow-dev-backend-storage
+  activity-log:
+    name: stayflow-dev-activity-log

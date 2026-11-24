@@ -1,0 +1,13 @@
+# Custom queries for postgres_exporter (--extend.query-path=/queries.yaml, ONE file: v0.17 cannot load a directory).
+# Table sizes for the "Kich thuoc bang" panel. pg_monitor can read it; nothing here reads row data.
+stayflow_pg_table:
+  query: >-
+    SELECT relname AS table_name, pg_total_relation_size(relid) AS size_bytes
+    FROM pg_stat_user_tables ORDER BY 2 DESC LIMIT 20
+  metrics:
+    - table_name:
+        usage: LABEL
+        description: Table name (public schema and any other user schema)
+    - size_bytes:
+        usage: GAUGE
+        description: Table size including indexes and TOAST, in bytes

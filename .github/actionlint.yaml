@@ -1,0 +1,2 @@
+self-hosted-runner:
+  labels: [stayflow, stayflow-heavy, stayflow-ios]

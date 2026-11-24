@@ -1,0 +1,137 @@
+# Staging: thay MOI TRUONG QA DUY NHAT bang mot tag rc (giu DB, media va khoa qua cac rc).
+# Khong build gi: backend = image CI Backend da quet (ban ghi fingerprint), PWA/console +
+# extension + build store (IPA/AAB) = artifact bat bien cua release CI (manifest stayflow-release-frontend/<sha>).
+# Cong co dinh: 14000 index, 14001 API, 14002 PWA, 14003 console.
+# Script va chi tiet van hanh: infrastructure/deployment/staging/README.md.
+name: Staging
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag rc đã qua CI và release CI, vd v0.1.6-rc.1 (giữ DB staging qua các rc)'
+        required: true
+        type: string
+permissions:
+  contents: read
+# Shared staging host: queue deployments; never cancel a running deployment.
+concurrency:
+  group: staging
+  cancel-in-progress: false
+env:
+  REGISTRY: 100.95.210.7:3000
+  IMAGE_REPOSITORY: 100.95.210.7:3000/phucbruh/stayflow-backend
+  EVIDENCE_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-backend-ci
+  RELEASE_FRONTEND_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-release-frontend
+  REPOSITORY: ${{ github.repository }}
+  STAGING_TAG: ${{ inputs.tag }}
+  STAGING_SSH_HOST: ${{ vars.STAGING_SSH_HOST }}
+  STAGING_SSH_PORT: ${{ vars.STAGING_SSH_PORT }}
+  STAGING_SSH_USER: ${{ vars.STAGING_SSH_USER }}
+jobs:
+  env:
+    name: Deploy release artifacts to staging
+    runs-on: stayflow-heavy
+    timeout-minutes: 30
+    steps:
+      - name: Validate inputs
+        run: |
+          [[ "$STAGING_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]] || { echo "Tag phải có dạng v0.1.6-rc.1" >&2; exit 1; }
+      # Source of the tag: commit/tree, fingerprint, CI policy and seed must match the artifacts.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/
+            /backend/ci/
+            /infrastructure/ci/lib/
+            /backend/src/main/resources/db/seeds/
+            /infrastructure/deployment/staging/qa-notes/
+      - uses: ./.github/actions/setup-tools
+        with:
+          tools: docker
+      # Staging scripts come from the workflow branch, independent of the tag.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: staging-ops
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /infrastructure/deployment/staging/
+            /backend/ci/pin.py
+            /infrastructure/ci/lib/
+      - name: Find CI Backend record and image for the tag
+        id: evidence
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: python3 -B staging-ops/infrastructure/deployment/staging/find-evidence.py .
+      # Web images and app files of this exact commit; sha256-checked, extension zip must be flat.
+      # iOS (TestFlight) and the Google Play internal AAB are build numbers, never downloads; a manifest without
+      # both delivered store builds is refused, so the rc is not deployed.
+      - name: Fetch release artifacts for the tag
+        id: release
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: python3 -I -B staging-ops/infrastructure/deployment/staging/fetch-release.py . staging-files
+      - name: Log in to registry
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+      - name: Deploy staging environment
+        id: deploy
+        env:
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+          STAGING_IMAGE: ${{ steps.evidence.outputs.image }}
+          STAGING_PWA_IMAGE: ${{ steps.release.outputs.pwa_image }}
+          STAGING_CONSOLE_IMAGE: ${{ steps.release.outputs.console_image }}
+          STAGING_SHA: ${{ steps.evidence.outputs.sha }}
+          STAGING_SOURCE_DIR: ${{ github.workspace }}
+          STAGING_FILES_DIR: ${{ github.workspace }}/staging-files
+          # Builds of the rc's own artifacts; up-env.sh announces them to the staging backend (update notice in the apps).
+          STAGING_IOS_BUILD: ${{ steps.release.outputs.ios_build }}
+          STAGING_ANDROID_BUILD: ${{ steps.release.outputs.android_build }}
+          STAGING_EXTENSION_BUILD: ${{ steps.release.outputs.extension_build }}
+          STAGING_ACTOR: ${{ github.actor }}
+          STAGING_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+          STAGING_CI_RUN_URL: ${{ steps.evidence.outputs.ci_run_url }}
+          STAGING_CI_VALIDATED_AT: ${{ steps.evidence.outputs.ci_validated_at }}
+        run: bash staging-ops/infrastructure/deployment/staging/deploy.sh up
+      # Production ships exactly this image: CD Backend resolves the last rc's pin and never builds.
+      - name: Pin the staged image for production
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          STAGING_IMAGE: ${{ steps.evidence.outputs.image }}
+          STAGING_SHA: ${{ steps.evidence.outputs.sha }}
+          STAGING_CI_RUN_URL: ${{ steps.evidence.outputs.ci_run_url }}
+          STAGING_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+        run: python3 -B staging-ops/backend/ci/pin.py publish
+      - name: Summary
+        env:
+          INDEX_URL: ${{ steps.deploy.outputs.index_url }}
+          API_URL: ${{ steps.deploy.outputs.api_url }}
+          GUEST_URL: ${{ steps.deploy.outputs.guest_url }}
+          CONSOLE_URL: ${{ steps.deploy.outputs.console_url }}
+          IOS: ${{ steps.release.outputs.ios }}
+          ANDROID: ${{ steps.release.outputs.android }}
+        run: |
+          {
+            echo "### Staging $STAGING_TAG"
+            echo "- Index: $INDEX_URL"
+            echo "- API: $API_URL"
+            echo "- Khách (PWA): $GUEST_URL"
+            echo "- Console: $CONSOLE_URL"
+            echo "- iOS: $IOS"
+            echo "- Android (Google Play): $ANDROID"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Log out of registry
+        if: always()
+        run: docker logout "$REGISTRY" || true
+      - name: Remove downloaded files
+        if: always()
+        run: rm -rf staging-files

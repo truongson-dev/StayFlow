@@ -1,0 +1,22 @@
+# Installed as /etc/systemd/system/stayflow-ops-metrics.service on the PRODUCTION server (see README, "Monitoring").
+# Writes stayflow-ops.prom for node_exporter's textfile collector: live color + version, backup age, heartbeat.
+# Read-only on everything it observes; the only place it can write is the textfile directory.
+# TimeoutStartSec must exceed the worst case: one docker inspect per color, each capped at DOCKER_TIMEOUT (10 s).
+[Unit]
+Description=StayFlow operations metrics (live color, backup age)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/monitoring-exporters/stayflow-ops-exporter.py
+UMask=0022
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/observe-host/metrics
+MemoryMax=64M
+CPUQuota=10%
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=45

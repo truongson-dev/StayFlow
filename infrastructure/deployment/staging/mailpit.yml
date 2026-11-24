@@ -1,0 +1,46 @@
+# Mailpit — mot ban duy nhat cho CA may test, khong phai moi moi truong mot ban.
+# Ly do: hop thu la thu QA doc bang mat, khong phai du lieu cua ung dung. Gom
+# mot cho thi QA chi phai mo mot tab, va moi truong bi xoa cung khong lam mat
+# nhung mail da gui truoc do.
+#
+# Mail den tu moi truong nao thi doc o tieu de `To`/`From` cua chinh mail do.
+name: stayflow-stg-mailpit
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.31.2
+    container_name: stayflow-stg-mailpit
+    restart: unless-stopped
+    environment:
+      # Hop thu co tran thi bo mail CU nhat, khong tu choi mail moi: QA quan
+      # tam cai vua gui, khong ai doi lai mail tuan truoc.
+      MP_MAX_MESSAGES: '2000'
+      MP_DATABASE: /data/mailpit.db
+      # Backend gui khong kem auth va khong TLS. Nhan het, dung bat tay.
+      MP_SMTP_AUTH_ACCEPT_ANY: '1'
+      MP_SMTP_AUTH_ALLOW_INSECURE: '1'
+    volumes:
+      - data:/data
+    ports:
+      # CHI publish giao dien web. Cong SMTP 1025 khong publish: backend goi
+      # qua mang `mail` ben duoi, nen SMTP khong bao gio cham cong nao cua may.
+      - "${STAGING_BIND:?}:${MAILPIT_UI_PORT:?}:8025"
+    networks:
+      mail:
+        # Dat ten ro rang thay vi trong cho compose suy ra: mang nay dung chung
+        # giua nhieu project nen alien mac dinh cua project khong dam bao.
+        aliases: [mailpit]
+    mem_limit: 256m
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+networks:
+  mail:
+    name: ${MAIL_NETWORK:?}
+    external: true
+
+volumes:
+  data:

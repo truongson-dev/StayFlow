@@ -1,0 +1,567 @@
+# YAML coordinates jobs; substantive logic lives in the CI scripts.
+# Branch flows and cache policy: .github/README.md.
+name: CI Backend
+'on':
+  workflow_dispatch:
+  pull_request:
+    branches: [develop, 'release/**']
+  push:
+    branches: ['release/**']
+permissions:
+  contents: read
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  EVENT: ${{ github.event_name }}
+  REF: ${{ github.ref }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+  CI_REPOSITORY: ${{ github.repository }}
+  CI_SERVER_URL: ${{ github.server_url }}
+  CI_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_RUN_ID: ${{ github.run_id }}
+  CI_RUN_ATTEMPT: ${{ github.run_attempt }}
+  CI_EVENT: ${{ github.event_name }}
+  CI_REF: ${{ github.ref }}
+  CI_BASE_REF: ${{ github.base_ref }}
+  CI_HEAD_REF: ${{ github.head_ref }}
+  CI_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+  MAVEN_OPTS: -Xmx2g -XX:ActiveProcessorCount=2
+  REGISTRY: 100.95.210.7:3000
+  IMAGE_REPOSITORY: 100.95.210.7:3000/phucbruh/stayflow-backend
+  EVIDENCE_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-backend-ci
+  REPOSITORY: ${{ github.repository }}
+  SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+jobs:
+  plan:
+    name: Plan backend checks and image reuse
+    runs-on: stayflow
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CI_API_URL: ${{ github.api_url }}
+      CI_ACTIONS_TOKEN: ${{ secrets.GITEA_TOKEN }}
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      checks: ${{ steps.plan.outputs.checks }}
+      inherited: ${{ steps.plan.outputs.inherited }}
+      inherited_from: ${{ steps.plan.outputs.inherited_from }}
+      publish: ${{ steps.plan.outputs.publish }}
+      fingerprint: ${{ steps.plan.outputs.fingerprint }}
+      proof: ${{ steps.plan.outputs.proof }}
+      image: ${{ steps.plan.outputs.image }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /.github/workflows/
+          /backend/ci/
+          /infrastructure/ci/lib/
+    - name: Prepare registry client for publication or promotion
+      if: github.event_name != 'pull_request' || github.base_ref == 'main' || startsWith(github.base_ref, 'release/')
+      uses: ./.github/actions/setup-tools
+      with:
+        tools: docker
+    - name: Select checks or a fresh verified image
+      id: plan
+      env:
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+        BASE: ${{ github.base_ref }}
+        HEAD: ${{ github.head_ref }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 backend/ci/plan.py
+    - name: Record compilation plan for frontend consumers
+      if: steps.plan.outputs.mode != 'sync'
+      env:
+        CI_BACKEND_CHECKS: ${{ steps.plan.outputs.checks }}
+      run: python3 backend/ci/compiled.py plan
+    - name: Publish compilation plan
+      if: steps.plan.outputs.mode != 'sync'
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-compile-plan
+        path: backend/target/compile-plan.json
+        if-no-files-found: error
+        retention-days: 3
+    - name: Remove registry credentials
+      if: always()
+      run: bash backend/ci/image.sh cleanup-auth
+  # Build follows the record, tests follow the source: without a fresh verified image, every release
+  # event packages its JAR (no test compilation) and builds, scans and pushes the image in this one job.
+  image:
+    name: Build, scan and push the release image
+    needs: [plan, branch-policy]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: stayflow-heavy
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+    - uses: ./.github/actions/setup-java
+    - name: Select advisory and dependency cache day
+      id: advisories
+      run: bash backend/ci/scan.sh cache-key
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: maven-cache
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.advisories.outputs.day }}
+        restore-keys: |
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker trivy
+    - name: Restore Trivy advisory databases
+      id: trivy-cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisories.outputs.window }}
+        restore-keys: backend-trivy-0.74.0-linux-
+    - name: Package the application JAR without compiling tests
+      id: package
+      run: bash backend/ci/package.sh
+    - name: Save Maven dependencies only on a cache miss
+      if: always() && steps.maven-cache.outcome == 'success' && steps.maven-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.advisories.outputs.day }}
+    - name: Build Docker archive without pushing
+      run: bash backend/ci/image.sh build
+    - name: Scan image CVEs and generate CycloneDX SBOM in parallel
+      run: bash backend/ci/image.sh scan
+    - name: Preserve image advisory caches on failure too
+      if: always() && steps.advisories.outcome == 'success' && steps.trivy-cache.outcome == 'success' && steps.trivy-cache.outputs.cache-hit
+        != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisories.outputs.window }}
+    # Pushed by run-specific tag; only the merge gate's record, written after every check, makes it reusable.
+    - name: Push the scanned image to Gitea registry
+      env:
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: bash backend/ci/image.sh push
+    - name: Preserve image reports for evidence, even on failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-image-${{ github.event.pull_request.head.sha || github.sha }}
+        path: backend/target/ci-reports/
+        retention-days: 3
+    - name: Remove registry credentials and local archive
+      if: always()
+      run: bash backend/ci/image.sh cleanup
+  # One slot: compile once, then isolated tests and the local JAR scan run in parallel.
+  build:
+    name: Small tests, service API, schema and application CVEs
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: stayflow-heavy
+    timeout-minutes: 30
+    env:
+      CI_REMOTE_ENABLED: ${{ vars.CI_REMOTE_BACKEND || 'false' }}
+      CI_REMOTE_HOST: ${{ vars.CI_REMOTE_HOST }}
+      CI_REMOTE_KEY: ${{ secrets.CI_REMOTE_KEY }}
+      CI_REMOTE_KNOWN_HOSTS: ${{ secrets.CI_REMOTE_KNOWN_HOSTS }}
+    steps:
+    - name: Restore repository objects
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: .git
+        key: frontend-git-v1-${{ github.event.pull_request.head.sha || github.sha }}
+        restore-keys: frontend-git-v1-
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: ./.github/actions/setup-java
+    - name: Select advisory and dependency cache day
+      id: advisory-cache
+      run: bash backend/ci/scan.sh cache-key
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: maven-cache
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.advisory-cache.outputs.day }}
+        restore-keys: |
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker trivy
+    - name: Restore Trivy advisory databases
+      id: trivy-cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisory-cache.outputs.window }}
+        restore-keys: backend-trivy-0.74.0-linux-
+    - name: Restore optional test placement timings
+      continue-on-error: true
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: backend/.ci-cache/test-timings.json
+        key: backend-test-timings-v1-${{ hashFiles('backend/src/test/**', 'backend/ci/test.py') }}
+        restore-keys: backend-test-timings-v1-
+    - name: Compile application and all test classes once
+      id: compile
+      run: python3 backend/ci/remote.py compile
+    - name: Share exact-commit application with frontend journeys
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-e2e-compiled
+        path: backend/target/e2e-compiled/
+        if-no-files-found: error
+        retention-days: 3
+    - name: Test and scan the compiled inputs in parallel
+      if: always() && steps.compile.outcome == 'success'
+      env:
+        CI_EVENT: ${{ github.event_name }}
+        CI_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        BE_INTEGRATION_SHARDS: ${{ vars.CI_BE_INTEGRATION_SHARDS || '3' }}
+        BE_TEST_PARALLELISM: ${{ vars.CI_BE_TEST_PARALLELISM || '5' }}
+      run: python3 backend/ci/remote.py verify
+    - name: Save test placement timings
+      if: always() && steps.compile.outcome == 'success'
+      continue-on-error: true
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: backend/.ci-cache/test-timings.json
+        key: backend-test-timings-v1-${{ hashFiles('backend/src/test/**', 'backend/ci/test.py') }}
+    - name: Save Trivy advisory databases
+      if: always() && steps.advisory-cache.outcome == 'success' && steps.trivy-cache.outcome == 'success' && steps.trivy-cache.outputs.cache-hit
+        != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisory-cache.outputs.window }}
+    - name: Preserve reports even on failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-verification
+        path: backend/target/backend-verification.tar.gz
+    - name: Save Maven dependencies only on a cache miss
+      if: always() && steps.maven-cache.outcome == 'success' && steps.maven-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.advisory-cache.outputs.day }}
+    - name: Close remote lease and remove temporary SSH credentials
+      if: always()
+      run: python3 backend/ci/remote.py cleanup
+  # Independent source checks; failures do not cancel sibling jobs.
+  format-lint:
+    name: Kotlin format and lint
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: stayflow
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /backend/ci/
+          /infrastructure/ci/lib/
+          /backend/src/
+          /backend/pom.xml
+          /backend/.editorconfig
+    - uses: ./.github/actions/setup-java
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: ktlint
+    - name: Check Kotlin format and style without rewriting source
+      run: bash backend/ci/scan.sh lint
+    - name: Preserve reports even on failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-format-lint
+        path: backend/target/ci-reports/
+  # Scan history for new source events; develop-derived release events already passed this gate.
+  secrets:
+    name: Secret scan (Gitleaks)
+    needs: plan
+    if: needs.plan.outputs.inherited != 'true' && needs.plan.outputs.mode != 'sync'
+    runs-on: stayflow
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: gitleaks
+    - name: Scan backend and delivery configuration history
+      run: bash backend/ci/scan.sh secrets
+    - name: Preserve reports even on failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-secrets
+        path: backend/target/ci-reports/
+  sast:
+    name: SAST (Semgrep)
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: stayflow
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /backend/ci/
+          /infrastructure/ci/lib/
+          /backend/src/main/
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker
+    - name: Scan production code and fail on findings or scan errors
+      run: python3 backend/ci/semgrep.py backend
+    - name: Preserve reports even on failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-sast
+        path: backend/target/ci-reports/
+  dependencies:
+    name: Dependency scan (Trivy)
+    needs: plan
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: stayflow-heavy
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /backend/ci/
+          /infrastructure/ci/lib/
+          /backend/pom.xml
+          /backend/mvnw
+          /backend/.mvn/
+    - uses: ./.github/actions/setup-java
+    - name: Select dependency advisory cache generation
+      id: advisories
+      run: bash backend/ci/scan.sh cache-key
+    - uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: maven-cache
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.advisories.outputs.day }}
+        restore-keys: |
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-
+          ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: trivy
+    - name: Restore Trivy advisory databases
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      id: trivy-cache
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisories.outputs.window }}
+        restore-keys: backend-trivy-0.74.0-linux-
+    - name: Scan resolved Maven dependencies including test scope
+      run: bash backend/ci/scan.sh dependencies
+    - name: Preserve advisory cache even when findings fail the job
+      if: always() && steps.advisories.outcome == 'success' && steps.trivy-cache.outcome == 'success' && steps.trivy-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisories.outputs.window }}
+    - name: Preserve reports even on failure
+      if: always()
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-dependencies
+        path: backend/target/ci-reports/
+    - name: Preserve Maven downloads
+      if: always() && steps.maven-cache.outcome == 'success' && steps.maven-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper
+          ${{ runner.tool_cache }}/frontend-maven
+        key: ci-maven-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/ci/*.sh') }}-${{ steps.advisories.outputs.day }}
+
+  branch-policy:
+    name: Branch policy
+    needs: plan
+    runs-on: stayflow
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /.github/workflows/
+          /backend/ci/
+          /infrastructure/ci/lib/
+          /infrastructure/ci/runner/
+          /infrastructure/ci/tests/
+          /infrastructure/ci/waydroid/lease.py
+    - name: Verify backend CI policy regressions
+      if: needs.plan.outputs.mode != 'sync'
+      run: python3 -B -m unittest discover -s backend/ci/tests
+    - name: Verify CI runner and Waydroid controller regressions
+      if: needs.plan.outputs.mode != 'sync'
+      run: python3 -B -m unittest discover -s infrastructure/ci/tests
+    - name: Enforce same-repository sources into release/** and release/**, hotfix/** -> main
+      env:
+        EVENT: ${{ github.event_name }}
+        BASE: ${{ github.base_ref }}
+        HEAD: ${{ github.head_ref }}
+        HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        REPOSITORY: ${{ github.repository }}
+      run: bash backend/ci/branch-policy.sh
+  # One required status: validate first, publish the record last, then verify outcomes.
+  merge-gate:
+    name: Backend merge gate
+    if: always()
+    needs:
+    - plan
+    - branch-policy
+    - format-lint
+    - build
+    - secrets
+    - dependencies
+    - sast
+    - image
+    runs-on: stayflow
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CI_API_URL: ${{ github.api_url }}
+      CI_ACTIONS_TOKEN: ${{ secrets.GITEA_TOKEN }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+        # Fetch all blobs inside checkout's retried fetch; sparse checkout can
+        # trigger an unretried promisor fetch during git checkout instead.
+    - name: Require the exact outcomes selected by the plan
+      id: gate
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+        MODE: ${{ needs.plan.outputs.mode }}
+        CHECKS: ${{ needs.plan.outputs.checks }}
+        INHERITED: ${{ needs.plan.outputs.inherited }}
+        PUBLISH: ${{ needs.plan.outputs.publish }}
+      run: python3 backend/ci/gate.py validate-checks
+    - name: Download the pushed image's scan, SBOM and digest
+      uses: actions/download-artifact@9bc31d5ccc31df68ecc42ccf4149144866c47d8a
+      with:
+        name: backend-image-${{ github.event.pull_request.head.sha || github.sha }}
+        path: backend/target/ci-reports
+      if: steps.gate.outputs.publish == 'true'
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: docker
+      if: steps.gate.outputs.release == 'true'
+    - name: Publish completed CI evidence and SBOM
+      id: evidence
+      env:
+        FINGERPRINT: ${{ needs.plan.outputs.fingerprint }}
+        CHECK_RESULTS: ${{ steps.gate.outputs.results }}
+        INHERITED_FROM: ${{ needs.plan.outputs.inherited_from }}
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 backend/ci/evidence.py publish-record
+      if: steps.gate.outputs.publish == 'true'
+    - name: Verify evidence freshness, SBOM and immutable image
+      env:
+        FINGERPRINT: ${{ needs.plan.outputs.fingerprint }}
+        PROOF_VERSION: ${{ steps.evidence.outputs.proof || needs.plan.outputs.proof }}
+        REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+        REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      run: python3 backend/ci/evidence.py verify-record
+      if: steps.gate.outputs.release == 'true'
+      id: verification
+    - name: Preserve the verified record even on failure
+      if: always() && steps.gate.outputs.release == 'true'
+      uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+      with:
+        name: backend-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+        path: backend/target/ci-reports/evidence.json
+    - name: Remove registry credentials
+      if: always() && steps.gate.outputs.release == 'true'
+      run: bash backend/ci/image.sh cleanup-auth
+    - name: Require checks and applicable publication or verification
+      if: always()
+      run: python3 backend/ci/gate.py finish
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+        STEPS: ${{ toJSON(steps) }}
+        MODE: ${{ needs.plan.outputs.mode }}
+        CHECKS: ${{ needs.plan.outputs.checks }}
+        INHERITED: ${{ needs.plan.outputs.inherited }}
+        PUBLISH: ${{ needs.plan.outputs.publish }}
