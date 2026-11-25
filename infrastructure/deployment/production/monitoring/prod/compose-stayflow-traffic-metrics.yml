@@ -1,0 +1,26 @@
+# Service appended to /opt/monitoring-exporters/docker-compose.yml on the PRODUCTION server (project monitoring-exporters).
+# Bring it up alone: docker compose up -d stayflow-traffic-metrics   (never restart the other services for it).
+  stayflow-traffic-metrics:
+    # StayFlow request, latency and per-route metrics from the room.diid.vn edge log and, after the blue/green cutover,
+    # the stayflow-nginx JSON log (hard-linked into alloy/backend-logs by update-backend-log-links.sh). Source: the StayFlow
+    # repo, infrastructure/deployment/production/monitoring/stayflow-traffic-exporter.py. Root inside the container only so it can read
+    # the 0640 root-owned logs; read-only filesystem, no capabilities.
+    image: python:3.12-alpine
+    container_name: stayflow-traffic-metrics
+    restart: unless-stopped
+    command: ["python", "/app/exporter.py"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+    volumes:
+      - ./stayflow-traffic-exporter.py:/app/exporter.py:ro
+      - /var/log/nginx:/var/log/nginx:ro
+      - /opt/monitoring-exporters/alloy/backend-logs:/var/log/backend-container-logs:ro
+      - /var/lib/observe-host/metrics:/metrics:rw

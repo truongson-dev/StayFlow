@@ -1,0 +1,54 @@
+{
+  "job_name": "stayflow-room-http",
+  "honor_timestamps": false,
+  "metrics_path": "/probe",
+  "params": {
+    "module": [
+      "http_ready"
+    ]
+  },
+  "static_configs": [
+    {
+      "targets": [
+        "https://room.diid.vn/guest",
+        "https://room.diid.vn/console/login"
+      ],
+      "labels": {
+        "env": "production",
+        "product": "stayflow",
+        "observer": "service",
+        "target_server": "product"
+      }
+    },
+    {
+      "targets": [
+        "https://room.diid.vn/api/authentication/me"
+      ],
+      "labels": {
+        "env": "production",
+        "product": "stayflow",
+        "observer": "service",
+        "target_server": "product",
+        "__param_module": "http_expect_401"
+      }
+    }
+  ],
+  "relabel_configs": [
+    {
+      "source_labels": [
+        "__address__"
+      ],
+      "target_label": "__param_target"
+    },
+    {
+      "source_labels": [
+        "__param_target"
+      ],
+      "target_label": "instance"
+    },
+    {
+      "target_label": "__address__",
+      "replacement": "127.0.0.1:9116"
+    }
+  ]
+}

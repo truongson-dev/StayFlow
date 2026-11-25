@@ -1,0 +1,82 @@
+# One backend color. The same file serves blue and green: they differ only by the --env-file and -p that lib.sh
+# (app_compose) passes, not by the file.
+#
+# No `build:`. Production only runs images CI built, by digest.
+# The backend settings come from ONE file shared with every color (BACKEND_ENV_FILE, /etc/stayflow/backend.production.env
+# on prod): the literal values below either come from state/.env or are fixed here, and override the file.
+
+services:
+  backend:
+    image: ${IMAGE:?IMAGE missing}
+    container_name: ${BG_PREFIX:?BG_PREFIX missing}-backend-${SLOT:?SLOT missing}
+    restart: unless-stopped
+
+    env_file:
+      - ${BACKEND_ENV_FILE:?BACKEND_ENV_FILE missing}
+
+    environment:
+      # Literal, never interpolated, and it overrides the env file: the backend refuses a dev clock offset outside
+      # development.
+      STAYFLOW_DEPLOYMENT_ENVIRONMENT: production
+      # Swagger UI and the OpenAPI document are a development aid; the public edge must not serve them. Literal, so the
+      # env file cannot turn them back on.
+      SPRINGDOC_API_DOCS_ENABLED: 'false'
+      SPRINGDOC_SWAGGER_UI_ENABLED: 'false'
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: '8080'
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SERVER_SHUTDOWN: graceful
+      SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: 30s
+      # Readiness (actuator) on its own port, which no nginx routes. Same number lib.sh health checks.
+      MANAGEMENT_SERVER_PORT: ${BG_MANAGEMENT_PORT:?BG_MANAGEMENT_PORT missing}
+      # The color tag of every metric the backend exposes (blue|green), so the two colors can be told apart while both run.
+      STAYFLOW_COLOR: ${SLOT:?SLOT missing}
+
+      # Both colors use the SAME PostgreSQL (docker-compose.db.yml, or the manual stack's stayflow-db on cutover).
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${BG_DB:?BG_DB missing}:5432/${POSTGRES_DB:?POSTGRES_DB missing}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?POSTGRES_USER missing}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}
+
+      # The admin marker: the backend accepts an ADMIN account only on a request carrying this value in X-StayFlow-Edge,
+      # which only the trusted nginx listeners add. The same secret is rendered into the nginx state by lib.sh.
+      ADMIN_EDGE_SECRET: ${ADMIN_EDGE_SECRET:?ADMIN_EDGE_SECRET missing (bootstrap.sh generates it)}
+      # Break-glass (tailnet lost): set ADMIN_NETWORK_ENFORCED=false in state/.env and deploy again.
+      ADMIN_NETWORK_ENFORCED: ${ADMIN_NETWORK_ENFORCED:-true}
+
+      # Both colors share one media volume: a file uploaded through one color is read by the other.
+      TASK_MEDIA_ROOT: /app/storage/task-media
+      SUPPORT_MEDIA_ROOT: /app/storage/support-media
+      COMMUNICATION_MEDIA_ROOT: /app/storage/communication-media
+      LIVEKIT_INTERNAL_URL: http://stayflow-livekit:7880
+
+      JAVA_TOOL_OPTIONS: ${BACKEND_JAVA_TOOL_OPTIONS:--Xms128m -Xmx768m -XX:ActiveProcessorCount=2}
+
+    volumes:
+      - media:/app/storage
+
+    mem_limit: ${BACKEND_MEM_LIMIT:-1280m}
+    # Matches STOP_TIMEOUT in lib.sh; longer than the Spring graceful shutdown.
+    stop_grace_period: 40s
+
+    healthcheck:
+      # Readiness (Spring up, Flyway done, database reachable), asked inside the container. -f: any status >= 400 fails.
+      test: [CMD-SHELL, 'curl -fsS -o /dev/null --max-time 3 http://127.0.0.1:${BG_MANAGEMENT_PORT}${BG_HEALTH_PATH}']
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 6
+
+    networks:
+      - stayflow
+
+volumes:
+  media:
+    # bootstrap.sh creates it (or the manual stack did). It belongs to neither blue nor green.
+    name: ${BG_MEDIA:?BG_MEDIA missing}
+    external: true
+
+networks:
+  stayflow:
+    # docker-compose.db.yml (or the manual stack) creates it. This file only joins it.
+    name: ${BG_NET:?BG_NET missing}
+    external: true

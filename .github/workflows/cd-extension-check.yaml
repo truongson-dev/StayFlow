@@ -1,0 +1,30 @@
+name: CD Extension Connection Check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cd-distribution
+  cancel-in-progress: false
+jobs:
+  check:
+    # Only reviewed source on protected branches may receive distribution credentials.
+    if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
+    runs-on: stayflow-distribution
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify provisioned tools and container isolation
+        run: |
+          test "$(node --version)" = v24.15.0
+          test "$(pnpm --version)" = 11.25.0
+          test ! -S /var/run/docker.sock
+          python3 --version
+      - name: Read Chrome Web Store status
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: python3 -B infrastructure/deployment/distribution/check_extension.py

@@ -1,0 +1,42 @@
+# Postgres prod. Tach rieng vi day la thu KHONG nhan doi theo mau:
+# blue va green la hai ban app nhung chi co DUNG MOT DB nay.
+# De rieng thi `down` mot slot app khong bao gio keo DB xuong theo.
+#
+# Schema do Flyway cua backend tao/migrate luc khoi dong, khong mount init script.
+name: ${BG_PREFIX:?BG_PREFIX missing}-prod-db
+
+services:
+  db:
+    image: postgres:16.14-alpine
+    container_name: ${BG_DB:?BG_DB missing}
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?thieu POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?thieu POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?thieu POSTGRES_PASSWORD}
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    # Khong publish cong. Truy cap tay: docker exec -it stayflow-db psql -U <user> -d <db>
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+    networks:
+      - stayflow
+
+volumes:
+  # Ten co dinh: doi ten volume = di chuyen du lieu.
+  pgdata:
+    name: ${BG_PREFIX}-prod-pgdata
+
+networks:
+  # Khai bao o day vi DB len truoc. App blue/green va nginx join vao
+  # duoi dang external, goi nhau bang ten container.
+  stayflow:
+    name: ${BG_NET:?BG_NET missing}

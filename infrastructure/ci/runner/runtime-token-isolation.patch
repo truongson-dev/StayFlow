@@ -1,0 +1,86 @@
+diff --git a/internal/app/run/runner.go b/internal/app/run/runner.go
+index 8b3976b0..ef6b277b 100644
+--- a/internal/app/run/runner.go
++++ b/internal/app/run/runner.go
+@@ -197,6 +196,0 @@ func (r *Runner) run(ctx context.Context, task *runnerv1.Task, reporter *report.
+-	if actionsIDTokenRequestURL := taskContext["actions_id_token_request_url"].GetStringValue(); actionsIDTokenRequestURL != "" {
+-		r.envs["ACTIONS_ID_TOKEN_REQUEST_URL"] = actionsIDTokenRequestURL
+-		r.envs["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = taskContext["actions_id_token_request_token"].GetStringValue()
+-		task.Secrets["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = r.envs["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+-	}
+-
+@@ -208 +202,5 @@ func (r *Runner) run(ctx context.Context, task *runnerv1.Task, reporter *report.
+-	r.envs["ACTIONS_RUNTIME_TOKEN"] = giteaRuntimeToken
++	envs := taskEnvs(r.envs, taskContext["actions_id_token_request_url"].GetStringValue(),
++		taskContext["actions_id_token_request_token"].GetStringValue(), giteaRuntimeToken)
++	if _, ok := envs["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]; ok {
++		task.Secrets["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = envs["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
++	}
+@@ -254 +252 @@ func (r *Runner) run(ctx context.Context, task *runnerv1.Task, reporter *report.
+-		Env:                   r.envs,
++		Env:                   envs,
+@@ -388,0 +387,17 @@ func (r *Runner) Declare(ctx context.Context, labels []string) (*connect.Respons
++
++// taskEnvs returns this task's own copy of the runner environment with its per-task tokens. Tasks run concurrently, so
++// they must never write into the shared runner map: the task that started last would hand its runtime token to every
++// running job (Gitea refuses their artifact uploads with "task is not running" once that task ends), and concurrent
++// map writes crash the runner.
++func taskEnvs(base map[string]string, idTokenRequestURL, idTokenRequestToken, runtimeToken string) map[string]string {
++	envs := maps.Clone(base)
++	if envs == nil {
++		envs = map[string]string{}
++	}
++	if idTokenRequestURL != "" {
++		envs["ACTIONS_ID_TOKEN_REQUEST_URL"] = idTokenRequestURL
++		envs["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = idTokenRequestToken
++	}
++	envs["ACTIONS_RUNTIME_TOKEN"] = runtimeToken
++	return envs
++}
+diff --git a/internal/app/run/runner_env_test.go b/internal/app/run/runner_env_test.go
+new file mode 100644
+index 00000000..8169b01e
+--- /dev/null
++++ b/internal/app/run/runner_env_test.go
+@@ -0,0 +1,41 @@
++package run
++
++import (
++	"fmt"
++	"sync"
++	"testing"
++
++	"github.com/stretchr/testify/assert"
++)
++
++// Sixteen tasks start at once on one runner (the StayFlow heavy runner's capacity): each must keep its own runtime
++// token, and the shared runner environment must stay untouched.
++func TestTaskEnvsKeepEachConcurrentTaskToken(t *testing.T) {
++	base := map[string]string{"GITEA_ACTIONS": "true"}
++	got := make([]map[string]string, 16)
++	var wg sync.WaitGroup
++	for i := range got {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			got[i] = taskEnvs(base, "", "", fmt.Sprintf("token-%d", i))
++		}(i)
++	}
++	wg.Wait()
++	for i, envs := range got {
++		assert.Equal(t, fmt.Sprintf("token-%d", i), envs["ACTIONS_RUNTIME_TOKEN"])
++		assert.Equal(t, "true", envs["GITEA_ACTIONS"])
++	}
++	assert.Equal(t, map[string]string{"GITEA_ACTIONS": "true"}, base)
++}
++
++func TestTaskEnvsAddsTheIDTokenOnlyWhenRequested(t *testing.T) {
++	without := taskEnvs(nil, "", "", "runtime")
++	assert.NotContains(t, without, "ACTIONS_ID_TOKEN_REQUEST_URL")
++	assert.NotContains(t, without, "ACTIONS_ID_TOKEN_REQUEST_TOKEN")
++
++	with := taskEnvs(nil, "https://gitea.example/oidc", "id-token", "runtime")
++	assert.Equal(t, "https://gitea.example/oidc", with["ACTIONS_ID_TOKEN_REQUEST_URL"])
++	assert.Equal(t, "id-token", with["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])
++	assert.Equal(t, "runtime", with["ACTIONS_RUNTIME_TOKEN"])
++}

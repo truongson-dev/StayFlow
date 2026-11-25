@@ -1,0 +1,38 @@
+# Service appended to /opt/monitoring-exporters/docker-compose.yml on the PRODUCTION server (project monitoring-exporters),
+# together with this top-level block (the app network is created by the app stack; the exporter only joins it):
+#
+#   networks:
+#     stayflow-prod-net:
+#       external: true
+#
+# Bring it up alone: docker compose up -d stayflow-postgres-exporter   (never restart the other services for it)
+  stayflow-postgres-exporter:
+    # postgres_exporter for stayflow-db with a read-only monitoring role (pg_monitor). The role's password lives only in
+    # /opt/monitoring-exporters/secrets/pg-monitor-password (0600, owned by 65534): never in git, argv, env or logs.
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    container_name: stayflow-postgres-exporter
+    restart: unless-stopped
+    command:
+      - --web.listen-address=:9187
+      - --extend.query-path=/queries.yaml
+      - --disable-settings-metrics
+    environment:
+      DATA_SOURCE_URI: stayflow-db:5432/stayflow_prod?sslmode=disable
+      DATA_SOURCE_USER: stayflow_monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/pg_monitor_password
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 96m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+    ports:
+      - 127.0.0.1:18187:9187
+    networks: [stayflow-prod-net]
+    volumes:
+      - ./postgres-exporter/queries.yaml:/queries.yaml:ro
+      - ./secrets/pg-monitor-password:/run/secrets/pg_monitor_password:ro

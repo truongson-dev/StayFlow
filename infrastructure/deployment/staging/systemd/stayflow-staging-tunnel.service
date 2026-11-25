@@ -1,0 +1,25 @@
+# Cai tren MAY SERVICE (root):
+#   install -m 755 tunnel.sh /opt/stayflow-staging/tunnel.sh
+#   install -m 644 stayflow-staging-tunnel.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now stayflow-staging-tunnel
+[Unit]
+Description=StayFlow staging tunnel (tailscale serve HTTPS -> loopback -> test loopback)
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+
+[Service]
+# Loopback + tailscale serve: QA vao https://service-server.shrew-krait.ts.net:<cong>.
+Environment=STAYFLOW_TUNNEL_BIND=127.0.0.1
+Environment=STAYFLOW_TUNNEL_SERVE=1
+Environment=STAYFLOW_TUNNEL_REMOTE=viet.hq@100.101.206.97
+ExecStart=/opt/stayflow-staging/tunnel.sh
+# Ket noi chinh chet thi script tu noi lai; Restart chi la luoi an toan cuoi.
+Restart=always
+RestartSec=5
+RuntimeDirectory=stayflow-staging-tunnel
+RuntimeDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

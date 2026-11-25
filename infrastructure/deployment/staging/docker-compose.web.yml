@@ -1,0 +1,72 @@
+# Moi truong staging duy nhat, phan giao dien: PWA (/guest), console (/console) va
+# gateway nginx. Dung chung project va mang mac dinh voi docker-compose.backend.yml.
+# Image PWA/console la CHINH image prod (release CI build, basePath /guest va
+# /console, server-side goi http://stayflow-api:8080); staging khong build.
+#
+# Chi gateway publish cong, va chi tren loopback: 14001 API, 14002 PWA, 14003
+# console. May deploy mo cac cong do ra Tailnet bang tunnel + tailscale serve (HTTPS).
+name: ${STAGING_PROJECT:?}
+
+services:
+  pwa:
+    image: ${PWA_IMAGE:?}
+    container_name: stayflow-stg-pwa
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/guest').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  console:
+    image: ${CONSOLE_IMAGE:?}
+    container_name: stayflow-stg-console
+    restart: unless-stopped
+    environment:
+      RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+      NODE_ENV: production
+      PORT: '3000'
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/console/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: stayflow-stg-gateway
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      pwa:
+        condition: service_healthy
+      console:
+        condition: service_healthy
+    environment:
+      # Scheme QA dung (https qua tailscale serve), ghi vao X-Forwarded-Proto.
+      STAGING_PUBLIC_SCHEME: ${STAGING_PUBLIC_SCHEME:?}
+      # Dau cho cong admin (:84); khong bao gio nam trong cau hinh cac cong khac.
+      STAGING_ADMIN_EDGE_SECRET: ${ADMIN_EDGE_SECRET:?}
+    volumes:
+      # Ban sao trong thu muc moi truong, khong tro vao bundle: bundle cu bi xoa.
+      - ${GATEWAY_TEMPLATE:?}:/etc/nginx/templates/default.conf.template:ro
+    labels:
+      # Doi template thi doi label, Compose moi tao lai container de nap config moi.
+      io.stayflow.staging.gateway-config: ${GATEWAY_CONFIG_HASH:?}
+    ports:
+      - "${STAGING_BIND:?}:${API_PORT:?}:81"
+      - "${STAGING_BIND}:${PWA_PORT:?}:82"
+      - "${STAGING_BIND}:${CONSOLE_PORT:?}:83"
+      - "${STAGING_BIND}:${ADMIN_PORT:?}:84"
+    mem_limit: 64m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/healthz]
+      interval: 10s
+      timeout: 3s
+      retries: 12

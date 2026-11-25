@@ -1,0 +1,49 @@
+# macOS runs the native iOS compiler and XCTest; execution belongs in frontend/tooling.
+name: CI iOS
+"on":
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    name: Release Simulator build and native UI tests
+    if: vars.ENABLE_MAC_TESTS != 'false'
+    runs-on: stayflow-ios
+    timeout-minutes: 90
+    env:
+      SOURCE_SHA: ${{ github.sha }}
+      APPS: '["mobile"]'
+      NODE_OPTIONS: --max-old-space-size=2048
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check provisioned native toolchain
+        run: |
+          test "$(node --version)" = v24.15.0
+          test "$(pnpm --version)" = 11.25.0
+          test "$(pod --version)" = 1.17.0
+          xcodebuild -checkFirstLaunchStatus
+      - name: Run mobile checks, native UI tests and track Mac RAM
+        run: node frontend/tooling/verification/mobile/ci-ios.mjs
+      - name: Confirm Simulator cleanup
+        if: always()
+        run: node frontend/tooling/verification/mobile/run-ios.mjs --cleanup
+      - name: Preserve native verification evidence
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: ios-verification
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            frontend/test-results/ci/unit.json
+            frontend/test-results/ios/*.log
+            frontend/test-results/ios/*.json
+            frontend/test-results/ios/*.jsonl
+            frontend/test-results/ios/ui.xcresult

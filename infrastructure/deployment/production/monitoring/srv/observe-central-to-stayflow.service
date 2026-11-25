@@ -1,0 +1,19 @@
+# Installed on srv as /etc/systemd/system/observe-central-to-stayflow.service, next to observe-central-to-product.service,
+# which it deliberately does not touch: a restart of this unit never drops the other products' metrics.
+# Same key and the same restricted account as that unit: on prod the key's authorized_keys line allows ONLY the listed
+# permitopen targets (command=/bin/false, restrict, port-forwarding), and this unit's two targets were added to it.
+#   srv 127.0.0.1:19190 -> prod 127.0.0.1:18081  stayflow-backend-metrics (relay: both backend colors)
+#   srv 127.0.0.1:19191 -> prod 127.0.0.1:18187  stayflow-postgres-exporter
+# @PROD_SSH_HOST@ is the production server's address (same as in observe-central-to-product.service); substitute it at install.
+[Unit]
+Description=Service central monitoring tunnel to product (StayFlow backend relay and database exporter)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -p 22 -N -T -i /opt/stacks/infrastructure/monitoring/central/ssh/id_ed25519 -o UserKnownHostsFile=/opt/stacks/infrastructure/monitoring/central/ssh/recovery-product-known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 127.0.0.1:19190:127.0.0.1:18081 -L 127.0.0.1:19191:127.0.0.1:18187 root@@PROD_SSH_HOST@
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

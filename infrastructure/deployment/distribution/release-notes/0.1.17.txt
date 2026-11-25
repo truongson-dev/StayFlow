@@ -1,0 +1,5 @@
+Bản cập nhật nhỏ.
+- Danh sách trên iOS cuộn mượt hơn, có số trang và thanh chọn tab gọn gàng.
+- Quét mã QR khi check-in ổn định hơn, khung quét nằm giữa màn hình.
+- Bảng điều khiển hiển thị đúng các việc cần chú ý theo vai trò.
+- Một số sửa lỗi nhỏ.

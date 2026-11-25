@@ -1,0 +1,27 @@
+# Service appended to /opt/monitoring-exporters/docker-compose.yml on the PRODUCTION server (project monitoring-exporters),
+# plus a top-level `networks:` entry (see compose-stayflow-postgres-exporter.yml). Bring it up alone:
+#   docker compose up -d stayflow-backend-metrics      (never restart the other services for it)
+  stayflow-backend-metrics:
+    # Carries /actuator/prometheus (management port 8081, private) of every StayFlow backend color to the central
+    # Prometheus through ONE loopback port, so blue/green switches need no config change. Source: the StayFlow repo,
+    # infrastructure/deployment/production/monitoring/stayflow-backend-metrics-relay.py. It sits on the app network only to resolve
+    # stayflow-backend-blue / stayflow-backend-green; it has no docker socket, no volume with data and no capabilities.
+    image: python:3.12-alpine
+    container_name: stayflow-backend-metrics
+    restart: unless-stopped
+    command: ["python", "/app/relay.py"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'
+    ports:
+      - 127.0.0.1:18081:9188
+    networks: [stayflow-prod-net]
+    volumes:
+      - ./stayflow-backend-metrics-relay.py:/app/relay.py:ro

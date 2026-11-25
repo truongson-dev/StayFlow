@@ -1,0 +1,23 @@
+# Trang index cho QA — mot ban duy nhat cho CA may test.
+# Chi phuc vu file tinh: index.html (refresh_index trong lib.sh sinh lai moi
+# lan up/down) va downloads/ (extension ZIP cua rc dang chay; iOS qua TestFlight, Android qua Google Play).
+# Bind-mount ca thu muc: script chi thay FILE ben trong (tmp + mv), khong bao
+# gio thay thu muc; up-index.sh tao lai container neu thu muc bi thay ngoai y muon.
+name: stayflow-stg-index
+
+services:
+  index:
+    image: nginx:1.27-alpine
+    container_name: stayflow-stg-index
+    restart: unless-stopped
+    volumes:
+      - ${PUBLIC_DIR:?}:/usr/share/nginx/html:ro
+    ports:
+      # Loopback; tunnel tren service mo cung cong ra Tailnet.
+      - "${STAGING_BIND:?}:${INDEX_PORT:?}:80"
+    mem_limit: 64m
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1/]
+      interval: 10s
+      timeout: 3s
+      retries: 12

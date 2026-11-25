@@ -1,0 +1,1063 @@
+{
+  "title": "stayflow",
+  "folderUid": "central-product",
+  "interval": 60,
+  "rules": [
+    {
+      "uid": "stayflow-site-down",
+      "title": "StayFlowSiteDown",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "probe_success{job=\"stayflow-room-http\"}",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    1
+                  ],
+                  "type": "lt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "2m",
+      "noDataState": "Alerting",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "probe_success = 0 liên tục 2 phút, hoặc mất dữ liệu probe.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Một trong ba địa chỉ room.diid.vn (API, khách, console) không trả mã mong đợi, hoặc không có dữ liệu probe. Khách có thể không dùng được hệ thống.",
+        "measurement": "Địa chỉ: {{ index $labels \"instance\" }}\nprobe_success: {{ with $values.A }}{{ printf \"%.0f\" .Value }}{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở https://room.diid.vn bằng trình duyệt. Trên máy chủ production chạy docker ps và xem log prod-nginx và stayflow-backend. Nếu probe mất dữ liệu, kiểm tra blackbox-exporter trên máy chủ giám sát.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-site-down/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: địa chỉ công khai không trả đúng mã"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "critical",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-5xx-high",
+      "title": "StayFlowHigh5xx",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "label_replace((100 * sum(increase(stayflow_edge_requests_total{job=\"prod-node\",class=\"5xx\"}[1h])) / sum(increase(stayflow_edge_requests_total{job=\"prod-node\"}[1h])) and sum(increase(stayflow_edge_requests_total{job=\"prod-node\"}[1h])) >= 50) >= 2, \"src\", \"edge\", \"\", \"\") or label_replace((100 * sum(increase(stayflow_api_requests_total{job=\"prod-node\",class=\"5xx\"}[1h])) / sum(increase(stayflow_api_requests_total{job=\"prod-node\"}[1h])) and sum(increase(stayflow_api_requests_total{job=\"prod-node\"}[1h])) >= 50) >= 2, \"src\", \"api\", \"\", \"\")",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    0
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "5xx từ 2% tổng request trong 1 giờ, từ 50 request trở lên, ở nguồn edge hoặc api; duy trì 5 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Từ 2% request trong 1 giờ qua trả 5xx (từ 50 request trở lên), tính riêng trên nginx công khai (src=edge, hôm nay) và trên backend sau stayflow-nginx (src=api, sau khi bật blue/green: chỉ listener public và trusted, bỏ /actuator và /__live, giống watch.sh). 2% là ngưỡng tự rollback của blue/green.",
+        "measurement": "Nguồn {{ index $labels \"src\" }}, tỷ lệ 5xx 1 giờ: {{ with $values.A }}{{ printf \"%.2f\" .Value | reReplaceAll \"[.]\" \",\" }} %{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở dashboard StayFlow · Production, hàng Độ chậm & lỗi và Blue/Green để xem màu nào lỗi. Trên máy chủ production chạy deployment/production/backend/errors.sh để xem log lỗi; nếu lỗi bắt đầu sau một lần deploy, cân nhắc switch về màu cũ.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-5xx-high/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: tỷ lệ lỗi 5xx cao trong 1 giờ"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "critical",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-latency-p95-high",
+      "title": "StayFlowLatencyP95High",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 900,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "histogram_quantile(0.95, sum by (le) (increase(stayflow_edge_request_duration_seconds_bucket{job=\"prod-node\"}[15m]))) and sum(increase(stayflow_edge_requests_total{job=\"prod-node\"}[15m])) >= 50",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    3
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "p95 trên 3 giây trong cửa sổ 15 phút, từ 50 request trở lên; duy trì 10 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "p95 thời gian phản hồi qua nginx công khai trên 3 giây trong 15 phút (từ 50 request trở lên, không tính request trên 30 giây như SSE).",
+        "measurement": "p95 15 phút: {{ with $values.A }}{{ printf \"%.2f\" .Value | reReplaceAll \"[.]\" \",\" }} giây{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở dashboard StayFlow · Production, hàng Độ chậm & lỗi: bảng API chậm nhất (sau khi bật blue/green) chỉ ra đường dẫn chậm. Kiểm tra CPU, RAM và kết nối DB trên máy chủ.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-latency-p95-high/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: độ chậm p95 cao"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-disk-fill-forecast",
+      "title": "StayFlowDiskFillForecast",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 259200,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "predict_linear(node_filesystem_avail_bytes{job=\"prod-node\",mountpoint=\"/\"}[3d], 14 * 86400) / 1e9",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    0
+                  ],
+                  "type": "lt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "1h",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Dung lượng trống dự báo sau 14 ngày nhỏ hơn 0; duy trì 1 giờ.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Theo tốc độ giảm dung lượng trống 3 ngày qua, ổ đĩa / của máy chủ production sẽ đầy trong vòng 14 ngày. Cảnh báo ProdHostDiskAlmostFull vẫn là chốt chặn cuối (còn dưới 15%).",
+        "measurement": "Dự báo trống sau 14 ngày: {{ with $values.A }}{{ printf \"%.1f\" .Value | reReplaceAll \"[.]\" \",\" }} GB{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Xem thư mục lớn và tăng nhanh: log nginx chưa xoay vòng, log container, image Docker cũ, backup tạm. Không xóa dữ liệu chưa rõ chủ sở hữu.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-disk-fill-forecast/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "Ổ đĩa production có thể đầy trong 14 ngày"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-backup-too-old",
+      "title": "StayFlowBackupTooOld",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "(time() - stayflow_backup_last_success_timestamp_seconds{job=\"prod-node\"}) / 3600",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    24
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "10m",
+      "noDataState": "Alerting",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Tuổi lần backup thành công gần nhất trên 24 giờ, hoặc không có số liệu backup (không đọc được lịch sử, chưa từng có lần thành công); duy trì 10 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Công cụ backup trên máy chủ production chạy 3 lần mỗi ngày nhưng lần thành công gần nhất cách đây hơn 24 giờ. Dữ liệu khách có nguy cơ không có bản sao mới. Cảnh báo cũng nổ khi không có số liệu backup (file lịch sử không đọc được hoặc đổi cấu trúc).",
+        "measurement": "Tuổi backup: {{ with $values.A }}{{ printf \"%.1f\" .Value | reReplaceAll \"[.]\" \",\" }} giờ{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Trên máy chủ production xem systemctl status productserver-stage.service và log container productserver-google-sync. Không sửa công cụ backup từ cảnh báo này; báo người phụ trách backup.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-backup-too-old/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: backup thành công gần nhất đã quá 24 giờ"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "critical",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-traffic-metrics-stale",
+      "title": "StayFlowTrafficMetricsStale",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "time() - stayflow_traffic_exporter_last_success_timestamp_seconds{job=\"prod-node\"}",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    300
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "2m",
+      "noDataState": "Alerting",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Lần chạy thành công gần nhất của exporter cách đây hơn 300 giây, hoặc không có dữ liệu.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Exporter đọc log nginx (stayflow-traffic-metrics trên máy chủ production) không ghi số liệu mới hơn 5 phút, hoặc mất dữ liệu. Các panel lưu lượng, độ chậm và cảnh báo 5xx sẽ sai hoặc trống.",
+        "measurement": "Số liệu cũ: {{ with $values.A }}{{ printf \"%.0f\" .Value | reReplaceAll \"[.]\" \",\" }} giây{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Trên máy chủ production chạy docker ps và docker logs stayflow-traffic-metrics. Nếu node-exporter hoặc đường hầm giám sát chết thì các cảnh báo máy chủ khác cũng báo.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-traffic-metrics-stale/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "Số liệu lưu lượng StayFlow không còn cập nhật"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-ops-metrics-stale",
+      "title": "StayFlowOpsMetricsStale",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "time() - stayflow_ops_exporter_last_success_timestamp_seconds{job=\"prod-node\"}",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    300
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "2m",
+      "noDataState": "Alerting",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Lần chạy thành công gần nhất của stayflow-ops-metrics cách đây hơn 300 giây, hoặc không có dữ liệu.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Bộ thu màu đang chạy và tuổi backup (stayflow-ops-metrics.timer trên máy chủ production) không ghi số liệu mới hơn 5 phút, hoặc mất dữ liệu.",
+        "measurement": "Số liệu cũ: {{ with $values.A }}{{ printf \"%.0f\" .Value | reReplaceAll \"[.]\" \",\" }} giây{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Trên máy chủ production chạy systemctl status stayflow-ops-metrics.service stayflow-ops-metrics.timer và journalctl -u stayflow-ops-metrics.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-ops-metrics-stale/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "Số liệu vận hành StayFlow không còn cập nhật"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-edge-log-missing",
+      "title": "StayFlowEdgeLogMissing",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "min(stayflow_traffic_source_up{job=\"prod-node\",source=\"edge\"})",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    1
+                  ],
+                  "type": "lt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "5m",
+      "noDataState": "Alerting",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "stayflow_traffic_source_up của nguồn edge bằng 0 trong 5 phút, hoặc mất dữ liệu.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "stayflow-traffic-metrics không mở được access log của prod-nginx (room.diid.vn.access.log). Số liệu lưu lượng và lỗi 5xx sẽ đứng yên.",
+        "measurement": "Nguồn log edge: {{ with $values.A }}{{ printf \"%.0f\" .Value }}{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Kiểm tra file /var/log/nginx/room.diid.vn.access.log có tồn tại và container stayflow-traffic-metrics có mount /var/log/nginx không.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-edge-log-missing/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "Exporter không đọc được log nginx công khai"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-jvm-heap-high",
+      "title": "StayFlowJvmHeapHigh",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "100 * sum by (color) (jvm_memory_used_bytes{job=\"stayflow-backend\",area=\"heap\"}) / max by (color) (jvm_memory_max_bytes{job=\"stayflow-backend\",area=\"heap\"})",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    90
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Heap đã dùng trên 90% heap tối đa, duy trì 10 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Heap đang dùng của một màu backend trên 90% heap tối đa liên tục 10 phút. Backend có nguy cơ GC liên tục, chậm hoặc OutOfMemory.",
+        "measurement": "Màu {{ index $labels \"color\" }}, heap: {{ with $values.A }}{{ printf \"%.1f\" .Value | reReplaceAll \"[.]\" \",\" }} %{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở dashboard StayFlow · Production, hàng Backend & DB (JVM heap, GC pause). Nếu heap không giảm sau GC, xem log stayflow-backend của màu đó và cân nhắc switch sang màu kia rồi báo đội backend. Không restart backend từ cảnh báo này khi chưa hỏi người phụ trách.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-jvm-heap-high/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: heap JVM của backend trên 90%"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-hikari-pending",
+      "title": "StayFlowHikariPending",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "max by (color) (hikaricp_connections_pending{job=\"stayflow-backend\"})",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    0
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "hikaricp_connections_pending lớn hơn 0 liên tục 5 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Pool kết nối Hikari của một màu backend luôn có request chờ kết nối (pending) trong 5 phút: pool cạn, DB chậm hoặc có kết nối bị giữ.",
+        "measurement": "Màu {{ index $labels \"color\" }}, đang chờ: {{ with $values.A }}{{ printf \"%.0f\" .Value | reReplaceAll \"[.]\" \",\" }} kết nối{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở dashboard StayFlow · Production, hàng Backend & DB (Hikari pool, Kết nối DB, SQL chậm nhất). Tìm câu SQL chậm hoặc giao dịch treo; xem pg_stat_activity trên stayflow-db.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-hikari-pending/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: có request đang chờ kết nối DB"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-delivery-failures",
+      "title": "StayFlowDeliveryFailures",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 1800,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "label_replace((100 * sum(increase(stayflow_push_deliveries_total{job=\"stayflow-backend\",result=\"failed\"}[30m])) / sum(increase(stayflow_push_deliveries_total{job=\"stayflow-backend\"}[30m])) and sum(increase(stayflow_push_deliveries_total{job=\"stayflow-backend\"}[30m])) >= 10) > 20, \"channel\", \"push\", \"\", \"\") or label_replace((100 * sum(increase(stayflow_mail_deliveries_total{job=\"stayflow-backend\",result=\"failed\"}[30m])) / sum(increase(stayflow_mail_deliveries_total{job=\"stayflow-backend\"}[30m])) and sum(increase(stayflow_mail_deliveries_total{job=\"stayflow-backend\"}[30m])) >= 10) > 20, \"channel\", \"mail\", \"\", \"\")",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    20
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Tỷ lệ gửi thất bại trên 20% trong 30 phút, từ 10 lần gửi trở lên, ở kênh push hoặc mail; duy trì 5 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Trên 20% lần gửi push (FCM, web push) hoặc mail thất bại trong 30 phút qua, tính riêng từng kênh, từ 10 lần gửi trở lên. Nhân viên hoặc khách có thể không nhận được thông báo.",
+        "measurement": "Kênh {{ index $labels \"channel\" }}, tỷ lệ hỏng: {{ with $values.A }}{{ printf \"%.1f\" .Value | reReplaceAll \"[.]\" \",\" }} %{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở dashboard StayFlow · Production, hàng Nghiệp vụ (FCM push, Mail). Xem log stayflow-backend lúc gửi lỗi: khóa FCM hết hạn, SMTP từ chối hoặc nhà cung cấp gián đoạn.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-delivery-failures/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: gửi push hoặc mail hỏng trên 20%"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    },
+    {
+      "uid": "stayflow-client-error-spike",
+      "title": "StayFlowClientErrorSpike",
+      "orgID": 1,
+      "folderUID": "central-product",
+      "ruleGroup": "stayflow",
+      "condition": "B",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 21600,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "sum by (client) (increase(stayflow_client_errors_total{job=\"stayflow-backend\"}[15m])) and (sum by (client) (increase(stayflow_client_errors_total{job=\"stayflow-backend\"}[15m])) > 3 * (sum by (client) (increase(stayflow_client_errors_total{job=\"stayflow-backend\"}[6h] offset 15m)) or sum by (client) (increase(stayflow_client_errors_total{job=\"stayflow-backend\"}[15m])) * 0) / 24)",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    20
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "B"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B",
+            "type": "threshold"
+          }
+        }
+      ],
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Alerting",
+      "isPaused": false,
+      "annotations": {
+        "condition_text": "Từ 20 lỗi client trong 15 phút và gấp trên 3 lần nhịp 15 phút trung bình của 6 giờ trước, ở một app; duy trì 5 phút.",
+        "dashboard_url": "@GRAFANA_URL@/d/stayflow-production",
+        "description": "Một ứng dụng (extension, mobile, pwa, console) báo từ 20 lỗi trong 15 phút và gấp trên 3 lần mức thường thấy trong 6 giờ trước. Thường do một bản phát hành mới hoặc API hỏng.",
+        "measurement": "App {{ index $labels \"client\" }}, lỗi 15 phút: {{ with $values.A }}{{ printf \"%.0f\" .Value | reReplaceAll \"[.]\" \",\" }} lỗi{{ else }}chưa có số liệu{{ end }}",
+        "next_steps": "Mở dashboard StayFlow · Production, hàng Nghiệp vụ (Lỗi phía ứng dụng) và Độ chậm & lỗi. Nếu lỗi bắt đầu sau một bản phát hành app hoặc deploy backend, xem loại lỗi (js_error, api_5xx, network) rồi liên hệ đội app.",
+        "rule_url": "@GRAFANA_URL@/alerting/grafana/stayflow-client-error-spike/view",
+        "server_ip": "@PROD_SERVER_IP@",
+        "server_name": "PRODUCTION",
+        "summary": "StayFlow: lỗi phía ứng dụng tăng đột biến"
+      },
+      "labels": {
+        "env": "production",
+        "observer": "service",
+        "product": "stayflow",
+        "severity": "warning",
+        "target_server": "product"
+      }
+    }
+  ]
+}

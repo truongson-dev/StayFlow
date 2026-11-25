@@ -1,0 +1,4 @@
+Bản cập nhật nhỏ.
+- Ghi nhận chính xác thời gian từng bước khi nhận phòng, trả phòng và xử lý yêu cầu của khách để phân tích điểm nghẽn vận hành.
+- Bảng giá gói thuê bao theo kỳ 3, 6 và 12 tháng.
+- Một số sửa lỗi nhỏ.

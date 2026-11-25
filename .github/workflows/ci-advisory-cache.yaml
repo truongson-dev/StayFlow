@@ -1,0 +1,50 @@
+# Advisory refresh only; no application publication or deployment.
+name: CI Advisory Cache
+'on':
+  schedule:
+  - cron: 17 */4 * * *
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: advisory-cache-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    name: Refresh Trivy advisory databases
+    runs-on: stayflow-heavy
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /.github/actions/
+          /backend/ci/
+          /infrastructure/ci/lib/
+    - uses: ./.github/actions/setup-tools
+      with:
+        tools: trivy
+    - name: Select advisory cache generation
+      id: advisories
+      run: bash backend/ci/scan.sh cache-key
+    - name: Restore previous advisory databases before refreshing
+      id: trivy-cache
+      uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisories.outputs.window }}
+        restore-keys: backend-trivy-0.74.0-linux-
+    - name: Refresh packaged vulnerability and Java databases
+      run: bash backend/ci/scan.sh dependencies-update
+    - name: Save refreshed advisory databases
+      if: success() && steps.trivy-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+      with:
+        path: |
+          ${{ runner.temp }}/trivy-cache/db
+          ${{ runner.temp }}/trivy-cache/java-db
+        key: backend-trivy-0.74.0-linux-${{ steps.advisories.outputs.window }}

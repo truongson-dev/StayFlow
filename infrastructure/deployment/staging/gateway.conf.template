@@ -1,0 +1,116 @@
+# Gateway cua staging: moi dich vu mot cong, route giong prod (room.diid.vn).
+#   :81 -> cong API (14001)      backend: extension, app mobile goi thang vao day
+#                                + signaling LiveKit /livekit/{rtc,settings}
+#   :82 -> cong PWA (14002)      /guest  + /api -> backend
+#   :83 -> cong console (14003)  /console + /api -> backend
+#   :84 -> cong admin (14005)    /console + /api -> backend, kem dau X-StayFlow-Edge: cong DUY NHAT cho tai khoan Admin,
+#                                giong listener tailnet cua prod. Ba cong tren luon xoa dau nay.
+# Image web la image prod (basePath /guest, /console), nen `/api` phai di thang
+# toi backend TRUOC Next.js nhu nginx prod: rewrite `/api` trong image tro ten may prod.
+# nginx image thay ${STAGING_PUBLIC_SCHEME} luc khoi dong; con lai la bien nginx.
+proxy_http_version 1.1;
+proxy_set_header Connection "";
+proxy_set_header Host $http_host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto ${STAGING_PUBLIC_SCHEME};
+proxy_set_header X-Request-ID $request_id;
+# Dau "admin vao tu tailnet": $stayflow_marker rong tren moi cong cong khai (gia tri rong XOA header khoi request toi
+# backend, ke ca khi client tu gui), la bi mat chi tren :84. Mot bien, khong phai proxy_set_header trong tung location:
+# location co proxy_set_header nao thi mat het header ke thua (Host, X-Forwarded-*).
+proxy_set_header X-StayFlow-Edge $stayflow_marker;
+proxy_buffering off;
+proxy_request_buffering off;
+proxy_read_timeout 3600s;
+proxy_send_timeout 3600s;
+client_max_body_size 251m;
+# Gateway chi thay http; Location tuong doi de trinh duyet giu https + cong cua QA.
+absolute_redirect off;
+# Resolve lai ten container moi khi backend/PWA/console duoc tao lai.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+server {
+    listen 80;
+    location = /healthz { access_log off; return 200; }
+    location / { return 404; }
+}
+
+server {
+    listen 81;
+    set $stayflow_marker "";
+    set $backend http://backend:8080;
+    set $livekit http://livekit:7880;
+    # Chi mo signaling cho thiet bi, nhu prod; RoomService (/twirp) chi trong mang Docker.
+    # proxy_set_header trong location thay het header ke thua, nen khai lai du bo.
+    location ~ ^/livekit/(rtc(?:/.*)?|settings)$ {
+        rewrite ^/livekit/(.*)$ /$1 break;
+        proxy_pass $livekit;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto ${STAGING_PUBLIC_SCHEME};
+        proxy_set_header X-Request-ID $request_id;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        # Token join nam trong query string.
+        access_log off;
+    }
+    location /livekit/ { return 404; }
+    # Callback provider chi di trong mang Docker.
+    location ^~ /api/communication/livekit/ { return 404; }
+    location = /api { proxy_pass $backend; }
+    location /api/ { proxy_pass $backend; }
+    location / { return 404; }
+}
+
+server {
+    listen 82;
+    set $stayflow_marker "";
+    set $backend http://backend:8080;
+    set $pwa http://pwa:3000;
+    location = / { return 302 /guest; }
+    location ^~ /api/communication/livekit/ { return 404; }
+    location = /api { proxy_pass $backend; }
+    location /api/ { proxy_pass $backend; }
+    location = /guest { proxy_pass $pwa; }
+    location /guest/ { proxy_pass $pwa; }
+    location / { return 404; }
+}
+
+server {
+    listen 83;
+    set $stayflow_marker "";
+    set $backend http://backend:8080;
+    set $console http://console:3000;
+    location = / { return 302 /console/login; }
+    location ^~ /api/communication/livekit/ { return 404; }
+    location = /api { proxy_pass $backend; }
+    location /api/ { proxy_pass $backend; }
+    location = /landing-page { return 308 /landing-page/$is_args$args; }
+    location = /landing-page/ {
+        rewrite ^ /console/landing-page break;
+        proxy_pass $console;
+    }
+    location ^~ /landing-page/ {
+        rewrite ^/landing-page/(.*)$ /console/landing-page/$1 break;
+        proxy_pass $console;
+        proxy_redirect /console/landing-page/ /landing-page/;
+    }
+    location = /console { proxy_pass $console; }
+    location /console/ { proxy_pass $console; }
+    location / { return 404; }
+}
+
+server {
+    listen 84;
+    set $stayflow_marker "${STAGING_ADMIN_EDGE_SECRET}";
+    set $backend http://backend:8080;
+    set $console http://console:3000;
+    location = / { return 302 /console/login/admin; }
+    location ^~ /api/communication/livekit/ { return 404; }
+    location = /api { proxy_pass $backend; }
+    location /api/ { proxy_pass $backend; }
+    location = /console { proxy_pass $console; }
+    location /console/ { proxy_pass $console; }
+    location / { return 404; }
+}

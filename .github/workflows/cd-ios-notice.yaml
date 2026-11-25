@@ -1,0 +1,63 @@
+name: CD iOS Update Notice
+# Apple releases a reviewed iOS build on its own (release type AFTER_APPROVAL), long after CD Distribution finished.
+# This timer sends the update notice once the App Store serves the sealed build. It reads the distribution ledger
+# first and touches nothing (no Apple call, no runner of the Mac) while no submitted build waits for its notice.
+# A version Apple rejected, or one that needs the developer, turns the run red with Apple's state.
+# Same switch as CD Distribution: only DISTRIBUTION_IOS_ENABLED == 'true' lets it act.
+'on':
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+# Its own group: sharing cd-distribution's could replace a queued delivery. Both paths are idempotent.
+concurrency:
+  group: cd-ios-notice
+  cancel-in-progress: false
+jobs:
+  plan:
+    name: Is an iOS update notice waiting for the App Store
+    runs-on: stayflow
+    timeout-minutes: 5
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read the distribution ledger
+        id: plan
+        env:
+          DISTRIBUTION_IOS_ENABLED: ${{ vars.DISTRIBUTION_IOS_ENABLED }}
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+        run: python3 -B infrastructure/deployment/distribution/run.py notice-plan
+
+  notice:
+    name: Send the iOS update notice once the App Store serves the build
+    needs: plan
+    if: needs.plan.outputs.pending == 'true'
+    runs-on: stayflow-ios
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Ask the App Store and announce the build
+        env:
+          DISTRIBUTION_IOS_ENABLED: ${{ vars.DISTRIBUTION_IOS_ENABLED }}
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          # Same value as APP_RELEASE_PUBLISH_TOKEN in the production backend env.
+          APP_RELEASE_PUBLISH_TOKEN: ${{ secrets.APP_RELEASE_PUBLISH_TOKEN }}
+        run: python3 -B infrastructure/deployment/distribution/run.py notice
+      - name: Preserve the notice evidence
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: distribution-ios-notice-${{ github.run_number }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/ios-notice/

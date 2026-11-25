@@ -1,0 +1,42 @@
+name: Ops Backend
+# Manual blue/green operations on the production host over SSH; the logic lives in infrastructure/deployment/production/backend.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'status = inspect | retire = stop the standby color | switch = send traffic to the other color | unretire = start the retired color'
+        type: choice
+        default: status
+        options: [status, retire, switch, unretire]
+permissions:
+  contents: read
+jobs:
+  ops:
+    name: ${{ inputs.action }}
+    runs-on: stayflow
+    timeout-minutes: 10
+    env:
+      TARGET: ${{ vars.PROD_SSH_USER }}@${{ vars.PROD_SSH_HOST }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - name: Configure SSH
+        env:
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$PROD_SSH_KEY" > "$HOME/.ssh/id_deploy" && chmod 600 "$HOME/.ssh/id_deploy"
+          printf '%s\n' "$PROD_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' > "$HOME/.ssh/config"
+      # Only the listed script names are accepted; the input never becomes a path.
+      - name: Run ${{ inputs.action }}
+        run: |
+          case "$ACTION" in
+            status|retire|switch|unretire) ;;
+            *) echo "Unsupported action: $ACTION"; exit 1 ;;
+          esac
+          ssh "$TARGET" "GITHUB_ACTOR='${{ github.actor }}' /srv/stayflow/release/deployment/production/backend/$ACTION.sh --yes"
+      - name: Remove SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/id_deploy"
