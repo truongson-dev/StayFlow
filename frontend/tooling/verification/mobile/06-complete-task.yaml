@@ -1,0 +1,41 @@
+appId: com.diid.stayflow
+name: Complete task with real photo upload
+---
+- runScript: helpers/locale.js
+- tapOn:
+    id: mobile-nav-tasks
+- tapOn: ${output.doing}
+- tapOn: Cho mình xin thêm hai khăn tắm nhé.
+- tapOn: ${output.ui.complete}
+- tapOn: ${output.ui.library}
+- extendedWaitUntil:
+    visible:
+      id: '.*:id/icon_thumbnail'
+    timeout: 15000
+- back
+- assertNotVisible: Bỏ tệp 1
+- tapOn: ${output.ui.library}
+- tapOn:
+    id: '.*:id/icon_thumbnail'
+    index: 0
+# Android Back closes the evidence dialog but keeps its draft. Leaving the task asks first.
+- assertVisible: Bỏ tệp 1
+- back
+- assertVisible: ${output.ui.complete}
+- back
+- assertVisible: Rời công việc đang chỉnh sửa?
+- tapOn: '(?iu)Tiếp tục chỉnh sửa'
+- tapOn: ${output.ui.complete}
+- assertVisible: Bỏ tệp 1
+- tapOn: ${output.ui.submitEvidence}
+- extendedWaitUntil:
+    visible: Đang gửi…
+    timeout: 15000
+- back
+- assertVisible: Đang gửi…
+- extendedWaitUntil:
+    notVisible: ${output.ui.submitEvidence}
+    timeout: 30000
+- assertVisible: ${output.ui.completed}
+- assertNotVisible: ${output.ui.complete}
+- takeScreenshot: 06-complete-task

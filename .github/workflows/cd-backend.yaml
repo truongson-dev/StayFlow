@@ -1,0 +1,83 @@
+name: CD Backend
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '!backend/**/*.md'
+      - '!backend/.env.example'
+      - '!backend/Dockerfile.dev*'
+      - '.github/workflows/cd-backend.yaml'
+      - 'infrastructure/deployment/production/seal.py'
+      - 'infrastructure/ci/lib/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+# Never cancel a deploy halfway through a color switch; later pushes wait their turn.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+env:
+  REGISTRY: 100.95.210.7:3000
+  IMAGE_REPOSITORY: 100.95.210.7:3000/phucbruh/stayflow-backend
+  FE_IMAGE_PREFIX: 100.95.210.7:3000/phucbruh/stayflow
+  SEAL_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-prod-seal
+  REPOSITORY: ${{ github.repository }}
+jobs:
+  # Main only delivers: it never builds. Production runs the backend image Prod seal sealed for main's tree,
+  # which is the image the last rc ran on staging.
+  image:
+    name: Resolve the sealed backend image
+    runs-on: stayflow
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.seal.outputs.prod_tag }}
+      image: ${{ steps.seal.outputs.backend_image }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-tools
+        with:
+          tools: docker
+      # Fails closed: no seal for main's tree ("Chưa có prod seal cho tree này") stops the delivery.
+      - name: Resolve the seal of main's tree
+        id: seal
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: python3 -B infrastructure/deployment/production/seal.py resolve --verify-images
+
+  deploy:
+    name: Deploy blue/green
+    needs: image
+    # Enabled once the production host has been bootstrapped (repository variable).
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: stayflow
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ vars.PROD_SSH_USER }}@${{ vars.PROD_SSH_HOST }}
+      REMOTE_DIR: /srv/stayflow/release/deployment
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # The host key is pinned from a secret; an unknown or changed host fails the job.
+      - name: Configure SSH
+        env:
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$PROD_SSH_KEY" > "$HOME/.ssh/id_deploy" && chmod 600 "$HOME/.ssh/id_deploy"
+          printf '%s\n' "$PROD_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' > "$HOME/.ssh/config"
+      # Extract in place: nginx bind-mounts conf.d, so the directory itself must not be replaced.
+      # Only production/ runs on the host; its tests need the full repository and seal.py runs on the runner.
+      - name: Sync deployment scripts
+        run: tar -C infrastructure/deployment --exclude=production/tests --exclude=production/seal.py -cf - production | ssh "$TARGET" "mkdir -p '$REMOTE_DIR' && tar -xf - -C '$REMOTE_DIR'"
+      - name: Deploy to the idle color
+        run: ssh "$TARGET" "GITHUB_ACTOR='${{ github.actor }}' '$REMOTE_DIR/production/backend/bg.sh' '${{ needs.image.outputs.image }}'"
+      - name: Remove SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/id_deploy"

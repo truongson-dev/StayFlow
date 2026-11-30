@@ -1,0 +1,37 @@
+{
+  "name": "@repo/console",
+  "private": true,
+  "version": "0.1.17",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../tooling/build/with-development-env.cjs console next dev --webpack --port 3010",
+    "build": "node ../../tooling/build/with-production-env.cjs console next build --webpack",
+    "start": "next start",
+    "typecheck": "node ../../tooling/build/with-development-env.cjs console sh -c 'next typegen && tsc --noEmit'",
+    "lint": "eslint .",
+    "build:dev": "node ../../tooling/build/with-development-env.cjs console env NODE_ENV=production next build --webpack",
+    "test:policy-browser": "node ../../tooling/landing/check-policy-browser.mjs",
+    "brochure:check": "node ../../tooling/landing/check-brochure.mjs",
+    "brochure:pdf": "node ../../tooling/landing/export-brochure-pdf.mjs",
+    "generate-store-qr": "node ../../tooling/landing/generate-store-qr.mjs"
+  },
+  "dependencies": {
+    "@di/ui": "workspace:*",
+    "next": "16.4.5",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native-web": "0.21.2",
+    "@repo/entities": "workspace:*",
+    "@repo/features": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "@tanstack/react-query": "5.90.21",
+    "react-pageflip": "2.0.3",
+    "react-router-dom": "7.18.2"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "typescript": "~5.9.3",
+    "vite": "8.2.4"
+  }
+}

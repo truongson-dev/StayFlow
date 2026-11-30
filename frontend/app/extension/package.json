@@ -1,0 +1,35 @@
+{
+  "name": "@repo/extension",
+  "description": "StayFlow browser extension architecture foundation",
+  "private": true,
+  "version": "0.1.17",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../tooling/build/with-development-env.cjs extension wxt",
+    "build": "node ../../tooling/build/with-production-env.cjs extension wxt build",
+    "build:dev": "node ../../tooling/build/with-development-env.cjs extension env NODE_ENV=production wxt build",
+    "typecheck": "node ../../tooling/build/with-development-env.cjs extension sh -c 'wxt prepare && tsc --noEmit'",
+    "lint": "eslint .",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@di/ui": "workspace:*",
+    "@repo/entities": "workspace:*",
+    "@repo/features": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "@tanstack/react-query": "5.90.21",
+    "css-selector-generator": "3.9.4",
+    "html-to-image": "1.11.13",
+    "jspdf": "4.2.1",
+    "livekit-client": "2.22.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "@types/react-dom": "~19.1.0",
+    "@wxt-dev/module-react": "^1.1.5",
+    "typescript": "~5.9.2",
+    "wxt": "^0.21.3"
+  }
+}

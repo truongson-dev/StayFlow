@@ -1,0 +1,52 @@
+{
+  "screen": "DASHBOARD",
+  "summary": "Management overview (Tổng quan): occupancy, revenue, recent activity.",
+  "targets": [
+    {
+      "label": "Overview link",
+      "role": "link",
+      "name": "Tổng quan"
+    },
+    {
+      "label": "Cash book link",
+      "role": "link",
+      "name": "Sổ quỹ"
+    },
+    {
+      "label": "Menu \"Phòng\" (room catalog group)",
+      "role": "generic",
+      "name": "",
+      "text": "Phòng",
+      "ancestorRoles": ["generic", "generic", "generic", "generic"]
+    },
+    {
+      "label": "Menu \"Giao dịch\" (bookings group)",
+      "role": "generic",
+      "name": "",
+      "text": "Giao dịch",
+      "ancestorRoles": ["generic", "generic", "generic", "generic"]
+    },
+    {
+      "label": "Reception (Lễ tân) link",
+      "role": "link",
+      "name": " Lễ tân"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "hotel",
+      "value": "overview menu",
+      "text": "Tổng quan"
+    },
+    {
+      "kind": "hotel",
+      "value": "room catalog menu entry",
+      "text": "Hạng phòng & Phòng"
+    },
+    {
+      "kind": "stay",
+      "value": "booking list menu entry",
+      "text": "Đặt phòng"
+    }
+  ]
+}

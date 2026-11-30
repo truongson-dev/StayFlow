@@ -1,0 +1,178 @@
+/* User guide hub and topic switcher. Shared UI owns control styles and theme colors. */
+
+/* Topic switcher: a row of pills that scrolls sideways inside itself on narrow screens. */
+:global(.website-shell) .guide-topic-nav.guide-topic-nav {
+  border-bottom: 1px solid var(--borderColor);
+  background: var(--background);
+}
+
+:global(.website-shell) .guide-topic-nav__list.guide-topic-nav__list {
+  gap: 8px;
+  width: calc(100% - 2rem);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 0;
+  list-style: none;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:global(.website-shell) .guide-topic-nav__link.guide-topic-nav__link {
+  color: var(--muted);
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+
+:global(.website-shell) .guide-topic-nav__link.guide-topic-nav__link:hover {
+  background: var(--backgroundHover);
+  color: var(--brand-ink);
+}
+
+:global(.website-shell) .guide-topic-nav__link.is-active {
+  background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  color: var(--brand-ink);
+}
+
+/* Hub */
+:global(.website-shell) .guide-hub.guide-hub {
+  flex-direction: column;
+  gap: 56px;
+  width: calc(100% - 2rem);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 0 72px;
+  display: flex;
+}
+
+:global(.website-shell) .guide-hub__section.guide-hub__section {
+  flex-direction: column;
+  gap: 20px;
+  display: flex;
+}
+
+:global(.website-shell) .guide-hub__title.guide-hub__title {
+  color: var(--color);
+  letter-spacing: -0.01em;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+:global(.website-shell) .guide-cards.guide-cards {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+:global(.website-shell) .guide-cards__item.guide-cards__item {
+  border: 1px solid var(--borderColor);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+  flex-direction: column;
+  overflow: hidden;
+  display: flex;
+}
+
+/* Decorative product preview; the card link below carries the name. Tall captures
+   are cropped from the top so the app header stays visible. */
+:global(.website-shell) .guide-card__media.guide-card__media {
+  border-bottom: 1px solid var(--borderColor);
+  background: var(--backgroundHover);
+  justify-content: center;
+  height: 180px;
+  display: flex;
+  overflow: hidden;
+}
+
+:global(.website-shell) .guide-card__image.guide-card__image {
+  object-fit: cover;
+  object-position: top;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+:global(.website-shell) .guide-card__image--phone.guide-card__image--phone {
+  border: 1px solid var(--borderColor);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--background);
+  width: 72%;
+  height: calc(100% - 20px);
+  margin-top: 20px;
+}
+
+:global(.website-shell) .guide-card__image--bare.guide-card__image--bare,
+:global(.website-shell) .guide-card__image--inset.guide-card__image--inset {
+  object-fit: contain;
+  padding-top: 12px;
+}
+
+/* The card frame sits on the list item: the shared link control resets its own borders. */
+:global(.website-shell) .guide-cards__item.guide-cards__item:hover,
+:global(.website-shell) .guide-cards__item.guide-cards__item:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 14px 34px -22px rgb(15 23 42 / 0.45);
+  transform: translateY(-2px);
+}
+
+:global(.website-shell) .guide-card.guide-card {
+  text-align: left;
+  flex-direction: column;
+  flex: 1;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px;
+  display: flex;
+}
+
+:global(.website-shell) .guide-card__label.guide-card__label {
+  color: var(--color);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+:global(.website-shell) .guide-card__summary.guide-card__summary {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+:global(.website-shell) .guide-card__audience.guide-card__audience {
+  color: var(--marketing-faint);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+:global(.website-shell) .guide-card__cta.guide-card__cta {
+  color: var(--brand-ink);
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.website-shell) .guide-cards__item.guide-cards__item,
+  :global(.website-shell) .guide-cards__item.guide-cards__item:hover {
+    transition: none;
+    transform: none;
+  }
+}

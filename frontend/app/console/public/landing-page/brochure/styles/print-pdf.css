@@ -1,0 +1,78 @@
+/* ---------------------------------------------------------
+   XUAT PDF — in bang chinh trinh duyet (Ctrl+P / "Luu thanh PDF").
+   Khong dung thu vien ngoai: html2canvas/jsPDF deu raster hoa trang
+   nen chu se mo khi in, trong khi duong in truc tiep giu VECTOR —
+   chu net o moi muc phong, file nhe hon nhieu.
+
+   Cach hoat dong: khi bam nut PDF, App mount <PrintSheet/> (mot ban
+   xep thang 16 trang). Ban do bi an tren man hinh, chi hien trong
+   @media print; nguoc lai .app bi an khi in.
+   --------------------------------------------------------- */
+
+/* Chi ton tai khi in */
+.print-sheet {
+  display: none;
+}
+
+@page {
+  /* Canvas trang la 1600x1131 (ti le 1.4147), A4 ngang la 1.4143 —
+     lech 0,03% nen vua khit, khong vien trang. */
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  /* An toan bo giao dien viewer */
+  .app,
+  .site-header,
+  .nav-arrow,
+  .hint,
+  .thumbs,
+  .loader {
+    display: none !important;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .print-sheet {
+    display: block;
+  }
+
+  /* Mot to = mot trang giay. overflow:hidden de phan thua cua canvas
+     (neu may in lam tron khac di) khong tran sang to sau. */
+  .print-sheet__page {
+    width: 297mm;
+    height: 210mm;
+    overflow: hidden;
+    position: relative;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-sheet__page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* 0.70157 = 297mm / 1600px (CSS quy uoc 1mm = 96/25.4 px).
+     Chieu cao: 1131 x 0.70157 = 793.5px = 209.96mm, vua trong 210mm. */
+  .print-sheet__page > .pg-canvas {
+    width: 1600px;
+    height: 1131px;
+    transform: scale(0.70157);
+    transform-origin: top left;
+  }
+
+  /* Nen mau va anh PHAI duoc in: mac dinh trinh duyet bo nen de tiet
+     kiem muc, bia teal se ra trang tron. */
+  .print-sheet,
+  .print-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

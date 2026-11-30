@@ -1,0 +1,19 @@
+appId: com.diid.stayflow
+---
+- runScript: locale.js
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in-email
+    timeout: 30000
+- tapOn: 'Tiếng Việt|English|한국어'
+- tapOn:
+    text: ${output.languageLabel}
+    index: 0
+- assertVisible: ${output.ui.signIn}
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible: ${output.ui.signIn}
+- assertVisible: ${output.languageLabel}

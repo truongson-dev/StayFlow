@@ -1,0 +1,213 @@
+.scene {
+  display: grid;
+  background-image: url('~@di/ui/assets/console-login-background.png');
+  background-size: cover;
+  background-position: center;
+}
+/* Soft directional veil (~8–15%) so hero copy and the card read above the photo. */
+.scene::before {
+  content: '';
+  grid-area: 1 / 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--surfaceWhiteThemed) 10%, transparent) 0%,
+    transparent 38%,
+    transparent 58%,
+    color-mix(in srgb, var(--surfaceWhiteThemed) 14%, transparent) 100%
+  );
+}
+.scene .layout {
+  grid-area: 1 / 1;
+  z-index: 1;
+}
+.layout {
+  min-width: 0;
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px clamp(32px, 7.3vw, 112px);
+  box-sizing: border-box;
+  color: var(--color);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.brand strong {
+  display: block;
+  font-size: 22px;
+  line-height: 24px;
+  letter-spacing: -0.7px;
+}
+.consoleLabel {
+  display: block;
+  font-size: 10px;
+  line-height: 12px;
+  letter-spacing: 2.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 0;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+.layout .intro .eyebrow {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color) 8%, transparent);
+  background: color-mix(in srgb, var(--surfaceWhiteThemed) 78%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  color: var(--color);
+}
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.headline {
+  font-size: clamp(40px, 3.2vw, 50px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+.headline em {
+  display: block;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+.form {
+  margin: 0;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb, var(--color) 8%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surfaceWhiteThemed) 95%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--color) 6%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+/* Neutral fields: white at rest, blue ring only on focus. Browser autofill keeps the same surface. */
+.alert {
+  background: var(--desktopErrorSurface);
+  border-color: color-mix(in srgb, var(--desktopDestructiveAction) 18%, transparent);
+}
+.lede {
+  max-width: 38ch;
+}
+/* Hangul has no italic serif face; keep the accent upright. */
+:global(html[lang='ko']) .headline em {
+  font-style: normal;
+  letter-spacing: 0;
+}
+@media (max-height: 820px) {
+  .layout {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .content {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  .intro {
+    gap: 28px;
+  }
+  .form {
+    padding: 24px;
+  }
+  .layout .form > div {
+    gap: 14px;
+  }
+}
+@media (max-width: 1100px) {
+  .layout {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .content {
+    gap: 40px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .headline {
+    font-size: 42px;
+  }
+}
+@media (max-width: 900px) {
+  .content {
+    justify-content: center;
+  }
+  .scene::before {
+    background: color-mix(in srgb, var(--surfaceWhiteThemed) 12%, transparent);
+  }
+}
+@media (max-width: 480px) {
+  .layout {
+    padding: 20px;
+  }
+  .brand strong {
+    font-size: 17px;
+  }
+  .header {
+    gap: 12px;
+  }
+  .form {
+    padding: 24px 20px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-height: 680px) {
+  .layout .content {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .layout .content .form {
+    padding: 20px 24px;
+  }
+  .layout .content .form > div {
+    gap: 12px;
+  }
+  .layout .content .form [role='heading'] {
+    font-size: 24px;
+    line-height: 28px;
+  }
+  .layout .content .form > div > div {
+    gap: 8px;
+  }
+}

@@ -1,0 +1,4 @@
+Bản cập nhật nhỏ.
+- Lễ tân và quản lý đang trong ca nhận thông báo ngay khi một công việc được hoàn tất; trạng thái công việc tự cập nhật, không cần tải lại.
+- Khi trả phòng, lễ tân thấy rõ khoản tiền khách đã trả cho nhân viên, ai đang giữ tiền và thời điểm thu.
+- Một số sửa lỗi nhỏ.

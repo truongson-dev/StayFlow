@@ -1,0 +1,34 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+/* The back-to-top button stacks above the floating Zalo button (52px at 24px from the corner). */
+:global(.website-shell) .right-7.right-7 {
+  right: calc(var(--spacing) * 7);
+}
+
+:global(.website-shell) .bottom-23.bottom-23 {
+  bottom: calc(var(--spacing) * 23);
+}
+
+:global(.website-shell) .translate-y-0.translate-y-0 {
+  --tw-translate-y: 0;
+  translate: var(--tw-translate-x) var(--tw-translate-y);
+}
+
+:global(.website-shell) .translate-y-4.translate-y-4 {
+  --tw-translate-y: calc(var(--spacing) * 4);
+  translate: var(--tw-translate-x) var(--tw-translate-y);
+}
+
+:global(.website-shell) .opacity-0.opacity-0 {
+  opacity: 0;
+}
+
+:global(.website-shell) .opacity-100.opacity-100 {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .hover\:bg-brand-hover.hover\:bg-brand-hover:hover {
+    background-color: var(--primary);
+  }
+}

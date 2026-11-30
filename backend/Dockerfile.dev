@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+ENV MAVEN_OPTS="-Xmx1536m -XX:ActiveProcessorCount=2"
+COPY pom.xml ./
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -B -Dmaven.test.skip=true package
+
+FROM eclipse-temurin:21-jre-jammy
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --create-home app
+WORKDIR /app
+COPY --from=build --chown=app:app /build/target/stayflow-0.1.17.jar /app/backend.jar
+RUN mkdir /app/storage && chown app:app /app/storage
+USER app
+ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx768m -XX:ActiveProcessorCount=2"
+ENTRYPOINT ["java", "-jar", "/app/backend.jar"]

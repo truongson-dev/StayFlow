@@ -1,0 +1,81 @@
+.wizard {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.steps {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 12px;
+}
+.step {
+  display: flex;
+  gap: 20px;
+  min-height: 96px;
+}
+.wizardBody {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 1450px) {
+  .steps {
+    width: 200px;
+  }
+  .wizard {
+    gap: 24px;
+  }
+}
+@media (max-width: 800px) {
+  .wizard {
+    flex-direction: column;
+  }
+  .steps {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .step {
+    min-height: 64px;
+    flex: 1;
+  }
+  .steps > div:last-child {
+    display: none;
+  }
+  .wizardBody {
+    width: 100%;
+  }
+}
+
+.wizardBody input,
+.wizardBody textarea,
+.wizardBody select {
+  font-size: 16px;
+  min-height: 48px;
+}
+.wizardBody label {
+  font-size: 14px;
+}
+
+.stepMarker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 12px;
+}
+.stepLine {
+  width: 1px;
+  background: var(--borderColor);
+  flex: 1;
+  min-height: 36px;
+}
+@media (max-width: 800px) {
+  .stepLine {
+    display: none;
+  }
+}

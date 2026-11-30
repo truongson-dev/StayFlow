@@ -1,0 +1,83 @@
+/* The "?" beside a figure's name. Its box is the 24 px touch target; negative margins keep it from growing the line it
+   sits in, and the icon stays small and quiet until it is the one being read. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: -6px 0 -6px 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  vertical-align: middle;
+  cursor: help;
+  /* A card that is itself a button keeps its press target underneath; this icon stays pressable on top of it. */
+  pointer-events: auto;
+  transition: color 140ms ease;
+}
+.button:hover,
+.button[data-open] {
+  color: var(--primary);
+}
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* A top-layer popover placed from the icon (help-tip.tsx). Everything text-like is set here: the icon can sit in an
+   uppercase, bold, ellipsized header, and a top-layer box still inherits from where it was written. */
+.surface {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color);
+  color: var(--background);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color) 20%, transparent);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+.surface:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: tipIn 120ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.line {
+  display: block;
+}
+@keyframes tipIn {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .surface:popover-open {
+    animation: none;
+  }
+}

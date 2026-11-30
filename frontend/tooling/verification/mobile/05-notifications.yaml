@@ -1,0 +1,24 @@
+appId: com.diid.stayflow
+name: Open incoming chat notification and persist read state
+---
+- runScript: helpers/locale.js
+# 02-task ends on task detail, where the compact shell intentionally hides navigation.
+- tapOn: ${output.ui.back}
+- assertVisible: ${output.ui.tasks}
+- tapOn: ${output.ui.notificationButton.replace('{0}', '[0-9]+')}
+- assertVisible: ${output.ui.notifications}
+- extendedWaitUntil:
+    visible: ${'.*Guest reply ' + LOCALE + '.*'}
+    timeout: 30000
+- tapOn: ${'.*Guest reply ' + LOCALE + '.*'}
+- extendedWaitUntil:
+    visible: ${'Guest reply ' + LOCALE}
+    timeout: 30000
+- assertVisible: ${output.notificationTarget}
+- stopApp
+- launchApp:
+    clearState: false
+- tapOn: ${output.ui.notificationButton.replace('{0}', '[0-9]+')}
+- tapOn: ${output.readAll}
+- assertVisible: ${output.ui.notificationButton.replace('{0}', '0')}
+- takeScreenshot: 05-notifications

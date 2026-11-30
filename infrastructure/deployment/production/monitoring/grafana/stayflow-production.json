@@ -1,0 +1,3975 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Đổi màu / phiên bản",
+        "expr": "stayflow_live_color{job=\"prod-node\"} unless stayflow_live_color{job=\"prod-node\"} offset 1m",
+        "step": "60s",
+        "titleFormat": "Chuyển sang {{color}}",
+        "textFormat": "phiên bản {{version}} ({{mode}})",
+        "useValueForTime": false
+      }
+    ]
+  },
+  "description": "Giám sát StayFlow trên Production: khả dụng, lưu lượng theo app, độ chậm và lỗi (kèm log lỗi chi tiết), blue/green và nút chuyển màu, backend và DB, nghiệp vụ.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "SERVICE",
+      "type": "link",
+      "url": "/d/service-server-health"
+    },
+    {
+      "title": "DEV",
+      "type": "link",
+      "url": "/d/dev-server-health"
+    },
+    {
+      "title": "PRODUCT",
+      "type": "link",
+      "url": "/d/diid-prod-overview"
+    },
+    {
+      "title": "DIAPP TODO",
+      "type": "link",
+      "url": "/d/diapptodo-overview"
+    },
+    {
+      "title": "STAYFLOW",
+      "type": "link",
+      "url": "/d/stayflow-production"
+    },
+    {
+      "title": "DIFLOW",
+      "type": "link",
+      "url": "/d/diflow-production"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 102,
+      "panels": [],
+      "title": "Tổng quan",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Ba địa chỉ công khai (API, khách, console) đều trả đúng mã. Kiểm từ máy chủ giám sát mỗi 30 giây.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "id": 103,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "min(probe_success{job=\"stayflow-room-http\"})",
+          "refId": "A",
+          "legendFormat": "Trạng thái",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Trạng thái",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Backend đang phục vụ khách và phiên bản (12 ký tự đầu của image digest, như status.sh). 'manual' = trước khi bật blue/green.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 1
+      },
+      "id": 104,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(stayflow_live_color{job=\"prod-node\"}) and on() (time() - stayflow_ops_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "legendFormat": "{{color}} · {{version}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Màu đang chạy",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Mọi request qua nginx công khai (kể cả trang khách, console, SSE), trung bình 5 phút. Không có số liệu tương đương trong backend: Micrometer chỉ thấy API.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Không có số liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 1
+      },
+      "id": 105,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum(rate(stayflow_edge_requests_total{job=\"prod-node\"}[5m])) * 60) and on() (time() - stayflow_traffic_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "legendFormat": "Request/phút"
+        }
+      ],
+      "title": "Request/phút",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Tỷ lệ 5xx trong 1 giờ qua, đo ở nginx công khai (thấy cả lỗi nginx tự trả). Ngưỡng 2% giống ngưỡng tự rollback của blue/green. Trống khi không có request hoặc số liệu cũ. Bấm để xem log lỗi backend của cùng 1 giờ (5xx do nginx tự trả không có trong log backend).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "unit": "percent",
+          "noValue": "Không có số liệu",
+          "links": [
+            {
+              "title": "Xem lỗi backend trong 1 giờ qua",
+              "url": "/d/stayflow-production/stayflow-production?orgId=1&viewPanel=panel-101&from=now-1h&to=now&${color:queryparam}&${app:queryparam}&${hotel:queryparam}&var-search=",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 1
+      },
+      "id": 106,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(100 * sum(increase(stayflow_edge_requests_total{job=\"prod-node\",class=\"5xx\"}[1h])) / sum(increase(stayflow_edge_requests_total{job=\"prod-node\"}[1h])) and sum(increase(stayflow_edge_requests_total{job=\"prod-node\"}[1h])) > 0) and on() (time() - stayflow_traffic_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "legendFormat": "5xx"
+        }
+      ],
+      "title": "Lỗi 5xx 1h",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Thời gian phản hồi p95 qua nginx công khai, 5 phút (gồm trang khách và console). Không tính request kéo dài trên 30 giây (SSE, tải file).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
+              }
+            ]
+          },
+          "unit": "s",
+          "noValue": "Không có số liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 2,
+        "x": 12,
+        "y": 1
+      },
+      "id": 107,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(histogram_quantile(0.95, sum by (le) (rate(stayflow_edge_request_duration_seconds_bucket{job=\"prod-node\"}[5m]))) and on() sum(rate(stayflow_edge_request_duration_seconds_count{job=\"prod-node\"}[5m])) > 0) and on() (time() - stayflow_traffic_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "legendFormat": "p95"
+        }
+      ],
+      "title": "p95",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số tài khoản (nhân viên, chủ, đại lý, admin, khách) có request hoặc đang mở SSE trong 5 phút qua. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 14,
+        "y": 1
+      },
+      "id": 108,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(stayflow_users_online{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "Online"
+        }
+      ],
+      "title": "Đang online",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số khách sạn có ít nhất một request đã đăng nhập trong 15 phút qua. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 17,
+        "y": 1
+      },
+      "id": 109,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(stayflow_accommodations_active{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "Khách sạn"
+        }
+      ],
+      "title": "Khách sạn hoạt động",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Tuổi của lần backup thành công gần nhất (GoogleSync trên máy chủ). Vàng quá 12 giờ, đỏ quá 24 giờ. Trống nếu không đọc được lịch sử backup.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 43200
+              },
+              {
+                "color": "red",
+                "value": 86400
+              }
+            ]
+          },
+          "unit": "s",
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "id": 110,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(time() - stayflow_backup_last_success_timestamp_seconds{job=\"prod-node\"}) and on() (time() - stayflow_ops_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "legendFormat": "Backup",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Backup gần nhất",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 111,
+      "panels": [],
+      "title": "Lưu lượng",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Request API vào backend, theo ứng dụng gọi (extension, mobile, pwa, console; 'other' = không gửi header X-StayFlow-Client). Không tính SSE. Đường nét đứt là tổng cùng thời điểm tuần trước. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 40,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "unit": "reqps",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "extension"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mobile"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pwa"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "console"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cùng giờ tuần trước"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 6
+      },
+      "id": 112,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (client) (rate(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "{{client}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[$__rate_interval] offset 7d))",
+          "refId": "B",
+          "legendFormat": "cùng giờ tuần trước"
+        }
+      ],
+      "title": "Requests/giây theo app",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Khách sạn gửi nhiều request đã đăng nhập nhất trong khoảng thời gian đang chọn, req/phút. Lọc theo biến Khách sạn. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 6
+      },
+      "id": 113,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(10, sum by (name) (rate(stayflow_accommodation_requests_total{job=\"stayflow-backend\",color=~\"$color\"}[$__range]) * 60 * on (accommodation_id) group_left (name) max by (accommodation_id, name) (stayflow_accommodation_info{job=\"stayflow-backend\",name=~\"$hotel\"})))",
+          "refId": "A",
+          "legendFormat": "{{name}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Top khách sạn theo request",
+      "type": "bargauge"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 114,
+      "panels": [],
+      "title": "Độ chậm & lỗi",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số request API theo thời gian phản hồi (Micrometer, bucket 50 ms đến 10 giây; không tính SSE). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 16
+      },
+      "id": 115,
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "color": {
+          "mode": "scheme",
+          "scheme": "Viridis",
+          "fill": "dark-orange",
+          "scale": "exponential",
+          "exponent": 0.5,
+          "steps": 64,
+          "reverse": false
+        },
+        "legend": {
+          "show": true
+        },
+        "rowsFrame": {
+          "layout": "auto"
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false,
+          "showColorScale": false
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "unit": "s"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (le) (increase(http_server_requests_seconds_bucket{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\",le!=\"+Inf\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "{{le}}",
+          "format": "heatmap"
+        }
+      ],
+      "title": "Phân bố độ chậm",
+      "type": "heatmap"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Thời gian phản hồi API (Micrometer). Chỉ có 8 bucket (50 ms đến 10 giây) nên giá trị là ước lượng nội suy giữa hai bucket. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 5,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "s",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 16
+      },
+      "id": 116,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[$__rate_interval])))",
+          "refId": "A",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[$__rate_interval])))",
+          "refId": "B",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[$__rate_interval])))",
+          "refId": "C",
+          "legendFormat": "p99"
+        }
+      ],
+      "title": "Độ chậm p50 / p95 / p99",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số lần backend ném exception chưa được xử lý hoặc trả 5xx, theo tên lớp, trong khoảng thời gian đang chọn. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này). Bấm tên exception để xem log kèm stack trace.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Số lần"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Exception"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Xem log của exception này",
+                    "url": "/d/stayflow-production/stayflow-production?orgId=1&viewPanel=panel-101&${__url_time_range}&${color:queryparam}&${app:queryparam}&${hotel:queryparam}&var-search=${__value.text:percentencode}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 16
+      },
+      "id": 117,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Số lần",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (exception) (increase(stayflow_exceptions_total{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\"}[$__range])) > 0",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "exception": "Exception",
+              "Value": "Số lần"
+            },
+            "indexByName": {
+              "exception": 0,
+              "Value": 1
+            }
+          }
+        }
+      ],
+      "title": "Lỗi theo loại",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Theo mẫu đường dẫn (uri template của Spring, không có id), 1 giờ qua, từ 5 request trở lên, không tính SSE. Chọn app, màu ở biến phía trên. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 3
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lỗi %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Req/phút"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "id": 118,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "p95",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (uri, method, le) (rate(http_server_requests_seconds_bucket{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h]))) and on (uri, method) sum by (uri, method) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h])) >= 5",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (uri, method) (rate(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h])) * 60 and on (uri, method) sum by (uri, method) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h])) >= 5",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (sum by (uri, method) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\",status=~\"5..\"}[1h])) or 0 * sum by (uri, method) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h]))) / sum by (uri, method) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h])) and on (uri, method) sum by (uri, method) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"$color\",uri!~\".*/stream\"}[1h])) >= 5",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "uri": "Đường dẫn",
+              "method": "Phương thức",
+              "Value #A": "p95",
+              "Value #B": "Req/phút",
+              "Value #C": "Lỗi %"
+            },
+            "indexByName": {
+              "method": 0,
+              "uri": 1,
+              "Value #B": 2,
+              "Value #A": 3,
+              "Value #C": 4
+            }
+          }
+        }
+      ],
+      "title": "API chậm nhất",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 119,
+      "panels": [],
+      "title": "Lỗi chi tiết",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Số sự kiện log WARN và ERROR của backend mỗi 5 phút (mỗi sự kiện nhiều dòng, kể cả stack trace, chỉ đếm một lần). Lọc theo biến Màu. Một cột ERROR cao đột ngột là một đợt lỗi: bấm bảng bên cạnh hoặc xem log ở dưới. Truy vấn Loki có giới hạn.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "noValue": "Không có WARN/ERROR trong khoảng này",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ERROR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WARN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 0,
+        "y": 35
+      },
+      "id": 120,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({service_name=\"stayflow\", job=\"backend\", filename=~\".*stayflow-backend-${color:regex}\\\\.json\\\\.log\"} |~ \"^\\\\S+\\\\s+ERROR\\\\s\" [5m]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "ERROR",
+          "step": "5m"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({service_name=\"stayflow\", job=\"backend\", filename=~\".*stayflow-backend-${color:regex}\\\\.json\\\\.log\"} |~ \"^\\\\S+\\\\s+WARN\\\\s\" [5m]))",
+          "refId": "B",
+          "queryType": "range",
+          "legendFormat": "WARN",
+          "step": "5m"
+        }
+      ],
+      "title": "WARN và ERROR mỗi 5 phút",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "15 cặp logger + exception xuất hiện nhiều nhất trong ERROR của backend trong khoảng thời gian đang chọn. Exception lấy từ dòng đầu của stack trace; để trống nghĩa là lỗi không kèm stack trace. Bấm một exception hoặc logger để lọc log ở dưới. Lọc theo biến Màu. Truy vấn Loki có giới hạn.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Không có lỗi trong khoảng này (hoặc Loki chưa nhận log backend)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Số lần"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Exception"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Lọc log theo exception này",
+                    "url": "/d/stayflow-production/stayflow-production?orgId=1&viewPanel=panel-101&${__url_time_range}&${color:queryparam}&${app:queryparam}&${hotel:queryparam}&var-search=${__value.text:percentencode}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logger"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Lọc log theo logger này",
+                    "url": "/d/stayflow-production/stayflow-production?orgId=1&viewPanel=panel-101&${__url_time_range}&${color:queryparam}&${app:queryparam}&${hotel:queryparam}&var-search=${__value.text:percentencode}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 14,
+        "x": 10,
+        "y": 35
+      },
+      "id": 121,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Số lần",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(15, sum by (logger, exception) (count_over_time({service_name=\"stayflow\", job=\"backend\", filename=~\".*stayflow-backend-${color:regex}\\\\.json\\\\.log\"} |~ \"^\\\\S+\\\\s+ERROR\\\\s\" | regexp \"(?s)^\\\\S+\\\\s+ERROR\\\\s+\\\\d+\\\\s+---\\\\s+\\\\[[^\\\\]]*\\\\]\\\\s+(?P<logger>\\\\S+)\\\\s+:[^\\\\n]*(?:\\\\n+(?:[A-Za-z0-9_\\\\x24]+\\\\.)*(?P<exception>[A-Za-z0-9_\\\\x24]+(?:Exception|Error)))?\" [$__range])))",
+          "refId": "A",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "logger": "Logger",
+              "exception": "Exception",
+              "Value": "Số lần"
+            },
+            "indexByName": {
+              "exception": 0,
+              "logger": 1,
+              "Value": 2
+            }
+          }
+        }
+      ],
+      "title": "Lỗi nhiều nhất (exception và logger)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "description": "Log ERROR của backend, mỗi sự kiện gọn một dòng (dòng đầu), mới nhất trước; bấm vào dòng để mở rộng, stack trace đầy đủ nằm ở trường stack_trace. Lọc theo biến Màu và ô Tìm trong log (không phân biệt hoa thường, tìm trong cả stack trace). Tối đa 200 sự kiện mỗi lần; Loki giới hạn thêm số dòng và độ dài khoảng thời gian. Log có thể chứa dữ liệu cá nhân: chỉ người đã xem được dashboard này thấy được, đừng sao chép ra ngoài.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 101,
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": false,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending",
+        "enableInfiniteScrolling": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service_name=\"stayflow\", job=\"backend\", filename=~\".*stayflow-backend-${color:regex}\\\\.json\\\\.log\"} |~ \"^\\\\S+\\\\s+ERROR\\\\s\" |~ \"(?i)${search:regex}\" | label_format stack_trace=\"{{ __line__ }}\" | line_format \"{{ regexReplaceAll \\\"(?s)\\\\n.*\\\" __line__ \\\"\\\" }}\"",
+          "refId": "A",
+          "queryType": "range",
+          "maxLines": 200
+        }
+      ],
+      "title": "Log lỗi backend (ERROR + stack trace)",
+      "type": "logs"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 59
+      },
+      "id": 122,
+      "panels": [],
+      "title": "Blue/Green",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Tỷ lệ 5xx của API từng màu backend (Micrometer), 5 phút. Đường đỏ nét đứt là 2%: ngưỡng tự rollback (áp dụng từ 50 request trong cửa sổ). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này). Bấm vào đường để xem log lỗi của màu đó.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "unit": "percent",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "links": [
+            {
+              "title": "Xem log lỗi của màu này",
+              "url": "/d/stayflow-production/stayflow-production?orgId=1&viewPanel=panel-101&${__url_time_range}&var-color=${__field.labels.color}&${app:queryparam}&${hotel:queryparam}&var-search=",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "blue"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "green"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 60
+      },
+      "id": 123,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * sum by (color) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"blue|green\",uri!~\".*/stream\",status=~\"5..\"}[5m])) / sum by (color) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"blue|green\",uri!~\".*/stream\"}[5m])) and sum by (color) (increase(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"blue|green\",uri!~\".*/stream\"}[5m])) > 0",
+          "refId": "A",
+          "legendFormat": "{{color}}"
+        }
+      ],
+      "title": "5xx % theo màu",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Thời gian phản hồi p95 của API từng màu backend (Micrometer), 5 phút. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "s",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "blue"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "green"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 60
+      },
+      "id": 124,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (color, le) (rate(http_server_requests_seconds_bucket{job=\"stayflow-backend\",client=~\"$app\",color=~\"blue|green\",uri!~\".*/stream\"}[5m]))) and on (color) sum by (color) (rate(http_server_requests_seconds_count{job=\"stayflow-backend\",client=~\"$app\",color=~\"blue|green\",uri!~\".*/stream\"}[5m])) > 0",
+          "refId": "A",
+          "legendFormat": "{{color}}"
+        }
+      ],
+      "title": "p95 theo màu",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Mỗi màu backend: vai trò (live phục vụ khách, idle là bản dự phòng), phiên bản và tình trạng. Chưa có dữ liệu (chỉ có sau khi bật blue/green).",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Chưa có dữ liệu (chỉ có sau khi bật blue/green)",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tình trạng"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "healthy": {
+                        "color": "green",
+                        "text": "healthy"
+                      },
+                      "starting": {
+                        "color": "yellow",
+                        "text": "starting"
+                      },
+                      "unhealthy": {
+                        "color": "red",
+                        "text": "unhealthy"
+                      },
+                      "stopped": {
+                        "color": "red",
+                        "text": "stopped"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 68
+      },
+      "id": 125,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(stayflow_backend_color_state{job=\"prod-node\"}) and on() (time() - stayflow_ops_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "env": true,
+              "instance": true,
+              "instance_name": true,
+              "job": true,
+              "observer": true,
+              "target_server": true
+            },
+            "renameByName": {
+              "color": "Màu",
+              "role": "Vai trò",
+              "version": "Phiên bản",
+              "state": "Tình trạng"
+            },
+            "indexByName": {
+              "color": 0,
+              "role": 1,
+              "version": 2,
+              "state": 3
+            }
+          }
+        }
+      ],
+      "title": "Các màu backend",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Thời gian từ lần deploy, switch (rollback) hoặc unretire gần nhất: lúc đó đồng hồ một tuần của màu dự phòng bắt đầu chạy (idle.since). Chưa có dữ liệu (chỉ có sau khi bật blue/green).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s",
+          "noValue": "Chưa có dữ liệu (chỉ có sau khi bật blue/green)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 68
+      },
+      "id": 126,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(time() - stayflow_spare_clock_start_timestamp_seconds{job=\"prod-node\"}) and on() (time() - stayflow_ops_exporter_last_success_timestamp_seconds{job=\"prod-node\"} < 120)",
+          "refId": "A",
+          "legendFormat": "Chuyển màu",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Chuyển màu gần nhất",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Tuổi bản ghi mới nhất của hai bộ thu số liệu trên máy chủ production (lưu lượng nginx, vận hành). Đỏ quá 120 giây: các ô tương ứng sẽ trống thay vì hiện số cũ. Số liệu của backend và DB do Prometheus lấy trực tiếp mỗi 30 giây: chết thì ô trống ngay.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          },
+          "unit": "s",
+          "decimals": 0,
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 68
+      },
+      "id": 127,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - stayflow_traffic_exporter_last_success_timestamp_seconds{job=\"prod-node\"}",
+          "refId": "A",
+          "legendFormat": "Lưu lượng",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - stayflow_ops_exporter_last_success_timestamp_seconds{job=\"prod-node\"}",
+          "refId": "B",
+          "legendFormat": "Vận hành",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Dữ liệu cũ?",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Chuyển khách giữa blue và green bằng đúng switch.sh của máy chủ (cùng giao dịch với rollback tự động). Bấm Chuyển khách rồi xác nhận. Chỉ tài khoản Grafana Admin được chuyển: người khác bị từ chối ở máy chủ. Mọi lần bấm được ghi lại và báo vào kênh vận hành. Chưa bật blue/green thì nút từ chối với lý do rõ. Kết quả (kể cả lý do từ chối) hiện ở bảng bên cạnh sau khi Refresh.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "color"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Thao tác"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "actions"
+                }
+              },
+              {
+                "id": "actions",
+                "value": [
+                  {
+                    "confirmation": "Kiểm tra có chuyển được khách sang ${__data.fields.color} không? Chỉ kiểm, chưa chuyển gì. Kết quả hiện ở bảng bên cạnh sau khi Refresh.",
+                    "fetch": {
+                      "body": "{\"to\":\"${__data.fields.color}\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ],
+                        [
+                          "X-Observe-Action",
+                          "1"
+                        ]
+                      ],
+                      "method": "POST",
+                      "url": "http://100.95.210.7:13300/bluegreen/check"
+                    },
+                    "title": "Kiểm tra",
+                    "type": "fetch"
+                  },
+                  {
+                    "confirmation": "Chuyển khách sang ${__data.fields.color}? Khách thấy màu này ngay (dưới 1 giây, phiên đăng nhập giữ nguyên). Chỉ Admin; từ chối khi màu đích chưa khoẻ, đang deploy hoặc watch 1 giờ còn chạy.",
+                    "fetch": {
+                      "body": "{\"to\":\"${__data.fields.color}\"}",
+                      "headers": [
+                        [
+                          "Content-Type",
+                          "application/json"
+                        ],
+                        [
+                          "X-Observe-Action",
+                          "1"
+                        ]
+                      ],
+                      "method": "POST",
+                      "url": "http://100.95.210.7:13300/bluegreen/switch"
+                    },
+                    "title": "Chuyển khách",
+                    "type": "fetch"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 73
+      },
+      "id": 128,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(vector(1), \"color\", \"blue\", \"\", \"\") or label_replace(vector(1), \"color\", \"green\", \"\", \"\")",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Thao tác"
+            },
+            "indexByName": {
+              "color": 0,
+              "Value": 1
+            }
+          }
+        }
+      ],
+      "title": "Chuyển màu tay (Admin)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Năm lần bấm gần nhất của tài khoản đang xem (kiểm, chuyển, bị từ chối) và lý do. Dữ liệu từ máy chủ production, cập nhật theo chu kỳ lấy số liệu (khoảng 30 giây); Refresh sau khi bấm.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Chưa có lần bấm nào"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lúc"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kết quả"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "switched": {
+                        "color": "green",
+                        "text": "đã chuyển"
+                      },
+                      "checked": {
+                        "color": "green",
+                        "text": "chuyển được"
+                      },
+                      "refused": {
+                        "color": "yellow",
+                        "text": "từ chối"
+                      },
+                      "denied": {
+                        "color": "red",
+                        "text": "không phải Admin"
+                      },
+                      "failed": {
+                        "color": "red",
+                        "text": "thất bại"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hành động"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 110
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "check": {
+                        "text": "kiểm tra"
+                      },
+                      "switch": {
+                        "text": "chuyển khách"
+                      },
+                      "denied": {
+                        "text": "bị chặn"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Chi tiết"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 18,
+        "x": 6,
+        "y": 73
+      },
+      "id": 129,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Lúc",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(5, stayflow_bluegreen_action_seconds{job=\"prod-node\",actor_id=\"${__user.id}\"}) * 1000",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "actor": true,
+              "actor_id": true,
+              "event": true,
+              "instance": true,
+              "job": true,
+              "from": true,
+              "observer": true,
+              "env": true,
+              "instance_name": true,
+              "target_server": true,
+              "code": true
+            },
+            "renameByName": {
+              "Value": "Lúc",
+              "action": "Hành động",
+              "to": "Màu đích",
+              "result": "Kết quả",
+              "detail": "Chi tiết"
+            },
+            "indexByName": {
+              "Value": 0,
+              "action": 1,
+              "to": 2,
+              "result": 3,
+              "detail": 4
+            }
+          }
+        }
+      ],
+      "title": "Kết quả chuyển màu của bạn · Refresh để cập nhật",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 79
+      },
+      "id": 130,
+      "panels": [],
+      "title": "Backend & DB",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Heap đang dùng và tối đa của từng màu backend. Cảnh báo StayFlowJvmHeapHigh khi trên 90% liên tục 10 phút. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "bytes",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "tối đa.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 5,
+        "x": 0,
+        "y": 80
+      },
+      "id": 131,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (color) (jvm_memory_used_bytes{job=\"stayflow-backend\",area=\"heap\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "đã dùng {{color}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (color) (jvm_memory_max_bytes{job=\"stayflow-backend\",area=\"heap\",color=~\"$color\"})",
+          "refId": "B",
+          "legendFormat": "tối đa {{color}}"
+        }
+      ],
+      "title": "JVM heap",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Thời gian dừng do GC: trung bình và lớn nhất mỗi lần. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 5,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "s",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 5,
+        "x": 5,
+        "y": 80
+      },
+      "id": 132,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (color) (rate(jvm_gc_pause_seconds_sum{job=\"stayflow-backend\",color=~\"$color\"}[$__rate_interval])) / sum by (color) (rate(jvm_gc_pause_seconds_count{job=\"stayflow-backend\",color=~\"$color\"}[$__rate_interval]))",
+          "refId": "A",
+          "legendFormat": "trung bình {{color}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (color) (jvm_gc_pause_seconds_max{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "B",
+          "legendFormat": "lớn nhất {{color}}"
+        }
+      ],
+      "title": "GC pause",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Kết nối DB của backend: đang dùng, đang chờ (pending) và tối đa. Cảnh báo StayFlowHikariPending khi có kết nối chờ liên tục 5 phút. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "none",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "tối đa.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 5,
+        "x": 10,
+        "y": 80
+      },
+      "id": 133,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (color) (hikaricp_connections_active{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "đang dùng {{color}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (color) (hikaricp_connections_pending{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "B",
+          "legendFormat": "đang chờ {{color}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (color) (hikaricp_connections_max{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "C",
+          "legendFormat": "tối đa {{color}}"
+        }
+      ],
+      "title": "Hikari pool",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Kết nối SSE đang mở (thông báo và chuyển giao check-in), cộng các màu. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "none",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 5,
+        "x": 15,
+        "y": 80
+      },
+      "id": 134,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (stream) (stayflow_sse_connections{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "{{stream}}"
+        }
+      ],
+      "title": "SSE connections",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số phòng thoại LiveKit đang hoạt động mà backend biết. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 80
+      },
+      "id": 135,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(stayflow_voice_rooms_active{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "Phòng"
+        }
+      ],
+      "title": "LiveKit rooms",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "10 câu SQL tốn nhiều thời gian nhất trong khoảng thời gian đang chọn (văn bản đã chuẩn hóa, hằng số thành $1; không có dữ liệu dòng). Chưa có dữ liệu: pg_stat_statements được bật cùng lần khởi động lại DB ở cutover blue/green (README, runbook cutover).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "Chưa có dữ liệu: pg_stat_statements được bật cùng lần khởi động lại DB ở cutover blue/green (README, runbook cutover)"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tổng"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trung bình"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lần gọi"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Câu SQL"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 0,
+        "y": 86
+      },
+      "id": 136,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Tổng",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(10, sum by (queryid, query) (increase(stayflow_pg_statement_seconds_total{job=\"stayflow-postgres\"}[$__range])))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (queryid, query) (increase(stayflow_pg_statement_calls_total{job=\"stayflow-postgres\"}[$__range])) and on (queryid) topk(10, sum by (queryid) (increase(stayflow_pg_statement_seconds_total{job=\"stayflow-postgres\"}[$__range])))",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (queryid, query) (increase(stayflow_pg_statement_seconds_total{job=\"stayflow-postgres\"}[$__range])) / sum by (queryid, query) (increase(stayflow_pg_statement_calls_total{job=\"stayflow-postgres\"}[$__range])) and on (queryid) topk(10, sum by (queryid) (increase(stayflow_pg_statement_seconds_total{job=\"stayflow-postgres\"}[$__range])))",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "queryid": true
+            },
+            "renameByName": {
+              "query": "Câu SQL",
+              "Value #A": "Tổng",
+              "Value #B": "Lần gọi",
+              "Value #C": "Trung bình"
+            },
+            "indexByName": {
+              "query": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3
+            }
+          }
+        }
+      ],
+      "title": "SQL chậm nhất (pg_stat_statements)",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "8 bảng lớn nhất (gồm index và TOAST), từ postgres_exporter. Trống khi exporter không đọc được DB.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "unit": "bytes",
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 5,
+        "x": 10,
+        "y": 86
+      },
+      "id": 137,
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "topk(8, max by (table_name) (stayflow_pg_table_size_bytes{job=\"stayflow-postgres\"}))",
+          "refId": "A",
+          "legendFormat": "{{table_name}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Kích thước bảng",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số kết nối tới database stayflow, theo trạng thái (postgres_exporter). Tối đa của máy chủ: 100.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 30,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "min": 0,
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 3,
+        "x": 15,
+        "y": 86
+      },
+      "id": 138,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (state) (pg_stat_activity_count{job=\"stayflow-postgres\",datname!~\"postgres|template.*\"})",
+          "refId": "A",
+          "legendFormat": "{{state}}"
+        }
+      ],
+      "title": "Kết nối DB",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Kích thước database stayflow và xu hướng (postgres_exporter).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes",
+          "noValue": "Chưa có dữ liệu"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 3,
+        "x": 18,
+        "y": 86
+      },
+      "id": 139,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(pg_database_size_bytes{job=\"stayflow-postgres\",datname!~\"postgres|template.*\"})",
+          "refId": "A",
+          "legendFormat": "DB"
+        }
+      ],
+      "title": "Dung lượng DB",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số ngày nữa ổ đĩa đầy nếu tiếp tục giảm với tốc độ 3 ngày qua. Trống khi dung lượng trống không giảm. Cảnh báo khi dưới 14 ngày.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "Không giảm",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 14
+              },
+              {
+                "color": "green",
+                "value": 30
+              }
+            ]
+          },
+          "unit": "d",
+          "noValue": "Không giảm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 3,
+        "x": 21,
+        "y": 86
+      },
+      "id": 140,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "node_filesystem_avail_bytes{job=\"prod-node\",mountpoint=\"/\"} / (-deriv(node_filesystem_avail_bytes{job=\"prod-node\",mountpoint=\"/\"}[3d])) / 86400 and deriv(node_filesystem_avail_bytes{job=\"prod-node\",mountpoint=\"/\"}[3d]) < 0",
+          "refId": "A",
+          "legendFormat": "Còn lại",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Dự báo đầy ổ đĩa",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 95
+      },
+      "id": 141,
+      "panels": [],
+      "title": "Nghiệp vụ",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số phòng check-in và checkout hoàn tất mỗi giờ (mỗi phòng một lần). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Check-in"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Check-out"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 0,
+        "y": 96
+      },
+      "id": 142,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(stayflow_checkins_total{job=\"stayflow-backend\",color=~\"$color\"}[1h]))",
+          "refId": "A",
+          "legendFormat": "Check-in",
+          "interval": "1h"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(stayflow_checkouts_total{job=\"stayflow-backend\",color=~\"$color\"}[1h]))",
+          "refId": "B",
+          "legendFormat": "Check-out",
+          "interval": "1h"
+        }
+      ],
+      "title": "Check-in / Check-out theo giờ",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Số việc đang mở đã quá hạn SLA (tính lại mỗi phút). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 3,
+        "x": 5,
+        "y": 96
+      },
+      "id": 143,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(stayflow_tasks_sla_overdue{job=\"stayflow-backend\",color=~\"$color\"})",
+          "refId": "A",
+          "legendFormat": "Trễ SLA"
+        }
+      ],
+      "title": "Việc buồng phòng trễ SLA",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Push gửi mỗi giờ theo kết quả (FCM và web push). Cảnh báo StayFlowDeliveryFailures khi hỏng trên 20% trong 30 phút (từ 10 lần gửi). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "delivered"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sent"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 8,
+        "y": 96
+      },
+      "id": 144,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (result) (increase(stayflow_push_deliveries_total{job=\"stayflow-backend\",color=~\"$color\"}[1h]))",
+          "refId": "A",
+          "legendFormat": "{{result}}",
+          "interval": "1h"
+        }
+      ],
+      "title": "FCM push",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Mail gửi mỗi giờ theo kết quả. Cảnh báo StayFlowDeliveryFailures khi hỏng trên 20% trong 30 phút (từ 10 lần gửi). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "delivered"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sent"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 12,
+        "y": 96
+      },
+      "id": 145,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (result) (increase(stayflow_mail_deliveries_total{job=\"stayflow-backend\",color=~\"$color\"}[1h]))",
+          "refId": "A",
+          "legendFormat": "{{result}}",
+          "interval": "1h"
+        }
+      ],
+      "title": "Mail",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Tin nhắn chat mỗi giờ, theo người gửi (nhân viên, khách). Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "staff"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "guest"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 16,
+        "y": 96
+      },
+      "id": 146,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (sender) (increase(stayflow_chat_messages_total{job=\"stayflow-backend\",color=~\"$color\"}[1h]))",
+          "refId": "A",
+          "legendFormat": "{{sender}}",
+          "interval": "1h"
+        }
+      ],
+      "title": "Chat messages / giờ",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Lỗi các app tự báo về (JS error, promise bị từ chối, lỗi render, API 5xx, mất mạng) mỗi giờ, theo app. Cảnh báo StayFlowClientErrorSpike khi tăng đột biến. Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này). Chủ ý chỉ lưu LOẠI lỗi (kind), không lưu nội dung/message hay stack: đây là quyết định riêng tư, nên không có log chi tiết cho lỗi phía ứng dụng.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "unit": "none",
+          "noValue": "Chưa có dữ liệu (backend 0.1.13 trở lên mới xuất số liệu này)",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "extension"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mobile"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pwa"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "console"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "other"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cùng giờ tuần trước"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 20,
+        "y": 96
+      },
+      "id": 147,
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (client) (increase(stayflow_client_errors_total{job=\"stayflow-backend\",client=~\"$app\"}[1h]))",
+          "refId": "A",
+          "legendFormat": "{{client}}",
+          "interval": "1h"
+        }
+      ],
+      "title": "Lỗi phía ứng dụng",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "production",
+    "stayflow"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "hotel",
+        "label": "Khách sạn",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(stayflow_accommodation_info{job=\"stayflow-backend\"}, name)",
+          "refId": "var-hotel",
+          "qryType": 1
+        },
+        "definition": "label_values(stayflow_accommodation_info{job=\"stayflow-backend\"}, name)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "refresh": 2,
+        "sort": 1,
+        "description": "Lọc Top khách sạn theo request.",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "name": "app",
+        "label": "App",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(http_server_requests_seconds_count{job=\"stayflow-backend\"}, client)",
+          "refId": "var-app",
+          "qryType": 1
+        },
+        "definition": "label_values(http_server_requests_seconds_count{job=\"stayflow-backend\"}, client)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "refresh": 2,
+        "sort": 1,
+        "description": "Ứng dụng gọi API (header X-StayFlow-Client): extension, mobile, pwa, console, other.",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "name": "color",
+        "label": "Màu",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(jvm_memory_used_bytes{job=\"stayflow-backend\"}, color)",
+          "refId": "var-color",
+          "qryType": 1
+        },
+        "definition": "label_values(jvm_memory_used_bytes{job=\"stayflow-backend\"}, color)",
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "refresh": 2,
+        "sort": 1,
+        "description": "Màu backend (blue, green) cho các ô số liệu và log của backend.",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "skipUrlSync": false
+      },
+      {
+        "name": "search",
+        "label": "Tìm trong log",
+        "type": "textbox",
+        "query": "",
+        "description": "Lọc log lỗi backend theo chữ (không phân biệt hoa thường, tìm cả trong stack trace). Bấm một dòng ở bảng 'Lỗi nhiều nhất' cũng điền ô này.",
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "hide": 0,
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "StayFlow · Production",
+  "uid": "stayflow-production"
+}

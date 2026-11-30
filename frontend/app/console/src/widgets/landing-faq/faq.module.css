@@ -1,0 +1,15 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .rotate-45.rotate-45 {
+  rotate: 45deg;
+}
+
+:global(.website-shell) .pb-5.pb-5 {
+  padding-bottom: calc(var(--spacing) * 5);
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .sm\:px-6.sm\:px-6 {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+}

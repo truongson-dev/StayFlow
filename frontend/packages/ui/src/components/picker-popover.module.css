@@ -1,0 +1,38 @@
+/* Date picker surface: a top-layer popover placed from its trigger's box (picker-popover.tsx), so it floats over
+   the page instead of pushing it and no scrolling drawer body clips it. */
+.surface {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 16px));
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--desktopBorder, var(--borderColor));
+  border-radius: 12px;
+  background: var(--surfaceWhiteThemed, var(--background));
+  color: var(--color);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--color) 12%, transparent);
+  outline: none;
+}
+.surface:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: pickerIn 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+@keyframes pickerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface:popover-open {
+    animation: none;
+  }
+}

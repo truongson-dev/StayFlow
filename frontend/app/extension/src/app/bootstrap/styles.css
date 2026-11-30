@@ -1,0 +1,111 @@
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+}
+body {
+  min-width: 280px;
+}
+* {
+  box-sizing: border-box;
+}
+/* @di/ui's desktop config owns reception typography, colors and control sizing, shared with Console. */
+/* Tamagui's checkbox event bridge is hidden and does not participate in layout. */
+form input[type='checkbox'][aria-hidden='true'] {
+  position: static !important;
+  display: none;
+}
+/* Keep the QR in normal document flow; omit navigation and forms from paper. */
+@media print {
+  body:has(.reservation-print) *:not(:has(.reservation-print)):not(.reservation-print):not(.reservation-print *) {
+    display: none !important;
+  }
+  body:has(.reservation-print),
+  body:has(.reservation-print) #root {
+    min-width: 0;
+    min-height: 0;
+  }
+  body:has(.reservation-print) *:has(.reservation-print) {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    width: 100% !important;
+    gap: 0 !important;
+  }
+  .reservation-print {
+    break-inside: avoid;
+    padding: 24px !important;
+  }
+}
+
+/* E18/E19 use the existing Roboto Condensed family in the Penpot source. */
+#root .operations-shell .reservation-print,
+#root .operations-shell .reservation-print * {
+  font-family: 'Roboto Condensed', sans-serif;
+}
+
+/* Keep a complete room row available when the extension window is short. */
+@media (max-height: 560px) {
+  .reservation-introduction {
+    display: none;
+  }
+}
+
+/* Below 367px the stepper and the lookup button no longer share one row; keep the icon-only button. */
+@media (max-width: 366px) {
+  .reservation-lookup-label {
+    display: none;
+  }
+}
+
+/* Subtle, consistent affordances for mouse and keyboard; no layout movement. */
+button,
+[role='button'],
+input,
+textarea,
+select {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+/* Shared controls own hover and keyboard focus; avoid duplicate global rings. */
+.task-content-field:focus-within {
+  border-color: var(--primary);
+}
+.task-content-field textarea:focus {
+  outline: none;
+}
+@keyframes arrival-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.arrival-stage,
+dialog[open] {
+  animation: arrival-enter 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  [role='button'],
+  input,
+  textarea,
+  select {
+    transition: none;
+  }
+  .arrival-stage,
+  dialog[open] {
+    animation: none;
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "@repo/mobile",
+  "version": "0.1.17",
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "node ../../tooling/build/with-development-env.cjs mobile node scripts/with-build-env.cjs expo start --dev-client",
+    "open:redroid-dev": "bash scripts/open-redroid-dev.sh",
+    "build": "node ../../tooling/build/with-production-env.cjs mobile node scripts/with-build-env.cjs pnpm exec expo export --platform android --max-workers 2",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "android": "node ../../tooling/build/with-development-env.cjs mobile node scripts/with-build-env.cjs expo run:android",
+    "ios": "node ../../tooling/build/with-development-env.cjs mobile node scripts/with-build-env.cjs expo run:ios",
+    "build:dev": "node ../../tooling/build/with-development-env.cjs mobile node scripts/with-build-env.cjs env NODE_ENV=production pnpm exec expo export --platform android --max-workers 2"
+  },
+  "dependencies": {
+    "@config-plugins/react-native-webrtc": "13.0.0",
+    "@di/ui": "workspace:*",
+    "@livekit/react-native": "2.12.0",
+    "@livekit/react-native-expo-plugin": "1.0.2",
+    "@livekit/react-native-webrtc": "144.1.2",
+    "@repo/entities": "workspace:*",
+    "@repo/features": "workspace:*",
+    "@repo/shared": "workspace:*",
+    "@tanstack/react-query": "5.90.21",
+    "expo": "~54.0.36",
+    "expo-camera": "17.0.10",
+    "expo-constants": "~18.0.13",
+    "expo-dev-client": "6.0.21",
+    "expo-file-system": "19.0.24",
+    "expo-image-picker": "~17.0.11",
+    "expo-linking": "~8.0.11",
+    "expo-navigation-bar": "~5.0.10",
+    "expo-notifications": "0.32.17",
+    "expo-router": "~6.0.23",
+    "expo-secure-store": "15.0.8",
+    "expo-system-ui": "~6.0.9",
+    "expo-video": "~3.0.16",
+    "livekit-client": "2.22.3",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-screens": "~4.16.0",
+    "react-native-svg": "15.12.1",
+    "tamagui": "2.7.7"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "@types/react-dom": "19.1.11",
+    "babel-preset-expo": "~54.0.0",
+    "react-dom": "19.1.0",
+    "typescript": "~5.9.2"
+  },
+  "private": true,
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-camera"
+        ]
+      }
+    }
+  }
+}

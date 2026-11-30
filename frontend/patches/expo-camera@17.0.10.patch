@@ -1,0 +1,183 @@
+diff --git a/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+index fc5652694962a66be4b211a2b7670298d52e2c4b..4c90a0634b01753a25e879657e720d76c263086b 100644
+--- a/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
++++ b/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+@@ -125,6 +125,7 @@ class ExpoCameraView(
+   private var cameraProvider: ProcessCameraProvider? = null
+   private var imageCaptureUseCase: ImageCapture? = null
+   private var imageAnalysisUseCase: ImageAnalysis? = null
++  private var barcodeAnalyzer: BarcodeAnalyzer? = null
+   private var recorder: Recorder? = null
+   private var barcodeFormats: List<BarcodeType> = emptyList()
+   private var glSurfaceTexture: SurfaceTexture? = null
+@@ -450,6 +451,9 @@ class ExpoCameraView(
+       .build()
+ 
+     val videoCapture = createVideoCapture()
++    imageAnalysisUseCase?.clearAnalyzer()
++    barcodeAnalyzer?.close()
++    barcodeAnalyzer = null
+     imageAnalysisUseCase = createImageAnalyzer()
+ 
+     val useCases = UseCaseGroup.Builder().apply {
+@@ -496,9 +500,23 @@ class ExpoCameraView(
+           try {
+             analyzer.setAnalyzer(
+               ContextCompat.getMainExecutor(context),
+-              BarcodeAnalyzer(lensFacing, barcodeFormats) {
++              BarcodeAnalyzer(
++                lensFacing,
++                barcodeFormats,
++                maxZoom = { minOf(camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f, 3f) },
++                suggestZoom = { ratio ->
++                  val activeCamera = camera
++                  val limits = activeCamera?.cameraInfo?.zoomState?.value
++                  if (!shouldScanBarcodes || activeCamera == null || limits == null || !ratio.isFinite()) {
++                    false
++                  } else {
++                    activeCamera.cameraControl.setZoomRatio(ratio.coerceIn(limits.minZoomRatio, minOf(limits.maxZoomRatio, 3f)))
++                    true
++                  }
++                }
++              ) {
+                 onBarcodeScanned(it)
+-              }
++              }.also { barcodeAnalyzer = it }
+             )
+           } catch (e: Exception) {
+             Log.e(CameraViewModule.TAG, "Failed to initialize BarcodeAnalyzer: ${e.message}")
+@@ -798,6 +816,9 @@ class ExpoCameraView(
+   }
+ 
+   fun cleanupCamera() {
++    imageAnalysisUseCase?.clearAnalyzer()
++    barcodeAnalyzer?.close()
++    barcodeAnalyzer = null
+     orientationEventListener.disable()
+     cancelCoroutineScope()
+     cameraProvider?.unbindAll()
+diff --git a/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt b/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt
+index 5167a59fc3985b238b463f4b3c68f29c6ec6f539..d30f5445d04ec026b8eacf08491a6230372b2db2 100644
+--- a/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt
++++ b/android/src/main/java/expo/modules/camera/analyzers/BarcodeAnalyzer.kt
+@@ -7,6 +7,7 @@ import androidx.camera.core.ImageAnalysis
+ import androidx.camera.core.ImageProxy
+ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+ import com.google.mlkit.vision.barcode.BarcodeScanning
++import com.google.mlkit.vision.barcode.ZoomSuggestionOptions
+ import com.google.mlkit.vision.common.InputImage
+ import expo.modules.camera.CameraViewHelper
+ import expo.modules.camera.records.BarcodeType
+@@ -14,7 +15,7 @@ import expo.modules.camera.records.CameraType
+ import expo.modules.camera.utils.BarCodeScannerResult
+ 
+ @OptIn(ExperimentalGetImage::class)
+-class BarcodeAnalyzer(private val lensFacing: CameraType, formats: List<BarcodeType>, val onComplete: (BarCodeScannerResult) -> Unit) : ImageAnalysis.Analyzer {
++class BarcodeAnalyzer(private val lensFacing: CameraType, formats: List<BarcodeType>, private val maxZoom: (() -> Float)? = null, private val suggestZoom: ((Float) -> Boolean)? = null, val onComplete: (BarCodeScannerResult) -> Unit) : ImageAnalysis.Analyzer {
+   private val barcodeFormats = if (formats.isEmpty()) {
+     0
+   } else {
+@@ -22,13 +23,30 @@ class BarcodeAnalyzer(private val lensFacing: CameraType, formats: List<BarcodeT
+       acc or it
+     }
+   }
+-  private var barcodeScannerOptions =
+-    BarcodeScannerOptions.Builder()
+-      .setBarcodeFormats(barcodeFormats)
+-      .build()
+-  private var barcodeScanner = BarcodeScanning.getClient(barcodeScannerOptions)
++  @Volatile private var closed = false
++  private val scanner = lazy {
++    val options = BarcodeScannerOptions.Builder().setBarcodeFormats(barcodeFormats)
++    // The first analyzed frame follows CameraX binding, so physical zoom limits exist.
++    if (lensFacing == CameraType.BACK && suggestZoom != null) {
++      options.enableAllPotentialBarcodes()
++        .setZoomSuggestionOptions(
++          ZoomSuggestionOptions.Builder { ratio -> !closed && suggestZoom.invoke(ratio) }
++            .setMaxSupportedZoomRatio(maxZoom?.invoke() ?: 1f)
++            .build()
++        )
++    }
++    BarcodeScanning.getClient(options.build())
++  }
++
++  private val barcodeScanner by scanner
++
++  fun close() {
++    closed = true
++    if (scanner.isInitialized()) scanner.value.close()
++  }
+ 
+   override fun analyze(imageProxy: ImageProxy) {
++    if (closed) { imageProxy.close(); return }
+     val mediaImage = imageProxy.image
+ 
+     if (mediaImage != null) {
+@@ -37,10 +55,11 @@ class BarcodeAnalyzer(private val lensFacing: CameraType, formats: List<BarcodeT
+ 
+       barcodeScanner.process(image)
+         .addOnSuccessListener { barcodes ->
+-          if (barcodes.isEmpty()) {
++          if (closed || barcodes.isEmpty()) {
+             return@addOnSuccessListener
+           }
+-          val barcode = barcodes.first()
++          val barcode = barcodes.firstOrNull { it.rawValue != null || it.rawBytes != null }
++            ?: return@addOnSuccessListener
+           val raw = barcode.rawValue ?: barcode.rawBytes?.let { String(it) }
+ 
+           val cornerPoints = barcode.cornerPoints?.let { points ->
+@@ -72,6 +91,8 @@ class BarcodeAnalyzer(private val lensFacing: CameraType, formats: List<BarcodeT
+         .addOnCompleteListener {
+           imageProxy.close()
+         }
++    } else {
++      imageProxy.close()
+     }
+   }
+ }
+diff --git a/ios/Current/CameraSessionManager.swift b/ios/Current/CameraSessionManager.swift
+index dc2a548c54054830088cfd85abf89f8ababcc354..b5445f45f8c3348587576205d582acf3d737e2d5 100644
+--- a/ios/Current/CameraSessionManager.swift
++++ b/ios/Current/CameraSessionManager.swift
+@@ -14,6 +14,7 @@ protocol CameraSessionManagerDelegate: AnyObject {
+   var torchEnabled: Bool { get }
+   var autoFocus: AVCaptureDevice.FocusMode { get }
+   var zoom: CGFloat { get }
++  var isScanningBarcodes: Bool { get }
+   var onMountError: EventDispatcher { get }
+   var onCameraReady: EventDispatcher { get }
+   var permissionsManager: EXPermissionsInterface? { get }
+@@ -198,7 +199,19 @@ class CameraSessionManager: NSObject {
+     do {
+       try device.lockForConfiguration()
+       let minZoom = 1.0
+-      device.videoZoomFactor = minZoom * pow(device.activeFormat.videoMaxZoomFactor / minZoom, delegate.zoom)
++      var requested = minZoom * pow(device.activeFormat.videoMaxZoomFactor / minZoom, delegate.zoom)
++      // Apple's AVCamBarcode guidance: long minimum-focus-distance lenses need
++      // optical framing compensation so the user can keep a small QR in focus.
++      // Respect explicit zoom and never affect photography/front-camera previews.
++      if #available(iOS 15.0, *), delegate.isScanningBarcodes, delegate.presetCamera == .back, delegate.zoom == 0 {
++        let distance = Double(device.minimumFocusDistance)
++        let fieldOfView = Double(device.activeFormat.videoFieldOfView) * .pi / 180
++        let minimumSubjectDistance = (30.0 / 0.3) / (2 * tan(fieldOfView / 2))
++        if distance > 0, minimumSubjectDistance > 0 {
++          requested = min(3, max(1, distance / minimumSubjectDistance))
++        }
++      }
++      device.videoZoomFactor = min(device.maxAvailableVideoZoomFactor, max(device.minAvailableVideoZoomFactor, requested))
+     } catch {
+       log.info("\(#function): \(error.localizedDescription)")
+     }
+diff --git a/ios/Current/CameraView.swift b/ios/Current/CameraView.swift
+index b2e7f9efc9ed0e4a3dc746d9993dfff69bd092b7..76bef6b79d843039fcdb7f70ff2be015ce0d37f0 100644
+--- a/ios/Current/CameraView.swift
++++ b/ios/Current/CameraView.swift
+@@ -53,6 +53,7 @@ public class CameraView: ExpoView, EXAppLifecycleListener, EXCameraInterface, Ca
+           return
+         }
+         barcodeScanner?.setIsEnabled(isScanningBarcodes)
++        sessionManager.updateZoom()
+       }
+     }
+   }

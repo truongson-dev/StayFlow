@@ -1,0 +1,112 @@
+diff --git a/act/common/git/git.go b/act/common/git/git.go
+index de4c9b5..ba9b5ae 100644
+--- a/act/common/git/git.go
++++ b/act/common/git/git.go
+@@ -318,0 +319,13 @@ func NewGitCloneExecutor(input NewGitCloneExecutorInput) common.Executor {
++		// A full SHA names immutable content. Reusing an already clean checkout
++		// avoids resetting files while another job is copying this shared action.
++		if matched, _ := regexp.MatchString("^[0-9a-f]{40}$", input.Ref); matched {
++			if head, headErr := r.Head(); headErr == nil && head.Hash().String() == input.Ref {
++				if worktree, workErr := r.Worktree(); workErr == nil {
++					if status, statusErr := worktree.Status(); statusErr == nil && status.IsClean() {
++						logger.Debugf("Reusing immutable action checkout %s", input.Ref)
++						return nil
++					}
++				}
++			}
++		}
++
+diff --git a/act/common/git/git_test.go b/act/common/git/git_test.go
+index cfcdd09..c7c2d06 100644
+--- a/act/common/git/git_test.go
++++ b/act/common/git/git_test.go
+@@ -365,0 +366,41 @@ func TestAcquireCloneLock(t *testing.T) {
++
++func TestPinnedActionCacheIsReadOnly(t *testing.T) {
++ origin := t.TempDir()
++ run := func(dir string, args ...string) string {
++  t.Helper()
++  cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
++  out, err := cmd.CombinedOutput()
++  require.NoError(t, err, string(out))
++  return strings.TrimSpace(string(out))
++ }
++ run(origin, "init")
++ run(origin, "config", "user.name", "Cache test")
++ run(origin, "config", "user.email", "cache-test@example.invalid")
++ require.NoError(t, os.WriteFile(filepath.Join(origin, "action.yml"), []byte("name: test\n"), 0o644))
++ run(origin, "add", ".")
++ run(origin, "commit", "-m", "fixture")
++ sha := run(origin, "rev-parse", "HEAD")
++ cache := filepath.Join(t.TempDir(), "action")
++ input := NewGitCloneExecutorInput{URL: origin, Ref: sha, Dir: cache}
++ require.NoError(t, NewGitCloneExecutor(input)(context.Background()))
++ file := filepath.Join(cache, "action.yml")
++ old := time.Unix(1600000000, 0)
++ require.NoError(t, os.Chtimes(file, old, old))
++ // A SHA cache hit must not need the remote, mutate the worktree, or race a reader.
++ run(cache, "remote", "set-url", "origin", filepath.Join(t.TempDir(), "missing"))
++ var wg sync.WaitGroup
++ errs := make(chan error, 16)
++ for i := 0; i < 16; i++ {
++  wg.Add(1)
++  go func() {
++   defer wg.Done()
++   errs <- NewGitCloneExecutor(input)(context.Background())
++  }()
++ }
++ wg.Wait()
++ close(errs)
++ for err := range errs { require.NoError(t, err) }
++ info, err := os.Stat(file)
++ require.NoError(t, err)
++ require.Equal(t, old.Unix(), info.ModTime().Unix())
++}
+diff --git a/act/runner/action.go b/act/runner/action.go
+index bb85b92..b5ceb2b 100644
+--- a/act/runner/action.go
++++ b/act/runner/action.go
+@@ -151,5 +151,3 @@ func maybeCopyToActionDir(ctx context.Context, step actionStep, actionDir, actio
+-	if err := removeGitIgnore(ctx, actionDir); err != nil {
+-		return err
+-	}
+-
+-	return rc.JobContainer.CopyDir(containerActionDirCopy, actionDir+"/", rc.Config.UseGitIgnore)(ctx)
++	// Cached action checkouts are shared by concurrent jobs. Include ignored
++	// runtime files without deleting .gitignore from the shared checkout.
++	return rc.JobContainer.CopyDir(containerActionDirCopy, actionDir+"/", false)(ctx)
+diff --git a/act/runner/action_test.go b/act/runner/action_test.go
+index 1191edd..f1f3a38 100644
+--- a/act/runner/action_test.go
++++ b/act/runner/action_test.go
+@@ -10,0 +11,2 @@ import (
++	"os"
++	"path/filepath"
+@@ -254,0 +257,19 @@ func TestActionRunner(t *testing.T) {
++
++func TestSharedActionCopyKeepsGitIgnore(t *testing.T) {
++ dir := t.TempDir()
++ ignore := filepath.Join(dir, ".gitignore")
++ assert.NoError(t, os.WriteFile(ignore, []byte("node_modules\n"), 0o600))
++ cm := &containerMock{}
++ cm.On("CopyDir", "/actions/cache/", dir+"/", false).Return(func(ctx context.Context) error { return nil })
++ step := &stepActionRemote{
++  Step: &model.Step{Uses: "org/repo@0123456789012345678901234567890123456789"},
++  RunContext: &RunContext{Config: &Config{UseGitIgnore: true}, JobContainer: cm},
++ }
++ for i := 0; i < 16; i++ {
++  assert.NoError(t, maybeCopyToActionDir(context.Background(), step, dir, "", "/actions/cache/"))
++  content, err := os.ReadFile(ignore)
++  assert.NoError(t, err)
++  assert.Equal(t, "node_modules\n", string(content))
++ }
++ cm.AssertExpectations(t)
++}
+diff --git a/act/runner/run_context.go b/act/runner/run_context.go
+index 89f1cf4..6199bd7 100644
+--- a/act/runner/run_context.go
++++ b/act/runner/run_context.go
+@@ -150 +149,0 @@ func (rc *RunContext) GetBindsAndMounts() ([]string, map[string]string) {
+-		"act-toolcache": "/opt/hostedtoolcache",
+@@ -184 +182,0 @@ func (rc *RunContext) GetBindsAndMounts() ([]string, map[string]string) {
+-	rc.Config.ValidVolumes = append(rc.Config.ValidVolumes, "act-toolcache")

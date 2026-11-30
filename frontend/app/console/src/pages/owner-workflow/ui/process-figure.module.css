@@ -1,0 +1,66 @@
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.figure {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--desktopBorder);
+  background: var(--desktopSurfaceSubtle);
+  border-radius: 12px;
+  min-width: 0;
+}
+.figures[data-on-page] .figure {
+  padding: 16px 18px;
+  background: var(--background);
+}
+.figures[data-on-page] .figure strong {
+  font-size: 18px;
+}
+.figure {
+  --figureTone: var(--primary);
+}
+.figure[data-tone='good'] {
+  --figureTone: var(--desktopSuccessText);
+}
+.figure[data-tone='watch'] {
+  --figureTone: var(--mobileWarningText);
+}
+.figure[data-tone='bad'] {
+  --figureTone: var(--desktopDangerText);
+}
+.figure .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--figureTone);
+  background: color-mix(in srgb, var(--figureTone) 12%, transparent);
+}
+.figure[data-tone] strong {
+  color: var(--figureTone);
+}
+.figure > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.figure > div > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.figure strong {
+  font-size: 15px;
+}
+/* The icons paint their stroke from a prop; the tone comes from CSS so one rule colours every figure. */
+.figure .icon svg {
+  stroke: var(--figureTone);
+}

@@ -1,0 +1,90 @@
+/* A floating contact button is fixed to the viewport on purpose, like the back-to-top button above it.
+   White on the Zalo blue is 4.7:1. It sends out a ring every 2.2s and shakes its icon every 4.4s. */
+.zalo {
+  --zalo-shadow: 0 10px 24px -8px rgb(0 104 255 / 55%);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--social-zalo);
+  color: #fff;
+  box-shadow: var(--zalo-shadow);
+  animation: zalo-ping 2.2s ease-out infinite;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 0.15s,
+    background-color 0.15s;
+}
+
+/* An oval chat bubble, like the Zalo app icon, that nearly spans the round button, leaving a thin blue ring. */
+.icon {
+  width: 50px;
+  height: 50px;
+  animation: zalo-shake 4.4s ease-in-out infinite;
+}
+
+.zalo:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow:
+    var(--zalo-shadow),
+    0 0 0 5px var(--social-zalo);
+}
+
+@media (hover: hover) {
+  .zalo:hover {
+    scale: 1.1;
+    background: color-mix(in srgb, var(--social-zalo) 88%, black);
+  }
+}
+
+.zalo:active {
+  scale: 0.96;
+}
+
+@keyframes zalo-ping {
+  0% {
+    box-shadow:
+      var(--zalo-shadow),
+      0 0 0 0 rgb(0 104 255 / 50%);
+  }
+  70%,
+  100% {
+    box-shadow:
+      var(--zalo-shadow),
+      0 0 0 16px rgb(0 104 255 / 0%);
+  }
+}
+
+@keyframes zalo-shake {
+  0%,
+  16%,
+  100% {
+    rotate: 0deg;
+  }
+  3% {
+    rotate: -16deg;
+  }
+  6% {
+    rotate: 14deg;
+  }
+  9% {
+    rotate: -10deg;
+  }
+  12% {
+    rotate: 6deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zalo,
+  .icon {
+    animation: none;
+    transition: none;
+  }
+}

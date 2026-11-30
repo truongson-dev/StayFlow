@@ -1,0 +1,102 @@
+.root[data-enabled='true'] {
+  display: grid;
+  grid-template-columns: var(--panel-width) 20px minmax(0, 1fr);
+  gap: 0;
+  min-width: 0;
+  align-items: stretch;
+}
+.root[data-enabled='true'][data-side='end'] {
+  grid-template-columns: minmax(0, 1fr) 20px var(--panel-width);
+}
+.root[data-enabled='true'][data-open='false'] {
+  grid-template-columns: 0 28px minmax(0, 1fr);
+}
+.root[data-enabled='true'][data-side='end'][data-open='false'] {
+  grid-template-columns: minmax(0, 1fr) 28px 0;
+}
+.side,
+.main {
+  min-width: 0;
+}
+.root[data-enabled='true'][data-open='false'] > .side {
+  visibility: hidden;
+  overflow: hidden;
+  height: 0;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0 4px;
+}
+.toggle {
+  border: 1px solid var(--desktopBorder);
+  background: var(--background);
+  color: var(--primary);
+  border-radius: 6px;
+  padding: 4px 0;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 20px;
+}
+.handle {
+  flex: 1;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  color: var(--primary);
+  touch-action: none;
+  user-select: none;
+  border-inline: 1px solid var(--desktopDivider);
+  margin: 0 4px;
+  border-radius: 0;
+  font-size: 11px;
+}
+.handle:hover,
+.handle:focus-visible {
+  background: var(--subtle);
+  outline: 2px solid var(--primary);
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.root[data-enabled='false'] > .side,
+.root[data-enabled='false'] > .main {
+  display: contents;
+}
+.root[data-enabled='false'] > .rail {
+  display: none;
+}
+.root[data-enabled='true'][data-narrow='true'] {
+  display: flex;
+  flex-direction: column;
+}
+.root[data-enabled='true'][data-narrow='true'] > .rail {
+  display: none;
+}
+.root[data-enabled='true'][data-narrow='true'][data-mobile-side='false'] > .side,
+.root[data-enabled='true'][data-narrow='true'][data-mobile-side='true'] > .main {
+  display: none;
+}
+.root[data-enabled='true'][data-narrow='true'][data-mobile-side='true'] > .side {
+  display: block;
+  visibility: visible;
+  height: auto;
+  overflow: visible;
+}
+
+/* Keep the hidden panel's layout width so its scroll offsets do not collapse to zero. */
+.root[data-enabled='true'][data-open='false'][data-narrow='false'] > .side > * {
+  width: var(--panel-width);
+}
+
+.root[data-enabled='true'][data-side='end'][data-open='false'][data-toggle='false'] {
+  grid-template-columns: minmax(0, 1fr) 0 0;
+}
+.root[data-toggle='false'][data-open='false'] > .rail {
+  display: none;
+}

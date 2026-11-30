@@ -1,0 +1,110 @@
+.comfortable[data-desktop-overlay] {
+  --desktop-control-height: 44px;
+}
+.comfortable[data-desktop-overlay]::backdrop {
+  background: color-mix(in srgb, var(--color) 42%, transparent);
+  backdrop-filter: blur(1px);
+}
+.comfortable[open] {
+  animation: drawerIn 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.comfortable[open][data-mode='dialog'] {
+  animation: dialogIn 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.comfortable[open]::backdrop {
+  animation: fadeIn 200ms ease both;
+}
+@keyframes drawerIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comfortable[open],
+  .comfortable[open]::backdrop {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .record[data-desktop-overlay] [data-overlay-header],
+  .record[data-desktop-overlay] [data-overlay-body] {
+    padding-inline: 16px;
+  }
+  .record[data-desktop-overlay] [data-overlay-header] {
+    padding-top: 16px;
+  }
+}
+
+.workflowActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.workflowActions:empty {
+  display: none;
+}
+
+/* Workflow uses the same overlay chrome; only its geometry and action distribution change. */
+.workflow[data-desktop-overlay] [data-overlay-header] {
+  padding: 18px 22px;
+}
+.workflow[data-desktop-overlay] [data-overlay-body] {
+  padding: 20px 22px;
+}
+.workflow[data-desktop-overlay] [data-overlay-footer] {
+  padding: 14px 22px;
+  gap: 10px;
+}
+.workflow[data-desktop-overlay] [data-overlay-footer] > button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 10px;
+}
+.workflow[data-desktop-overlay] .workflowActions {
+  flex: 2;
+  min-width: 0;
+  gap: 10px;
+}
+.workflow[data-desktop-overlay] .workflowActions > button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 10px;
+}
+.workflow[data-desktop-overlay] .workflowActions:empty {
+  display: none;
+}
+@media (max-width: 480px) {
+  .workflow[data-desktop-overlay] [data-overlay-header],
+  .workflow[data-desktop-overlay] [data-overlay-body],
+  .workflow[data-desktop-overlay] [data-overlay-footer] {
+    padding-inline: 16px;
+  }
+}
+
+.workflow[data-desktop-overlay] .workflowActions:not(:empty) {
+  display: contents;
+}

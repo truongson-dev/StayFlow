@@ -1,0 +1,295 @@
+/* Shared select: combobox trigger + top-layer listbox popover. */
+.root {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 10px;
+  background: var(--background, var(--surfaceWhiteThemed));
+  color: var(--color);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.trigger:hover {
+  border-color: var(--desktopBorderHover);
+}
+.trigger:focus-visible,
+.trigger[aria-expanded='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.trigger[aria-invalid='true'] {
+  border-color: var(--desktopDestructiveAction);
+}
+.trigger[aria-invalid='true']:focus-visible,
+.trigger[aria-invalid='true'][aria-expanded='true'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--desktopDestructiveAction) 14%, transparent);
+}
+.trigger:disabled {
+  background: var(--desktopSurfaceMuted);
+  color: var(--muted);
+  border-color: var(--desktopBorder);
+  box-shadow: none;
+}
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.label[data-placeholder] {
+  color: var(--muted);
+  font-weight: 400;
+}
+/* The listbox lives in the top layer (popover="manual") and is positioned from the
+   trigger's bounding box, so overflow-clipping drawer bodies cannot cut it off. */
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  max-height: 280px;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 10px;
+  background: var(--surfaceWhiteThemed);
+  color: var(--color);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color) 10%, transparent);
+  outline: none;
+}
+.menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: consoleSelectIn 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+/* The options scroll under the filter field, which stays at the top of the popover. */
+.list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  outline: none;
+}
+.search {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: var(--radius-circle, 32px);
+  background: var(--background, var(--surfaceWhiteThemed));
+  color: var(--color);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.search:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.empty {
+  padding: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@keyframes consoleSelectIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--color);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.option:hover,
+.option[data-active] {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.option[aria-selected='true'] {
+  font-weight: 600;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+.optionLabel {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.optionText {
+  flex: 1;
+  min-width: 0;
+}
+.option[data-described] {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.option[data-described] .optionLabel {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.optionDescription {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.option[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+.comfortable .trigger,
+.comfortable .search {
+  height: 48px;
+  font-size: 16px;
+}
+.comfortable .option {
+  min-height: 48px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.comfortable .optionDescription {
+  font-size: 14px;
+}
+.comfortable .option[aria-selected='true'] {
+  color: var(--actionTextThemed);
+}
+.root[data-density='compact'] .trigger,
+.root[data-density='compact'] .search {
+  height: 40px;
+  font-size: 14px;
+}
+.root[data-density='compact'] .option {
+  min-height: 40px;
+  font-size: 14px;
+}
+.root[data-density='comfortable'] .trigger,
+.root[data-density='comfortable'] .search {
+  height: 44px;
+}
+.root[data-density='comfortable'] .option {
+  min-height: 44px;
+}
+.leadingIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.rounded {
+  width: auto;
+}
+.rounded .trigger {
+  height: 40px;
+  border-radius: 999px;
+  border-color: var(--borderColor);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 14px;
+}
+.rounded .trigger:hover,
+.rounded .trigger[aria-expanded='true'] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.rounded .menu {
+  border-color: var(--borderColor);
+  border-radius: 16px;
+  background: var(--background);
+  padding: 6px;
+}
+.rounded .search {
+  height: 40px;
+  border-color: var(--borderColor);
+  border-radius: var(--radius-circle, 32px);
+  font-size: 14px;
+}
+.rounded .option {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.optionCode {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--backgroundHover);
+  color: var(--color);
+  font-size: 12px;
+  font-weight: 700;
+}
+.option[aria-selected='true'] .optionCode {
+  background: var(--primary);
+  color: var(--primaryForeground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu:popover-open {
+    animation: none;
+  }
+  .chevron {
+    transition: none;
+  }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .root:not(.comfortable) .trigger,
+  .root[data-density='compact'] .trigger,
+  .root[data-density='compact'] .search,
+  .root:not(.comfortable) .search {
+    min-height: 44px;
+    height: 44px;
+  }
+  .root:not(.comfortable) .option,
+  .root[data-density='compact'] .option {
+    min-height: 44px;
+  }
+}

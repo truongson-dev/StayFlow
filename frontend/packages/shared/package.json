@@ -1,0 +1,29 @@
+{
+  "name": "@repo/shared",
+  "version": "0.1.17",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./api/index.ts",
+    "./config": "./config/index.ts",
+    "./platform": "./platform/index.ts",
+    "./lib": "./lib/index.ts",
+    "./i18n": "./i18n/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.90.21",
+    "i18next": "26.4.2",
+    "react-i18next": "17.0.15",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "react": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.17"
+  }
+}

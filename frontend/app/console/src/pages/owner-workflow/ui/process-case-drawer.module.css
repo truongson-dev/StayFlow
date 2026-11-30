@@ -1,0 +1,193 @@
+/* The case drawer: figures on top, the case's facts beside its timeline. Tone variables come from the page's toneScale. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.body h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(220px, 250px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  min-width: 0;
+}
+.timelineCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--desktopBorder);
+  font-size: 12px;
+}
+.facts > div:last-child {
+  border-bottom: 0;
+}
+.facts dt {
+  flex: none;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+.code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--operationsInfoSurfaceThemed);
+  font-family: inherit;
+}
+.body p.quiet {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--desktopSurfaceSubtle);
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.entry {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tone-good);
+}
+.mark[data-state='watch'] {
+  background: var(--tone-watch);
+}
+.mark[data-state='warn'] {
+  background: var(--tone-warn);
+}
+.mark[data-state='bad'] {
+  background: var(--tone-bad);
+}
+.mark[data-state='open'] {
+  background: var(--muted);
+}
+.mark[data-state='current'] {
+  background: var(--primary);
+}
+.line {
+  flex: 1;
+  width: 2px;
+  background: var(--desktopBorder);
+}
+.entry:first-child .line:first-child,
+.entry:last-child .line:last-child {
+  visibility: hidden;
+}
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px 68px 58px 84px;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  margin-block: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 10px;
+}
+.step[data-current] {
+  border-color: var(--primary);
+  background: var(--operationsInfoSurfaceThemed);
+}
+.stepName {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.stepName strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stepName small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stamp {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+.stamp small {
+  color: var(--muted);
+  font-size: 11px;
+}
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .step {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stepName {
+    grid-column: 1 / -1;
+  }
+}

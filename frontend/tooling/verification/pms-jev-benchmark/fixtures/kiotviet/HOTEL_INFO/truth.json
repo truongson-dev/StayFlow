@@ -1,0 +1,50 @@
+{
+  "screen": "HOTEL_INFO",
+  "summary": "Settings > shop information (read-only fields).",
+  "targets": [
+    {
+      "label": "Edit shop information",
+      "role": "button",
+      "name": "Chỉnh sửa"
+    },
+    {
+      "label": "Menu \"Phòng\" (room catalog group)",
+      "role": "generic",
+      "name": "",
+      "text": "Phòng",
+      "ancestorRoles": ["generic", "generic", "generic", "generic"]
+    },
+    {
+      "label": "Menu \"Giao dịch\" (bookings group)",
+      "role": "generic",
+      "name": "",
+      "text": "Giao dịch",
+      "ancestorRoles": ["generic", "generic", "generic", "generic"]
+    },
+    {
+      "label": "Reception (Lễ tân) link",
+      "role": "link",
+      "name": " Lễ tân"
+    }
+  ],
+  "facts": [
+    {
+      "kind": "hotel",
+      "value": "shop name (masked)",
+      "text": "masked-gnpjfn",
+      "attribute": "value"
+    },
+    {
+      "kind": "hotel",
+      "value": "currency",
+      "text": "VND",
+      "attribute": "value"
+    },
+    {
+      "kind": "hotel",
+      "value": "address",
+      "text": "Tỉnh Nghệ An",
+      "attribute": "value"
+    }
+  ]
+}

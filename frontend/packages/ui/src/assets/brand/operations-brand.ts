@@ -1,0 +1,14 @@
+// Original Penpot Extension E01 SVG; retain its complete vector subtree.
+import type { SvgAssetSource } from '../types';
+
+const xml =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="1219 3016 32 32" style="-webkit-print-color-adjust::exact" fill="none" version="1.1">\n        <g id="shape-b639b247-8d8d-809d-8008-9b788e955391" style="fill:#000000" width="32" height="32" rx="0" ry="0">\n          <defs />\n          <g id="shape-b639b247-8d8d-809d-8008-9b788e9bd06a" style="display:none">\n            <defs />\n            <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b788e9bd06a">\n              <rect rx="0" ry="0" x="1219" y="3016" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="32" height="32" fill="none" style="fill:none" />\n            </g>\n          </g>\n          <g id="shape-b639b247-8d8d-809d-8008-9b788e9c0c59">\n            <defs />\n            <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b788e9c0c59">\n              <rect rx="8" ry="8" x="1220" y="3017" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="30" height="30" style="fill:#086cf3" />\n            </g>\n          </g>\n          <g id="shape-b639b247-8d8d-809d-8008-9b788e9c0c5a">\n            <defs />\n            <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b788e9c0c5a">\n              <path d="M1224,3020L1243,3020C1245.6666259765625,3020,1247,3021.333251953125,1247,3024" fill="none" style="fill:none" />\n            </g>\n            <g fill="none" id="strokes-a665b1f5-d95d-8034-8008-9dcb8750de1e-b639b247-8d8d-809d-8008-9b788e9c0c5a" class="strokes">\n              <g class="stroke-shape">\n                <defs />\n                <path d="M1224,3020L1243,3020C1245.6666259765625,3020,1247,3021.333251953125,1247,3024" style="fill:none;fill-opacity:none;stroke-width:1;stroke:#388dff;stroke-opacity:1" />\n              </g>\n            </g>\n          </g>\n          <g id="shape-b639b247-8d8d-809d-8008-9b788e9c6377">\n            <defs />\n            <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b788e9c6377">\n              <path d="M1228,3024L1230.699951171875,3024L1230.699951171875,3040L1228,3040ZM1233,3024L1236,3024C1240.4000244140625,3024,1244,3027.60009765625,1244,3032C1244,3036.39990234375,1240.4000244140625,3040,1236,3040L1233,3040L1234,3037.300048828125L1236,3037.300048828125C1238.9000244140625,3037.300048828125,1241.300048828125,3034.89990234375,1241.300048828125,3032C1241.300048828125,3029.10009765625,1238.9000244140625,3026.699951171875,1236,3026.699951171875L1234,3026.699951171875Z" style="fill:#ffffff" />\n            </g>\n          </g>\n        </g>\n      </svg>\n    ';
+
+export const operationsBrandAsset: SvgAssetSource = {
+  xml,
+  width: 32,
+  height: 32,
+  get uri() {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  },
+};

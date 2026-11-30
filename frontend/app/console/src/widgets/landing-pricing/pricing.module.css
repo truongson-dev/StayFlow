@@ -1,0 +1,164 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .-top-3.-top-3 {
+  top: calc(var(--spacing) * -3);
+}
+
+:global(.website-shell) .left-1\/2.left-1\/2 {
+  left: 50%;
+}
+
+:global(.website-shell) .mx-1.mx-1 {
+  margin-inline: var(--spacing);
+}
+
+:global(.website-shell) .my-5.my-5 {
+  margin-block: calc(var(--spacing) * 5);
+}
+
+:global(.website-shell) .ml-1.ml-1 {
+  margin-left: var(--spacing);
+}
+
+:global(.website-shell) .ml-1\.5.ml-1\.5 {
+  margin-left: calc(var(--spacing) * 1.5);
+}
+
+:global(.website-shell) .min-h-\[40px\].min-h-\[40px\] {
+  min-height: 40px;
+}
+
+:global(.website-shell) .max-w-full.max-w-full {
+  max-width: 100%;
+}
+
+:global(.website-shell) .-translate-x-1\/2.-translate-x-1\/2 {
+  --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
+  translate: var(--tw-translate-x) var(--tw-translate-y);
+}
+
+:global(.website-shell) .items-end.items-end {
+  align-items: flex-end;
+}
+
+:global(.website-shell) .border-brand.border-brand,
+.border-brand\/25 {
+  border-color: var(--primary);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .border-brand\/25.border-brand\/25 {
+    border-color: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+}
+
+:global(.website-shell) .bg-white\/25.bg-white\/25 {
+  background-color: #ffffff40;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .bg-white\/25.bg-white\/25 {
+    background-color: color-mix(in oklab, var(--color-white) 25%, transparent);
+  }
+}
+
+:global(.website-shell) .px-1.px-1 {
+  padding-inline: var(--spacing);
+}
+
+:global(.website-shell) .px-1\.5.px-1\.5 {
+  padding-inline: calc(var(--spacing) * 1.5);
+}
+
+:global(.website-shell) .py-0\.5.py-0\.5 {
+  padding-block: calc(var(--spacing) * 0.5);
+}
+
+:global(.website-shell) .pt-2\.5.pt-2\.5 {
+  padding-top: calc(var(--spacing) * 2.5);
+}
+
+:global(.website-shell) .text-\[1\.85rem\].text-\[1\.85rem\] {
+  font-size: 1.85rem;
+}
+
+:global(.website-shell) .line-through.line-through {
+  text-decoration-line: line-through;
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .hover\:border-brand\/50.hover\:border-brand\/50:hover {
+    border-color: var(--primary);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :global(.website-shell) .hover\:border-brand\/50.hover\:border-brand\/50:hover {
+      border-color: color-mix(in oklab, var(--primary) 50%, transparent);
+    }
+  }
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .sm\:flex-wrap.sm\:flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  :global(.website-shell) .sm\:justify-center.sm\:justify-center {
+    justify-content: center;
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .md\:grid-cols-2.md\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  :global(.website-shell) .xl\:grid-cols-4.xl\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.price-badge {
+  align-self: center;
+  margin-top: -36px;
+  margin-bottom: 12px;
+}
+
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 7%, var(--background));
+  color: var(--color);
+}
+
+.limitsFeatured {
+  background: var(--primary);
+  color: var(--primaryForeground);
+}
+
+.limitRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.limitIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.limitsFeatured .limitIcon {
+  color: inherit;
+}

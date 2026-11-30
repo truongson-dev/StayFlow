@@ -1,0 +1,184 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--desktopSurfaceSubtle);
+  color: var(--muted);
+  font-size: 12px;
+}
+.limitLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.limitInput {
+  width: 64px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 10px;
+}
+.withUnit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* The input takes what the unit leaves; without this it keeps its own width and pushes the unit out of the card. */
+.withUnit > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.unit {
+  color: var(--muted);
+  font-size: 12px;
+}
+.processHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.processHead > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.processHead h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.processHead small {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+  background: var(--background);
+}
+.step[data-open='true'] {
+  border-color: var(--primary);
+}
+.step[data-pending='true'] {
+  border-left: 3px solid var(--primary);
+}
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.stepNumber {
+  display: grid;
+  flex: 0 0 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.stepTitle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+}
+.stepTitle small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.stepTitle .measured {
+  color: var(--primary);
+}
+.stepSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.modePill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  font-weight: 600;
+}
+.threshold {
+  padding-left: 8px;
+  border-left: 1px solid var(--desktopBorder);
+  color: var(--muted);
+}
+.chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  transition: transform 0.15s ease;
+}
+.step[data-open='true'] .chevron {
+  transform: rotate(180deg);
+}
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+.field > span:first-child {
+  color: var(--muted);
+}
+.stepFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}

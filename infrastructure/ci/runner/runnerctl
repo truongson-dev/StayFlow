@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd /opt/stacks/infrastructure/gitea-runner
+exec docker --host unix:///run/user/20000/docker.sock compose "$@"

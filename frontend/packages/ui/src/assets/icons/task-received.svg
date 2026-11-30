@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="1960 6367 24 24" style="-webkit-print-color-adjust::exact" fill="none" version="1.1">
+          <g id="shape-6c312eb9-c146-8085-8008-9ca668950110">
+            <defs />
+            <g class="frame-container-wrapper" opacity="1">
+              <g class="frame-container-blur">
+                <defs />
+                <g class="frame-container-shadows">
+                  <g fill="none">
+                    <g class="fills" id="fills-6c312eb9-c146-8085-8008-9ca668950110">
+                      <rect rx="0" ry="0" x="1960" y="6367" width="24" height="24" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" class="frame-background" />
+                    </g>
+                    <g class="frame-children">
+                      <g id="shape-6c312eb9-c146-8085-8008-9ca6689555d5" style="opacity:1;display:none">
+                        <defs />
+                        <g class="fills" id="fills-6c312eb9-c146-8085-8008-9ca6689555d5">
+                          <rect rx="0" ry="0" x="1960" y="6367" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="24" height="24" fill="none" stroke-linejoin="round" stroke-linecap="round" style="fill:none" />
+                        </g>
+                        <g fill="none" stroke-linejoin="round" stroke-linecap="round" id="strokes-a665b1f5-d95d-8034-8008-9ddaa749d6fd-6c312eb9-c146-8085-8008-9ca6689555d5" class="strokes">
+                          <g class="stroke-shape">
+                            <defs />
+                            <rect rx="0" ry="0" x="1960" y="6367" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="24" height="24" style="fill:none;fill-opacity:none;stroke-width:1.5;stroke:#617a9c;stroke-opacity:1" />
+                          </g>
+                        </g>
+                      </g>
+                      <g id="shape-6c312eb9-c146-8085-8008-9ca6689555d6" style="opacity:1">
+                        <defs />
+                        <g class="fills" id="fills-6c312eb9-c146-8085-8008-9ca6689555d6">
+                          <ellipse cx="1972" cy="6379" rx="10" ry="10" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                        </g>
+                        <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9ddaa749d6fe-6c312eb9-c146-8085-8008-9ca6689555d6" class="strokes">
+                          <g class="stroke-shape">
+                            <defs />
+                            <ellipse cx="1972" cy="6379" rx="10" ry="10" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" style="fill:none;fill-opacity:none;stroke-width:1.5;stroke:#617a9c;stroke-opacity:1" />
+                          </g>
+                        </g>
+                      </g>
+                      <g id="shape-6c312eb9-c146-8085-8008-9ca66895b0d0" style="opacity:1">
+                        <defs />
+                        <g class="fills" id="fills-6c312eb9-c146-8085-8008-9ca66895b0d0">
+                          <path d="M1972,6373L1972,6379L1976.5,6379" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                        </g>
+                        <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9ddaa749d6ff-6c312eb9-c146-8085-8008-9ca66895b0d0" class="strokes">
+                          <g class="stroke-shape">
+                            <defs />
+                            <path d="M1972,6373L1972,6379L1976.5,6379" style="fill:none;fill-opacity:none;stroke-width:1.5;stroke:#617a9c;stroke-opacity:1;stroke-linecap:round" />
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+      

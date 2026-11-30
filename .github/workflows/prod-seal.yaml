@@ -1,0 +1,200 @@
+name: Prod seal
+# Manual, on release/vX.Y.Z, before merging the release into main. It refuses unless the release head's tree
+# is the last staged rc's, reuses that rc's backend/PWA/Console images, builds the production app files once
+# into the write-once distribution ledger and seals them all in stayflow-prod-seal/<tree>/seal.json.
+# Main never builds: CD on main reads only this seal (infrastructure/deployment/production/seal.py resolve).
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+# One seal at a time; never cancel a build that is writing the ledger.
+concurrency:
+  group: prod-seal
+  cancel-in-progress: false
+env:
+  REGISTRY: 100.95.210.7:3000
+  IMAGE_REPOSITORY: 100.95.210.7:3000/phucbruh/stayflow-backend
+  FE_IMAGE_PREFIX: 100.95.210.7:3000/phucbruh/stayflow
+  EVIDENCE_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-backend-ci
+  RELEASE_FRONTEND_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-release-frontend
+  SEAL_URL: http://100.95.210.7:3000/api/packages/phucbruh/generic/stayflow-prod-seal
+  REPOSITORY: ${{ github.repository }}
+jobs:
+  # Fails closed: not a release branch, tree differs from the last staged rc, rc of another version,
+  # unstaged rc, missing frontend release manifest or an image the registry no longer serves.
+  precondition:
+    name: Release head equals the last staged rc
+    if: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: stayflow
+    timeout-minutes: 10
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      sealed: ${{ steps.check.outputs.sealed }}
+      prod_tag: ${{ steps.check.outputs.prod_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-tools
+        with:
+          tools: docker
+      - name: Compare trees and resolve the staged rc images
+        id: check
+        env:
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: python3 -B infrastructure/deployment/production/seal.py precondition
+
+  # Production app files: same build.py, runners, secrets and version/identity checks as the store lanes.
+  # A rerun of an already sealed tree builds nothing; an existing ledger version is restored, never rebuilt.
+  extension:
+    name: Build the production extension
+    needs: precondition
+    if: needs.precondition.outputs.sealed != 'true'
+    runs-on: stayflow-distribution
+    timeout-minutes: 90
+    outputs:
+      entry: ${{ steps.build.outputs.entry }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provisioned tools
+        run: |
+          test "$(node --version)" = v24.15.0
+          test "$(pnpm --version)" = 11.25.0
+          python3 --version
+      - name: Build or restore the production extension zip
+        id: build
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_BUILD_ENV_JSON: ${{ secrets.DISTRIBUTION_EXTENSION_BUILD_ENV_JSON }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          DISTRIBUTION_CONFIG_REVISION: ${{ vars.DISTRIBUTION_EXTENSION_CONFIG_REVISION }}
+          DISTRIBUTION_INITIAL_VERSION: ${{ vars.DISTRIBUTION_EXTENSION_INITIAL_VERSION }}
+        run: python3 -B infrastructure/deployment/distribution/run.py build extension
+      - name: Preserve the build evidence and exact binary
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: prod-extension-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/extension/
+
+  android:
+    name: Build the signed production AAB and APK
+    needs: precondition
+    if: needs.precondition.outputs.sealed != 'true'
+    runs-on: stayflow-distribution-android
+    timeout-minutes: 90
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    outputs:
+      entry: ${{ steps.build.outputs.entry }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provisioned tools
+        run: |
+          test "$(node --version)" = v24.15.0
+          test "$(pnpm --version)" = 11.25.0
+          python3 --version
+      - name: Build or restore the signed Play bundle and APK
+        id: build
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_BUILD_ENV_JSON: ${{ secrets.DISTRIBUTION_ANDROID_BUILD_ENV_JSON }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          DISTRIBUTION_CONFIG_REVISION: ${{ vars.DISTRIBUTION_ANDROID_CONFIG_REVISION }}
+          DISTRIBUTION_INITIAL_VERSION: ${{ vars.DISTRIBUTION_ANDROID_INITIAL_VERSION }}
+          # Android versionCode: the run number of this seal run, recorded in the sealed manifest (CD never recomputes it).
+          RUN_NUMBER: ${{ github.run_number }}
+          # The signing runner's 4 CPUs (frontend/app/mobile/android.sh profile); a clean Gradle home, no cache.
+          MOBILE_GRADLE_WORKERS: "4"
+          PLAY_TRACK: ${{ vars.PLAY_TRACK }}
+          ANDROID_SIGNING_SHA256: ${{ vars.ANDROID_SIGNING_SHA256 }}
+        run: python3 -B infrastructure/deployment/distribution/run.py build android
+      - name: Preserve the build evidence and exact binaries
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: prod-android-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 30
+          path: distribution-results/android/
+
+  # Optional: an IPA failure only warns; the seal then records ios=null and a warning.
+  ios:
+    name: Build the App Store IPA
+    needs: precondition
+    if: needs.precondition.outputs.sealed != 'true' && vars.PROD_SEAL_IOS_ENABLED != 'false'
+    runs-on: stayflow-ios
+    timeout-minutes: 90
+    outputs:
+      entry: ${{ steps.build.outputs.entry }}
+      outcome: ${{ steps.build.outcome }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provisioned tools
+        run: |
+          test "$(node --version)" = v24.15.0
+          test "$(pnpm --version)" = 11.25.0
+          python3 --version
+      - name: Build or restore the App Store IPA
+        id: build
+        continue-on-error: true
+        env:
+          DISTRIBUTION_GITEA_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+          DISTRIBUTION_BUILD_ENV_JSON: ${{ secrets.DISTRIBUTION_IOS_BUILD_ENV_JSON }}
+          DISTRIBUTION_API_ORIGIN: ${{ vars.DISTRIBUTION_API_ORIGIN }}
+          DISTRIBUTION_CONFIG_REVISION: ${{ vars.DISTRIBUTION_IOS_CONFIG_REVISION }}
+          DISTRIBUTION_INITIAL_VERSION: ${{ vars.DISTRIBUTION_IOS_INITIAL_VERSION }}
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
+        run: python3 -B infrastructure/deployment/distribution/run.py build ios
+      - name: Preserve the build evidence and exact binary
+        if: always()
+        uses: actions/upload-artifact@c6a366c94c3e0affe28c06c8df20a878f24da3cf
+        with:
+          name: prod-ios-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: distribution-results/ios/
+
+  # Write-once: an existing seal for the tree wins, so a rerun only re-checks it and its tag.
+  seal:
+    name: Seal the release and tag it
+    needs: [precondition, extension, android, ios]
+    if: always() && needs.precondition.result == 'success'
+    runs-on: stayflow
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Write stayflow-prod-seal/<tree>/seal.json and tag ${{ needs.precondition.outputs.prod_tag }}
+        env:
+          RELEASE: ${{ needs.precondition.outputs.release }}
+          EXTENSION_ENTRY: ${{ needs.extension.outputs.entry }}
+          ANDROID_ENTRY: ${{ needs.android.outputs.entry }}
+          IOS_ENTRY: ${{ needs.ios.outputs.entry }}
+          IOS_RESULT: ${{ needs.ios.result }}
+          IOS_OUTCOME: ${{ needs.ios.outputs.outcome }}
+          IOS_ENABLED: ${{ vars.PROD_SEAL_IOS_ENABLED }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          GITEA_RELEASE_TOKEN: ${{ secrets.DISTRIBUTION_GITEA_TOKEN }}
+        run: python3 -B infrastructure/deployment/production/seal.py write

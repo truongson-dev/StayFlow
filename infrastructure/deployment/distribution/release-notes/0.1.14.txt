@@ -1,0 +1,4 @@
+Bản cập nhật nhỏ.
+- DiAgent chỉ bắt đầu học khi hệ thống quản lý khách sạn (PMS) đã vào trang chính, và chỉ báo cần đăng nhập lại khi PMS thật sự đăng xuất.
+- Tài khoản Chủ cơ sở và Đại lý mở tiện ích sẽ được chuyển sang Console.
+- Một số sửa lỗi nhỏ phía máy chủ.

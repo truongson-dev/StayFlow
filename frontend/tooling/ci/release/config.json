@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "common": [
+    ".github/actions/setup-frontend/",
+    "frontend/package.json",
+    "frontend/pnpm-lock.yaml",
+    "frontend/pnpm-workspace.yaml",
+    "frontend/tsconfig.base.json",
+    "frontend/patches/",
+    "frontend/packages/",
+    "frontend/tooling/build/",
+    "frontend/tooling/ci/bootstrap.sh",
+    "frontend/tooling/ci/install.mjs",
+    "frontend/tooling/ci/release/artifacts.py"
+  ],
+  "artifacts": {
+    "pwa": {
+      "image": "pwa",
+      "script": "web.sh",
+      "inputs": [
+        "frontend/app/pwa/",
+        "frontend/tooling/ci/next.Dockerfile",
+        "frontend/tooling/ci/next.Dockerfile.dockerignore"
+      ],
+      "env": { "PWA_API_BASE_URL": "http://stayflow-api:8080", "NEXT_PUBLIC_BASE_PATH": "/guest" }
+    },
+    "console": {
+      "image": "console",
+      "script": "web.sh",
+      "inputs": [
+        "frontend/app/console/",
+        "frontend/tooling/ci/next.Dockerfile",
+        "frontend/tooling/ci/next.Dockerfile.dockerignore",
+        "frontend/tooling/ci/console_asset_check.py"
+      ],
+      "env": { "CONSOLE_API_BASE_URL": "http://stayflow-api:8080", "NEXT_PUBLIC_BASE_PATH": "/console" }
+    },
+    "extension": {
+      "file": "extension.zip",
+      "script": "extension.sh",
+      "inputs": ["frontend/app/extension/"],
+      "env": {
+        "WXT_API_BASE_URL": "https://service-server.shrew-krait.ts.net:14001",
+        "WXT_CONSOLE_URL": "https://service-server.shrew-krait.ts.net:14003/console",
+        "WXT_ACCOMMODATION_ID": "",
+        "WXT_ACCOMMODATION_NAME": "StayFlow"
+      }
+    },
+    "aab": {
+      "file": "stayflow-staff.aab",
+      "script": "aab.sh",
+      "toolchain": "androidImage",
+      "inputs": [
+        "frontend/app/mobile/",
+        "infrastructure/deployment/distribution/build.py",
+        "infrastructure/deployment/distribution/core.py",
+        "infrastructure/deployment/distribution/android.Dockerfile"
+      ],
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://service-server.shrew-krait.ts.net:14001",
+        "EXPO_PUBLIC_CONSOLE_URL": "https://service-server.shrew-krait.ts.net:14003/console",
+        "EXPO_PUBLIC_ACCOMMODATION_ID": "",
+        "EXPO_PUBLIC_ACCOMMODATION_NAME": "Khách sạn"
+      }
+    },
+    "ipa": {
+      "file": "stayflow-staff.ipa",
+      "script": "ipa.sh",
+      "inputs": [
+        "frontend/app/mobile/",
+        "infrastructure/deployment/distribution/build.py",
+        "infrastructure/deployment/distribution/core.py"
+      ],
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://service-server.shrew-krait.ts.net:14001",
+        "EXPO_PUBLIC_CONSOLE_URL": "https://service-server.shrew-krait.ts.net:14003/console",
+        "EXPO_PUBLIC_ACCOMMODATION_ID": "",
+        "EXPO_PUBLIC_ACCOMMODATION_NAME": "Khách sạn"
+      }
+    }
+  }
+}

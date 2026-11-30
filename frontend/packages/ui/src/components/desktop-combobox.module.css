@@ -1,0 +1,132 @@
+/* Search field with a list of matches: the input keeps focus while the list sits in the top layer. */
+.root {
+  width: 100%;
+  min-width: 0;
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--desktopBorder);
+  border-radius: 10px;
+  background: var(--surfaceWhiteThemed);
+  cursor: text;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.control:hover {
+  border-color: var(--desktopBorderHover);
+}
+.control:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.control[data-invalid] {
+  border-color: var(--desktopDangerText);
+}
+.control[data-invalid]:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--desktopDestructiveAction) 14%, transparent);
+}
+.control[data-disabled] {
+  background: var(--desktopSurfaceMuted);
+  cursor: default;
+}
+.leadingIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.input::placeholder {
+  color: var(--placeholderColor);
+}
+/* Rows run edge to edge with dividers between them; the shared menu's own padding is for its rounded options. */
+.root .menu {
+  gap: 0;
+  padding: 0;
+}
+/* Holds the scrolling matches above the actions, which stay in view however long the list is. */
+.listbox {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  color: var(--color);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+}
+.row[data-active] {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.row + .row,
+.actions {
+  border-top: 1px solid var(--desktopBorder);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+.rowLabel {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowDescription {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowTrailing {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.actions {
+  flex-shrink: 0;
+}
+.action {
+  composes: row;
+  align-items: center;
+  color: var(--actionTextThemed);
+  font-weight: 500;
+}
+.notice {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  color: var(--muted);
+  font-size: 13px;
+}

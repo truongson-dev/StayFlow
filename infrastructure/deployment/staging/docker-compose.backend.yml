@@ -1,0 +1,169 @@
+# Moi truong staging duy nhat, phan du lieu: mot Postgres + mot backend. Khong
+# blue/green. PWA, console va gateway nam o docker-compose.web.yml, cung project.
+# Project stayflow-stg tach khoi prod; tag rc moi giu DB, media va .secrets, chi Flyway migrate.
+name: ${STAGING_PROJECT:?}
+
+services:
+  db:
+    image: postgres:16.14-alpine
+    container_name: stayflow-stg-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Khong publish ra ngoai: chi backend cung mang goi toi.
+    mem_limit: 384m
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: ${IMAGE:?}
+    container_name: stayflow-stg-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # Khoa dien tay cua staging (OpenRouter, chatbot, DiFlow, FCM, lien he VAPID) tu
+    # backend.staging.env tren may test, khong nam trong repo/bundle. Moi khoa trong `environment`
+    # ben duoi do staging tu dat: up-env.sh tu choi file co mot khoa trung ten.
+    env_file:
+      - ${BACKEND_ENV_FILE:?}
+    environment:
+      # Literal deployment marker; clock.sh validates offsets with the backend's shared guard.
+      STAYFLOW_DEPLOYMENT_ENVIRONMENT: staging
+      STAYFLOW_DEV_CLOCK_OFFSET: ${STAGING_CLOCK_OFFSET:-}
+      # The gateway's admin port (:84 -> 14005) marks the admin network like prod's tailnet listener, so staging
+      # enforces it the same way: Admin signs in through 14005 only, and admin-only paths answer 404 elsewhere.
+      ADMIN_NETWORK_ENFORCED: "true"
+      SERVER_PORT: 8080
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTHENTICATION_ACCESS_KEY: ${AUTHENTICATION_ACCESS_KEY:?}
+      RESERVATION_GUEST_ACCESS_KEY: ${RESERVATION_GUEST_ACCESS_KEY:?}
+      AUTHENTICATION_SECRET_PEPPER: ${AUTHENTICATION_SECRET_PEPPER:?}
+      GUEST_DATA_PROTECTION_KEY_ID: ${GUEST_DATA_PROTECTION_KEY_ID:?}
+      GUEST_DATA_PROTECTION_KEY: ${GUEST_DATA_PROTECTION_KEY:?}
+      # Tuy chon: khoa cu (id=base64,...) chi de giai ma sau khi rotate.
+      GUEST_DATA_PROTECTION_RETIRED_KEYS: ${GUEST_DATA_PROTECTION_RETIRED_KEYS:-}
+      GUEST_IDENTITY_HASH_KEY: ${GUEST_IDENTITY_HASH_KEY:?}
+      EINVOICE_DATA_PROTECTION_KEY_ID: ${EINVOICE_DATA_PROTECTION_KEY_ID:?}
+      EINVOICE_DATA_PROTECTION_KEY: ${EINVOICE_DATA_PROTECTION_KEY:?}
+      EINVOICE_DATA_PROTECTION_RETIRED_KEYS: ${EINVOICE_DATA_PROTECTION_RETIRED_KEYS:-}
+      # Dau cong admin cua gateway (:84). Khop voi STAGING_ADMIN_EDGE_SECRET cua gateway: cung mot gia tri.
+      ADMIN_EDGE_SECRET: ${ADMIN_EDGE_SECRET:?}
+      # Gan rc vao dia chi gui: mo hop thu chung la biet ngay mail cua rc nao.
+      # Token sinh moi moi lan deploy; up-env.sh dung no bao build vua giao cho app da cai. Rong (state cu): tat.
+      APP_RELEASE_PUBLISH_TOKEN: ${APP_RELEASE_PUBLISH_TOKEN:-}
+      AUTHENTICATION_EMAIL_FROM: ${STAGING_MAIL_FROM:?}
+      RESERVATION_GUEST_APP_URL: ${GUEST_APP_URL:?}
+      SUPPORT_CONSOLE_URL: ${CONSOLE_URL:?}
+      SUPPORT_ADMIN_CONSOLE_URL: ${CONSOLE_URL:?}
+      SUPPORT_MAIL_LOGO_URL: ${MAIL_LOGO_URL:?}
+      AUTHENTICATION_MAIL_LOGO_URL: ${OTP_MAIL_LOGO_URL:?}
+      STAYFLOW_WEBSITE_URL: ${WEBSITE_URL:?}
+      # Mailpit dung chung: staging KHONG BAO GIO duoc gui email that.
+      # MAIL_HOST la ten container trong mang `mail`, khong phai IP cua may.
+      SPRING_MAIL_HOST: ${MAIL_HOST:?}
+      SPRING_MAIL_PORT: ${MAIL_PORT:?}
+      SPRING_MAIL_USERNAME: ''
+      SPRING_MAIL_PASSWORD: ''
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: 'false'
+      # authentication.properties bat ca `enable` lan `required` — dung cho SMTP
+      # that, nhung Mailpit chay khong ma hoa. Phai tat CA HAI: `required` duoc
+      # kiem tra doc lap voi `enable`, tat moi mot cai thi Jakarta Mail van bao
+      # "STARTTLS required but not supported" va mail im lang khong den noi.
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: 'false'
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: 'false'
+      # Moi tich hop cua prod deu bat, tru cac loai tru co chu dich (backend.staging.env.example):
+      # Apple PushToTalk tat nhu prod, reCAPTCHA cua landing tu env_file, MISA chi sandbox.
+      CHATBOT_ENABLED: 'true'
+      PMS_AUTOMATION_ENABLED: 'true'
+      # DiFlow rieng cua staging (~/staging/diflow); dia chi va token tu env_file.
+      DIFLOW_ENABLED: ${STAGING_DELIVERY_ENABLED:-true}
+      # Cung project Firebase voi prod (cung package); service account tu env_file.
+      FCM_ENABLED: ${STAGING_DELIVERY_ENABLED:-true}
+      APPLE_PTT_ENABLED: 'false'
+      # Web push khach: khoa VAPID va khoa ma hoa giu theo DB (env/.secrets); lien he
+      # (VAPID subject) tu env_file.
+      NOTIFICATION_GUEST_WEB_PUSH_ENABLED: ${STAGING_DELIVERY_ENABLED:-true}
+      NOTIFICATION_GUEST_WEB_PUSH_VAPID_PUBLIC_KEY: ${NOTIFICATION_GUEST_WEB_PUSH_VAPID_PUBLIC_KEY:?}
+      NOTIFICATION_GUEST_WEB_PUSH_VAPID_PRIVATE_KEY: ${NOTIFICATION_GUEST_WEB_PUSH_VAPID_PRIVATE_KEY:?}
+      NOTIFICATION_GUEST_WEB_PUSH_ENCRYPTION_KEY: ${NOTIFICATION_GUEST_WEB_PUSH_ENCRYPTION_KEY:?}
+      # LiveKit cua chinh moi truong nay; khoa giu qua cac rc (env/.secrets).
+      LIVEKIT_URL: ${LIVEKIT_URL:?}
+      LIVEKIT_INTERNAL_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?}
+      # Cung bo duong dan voi prod; volume media mount dung o /app/storage.
+      TASK_MEDIA_ROOT: /app/storage/task-media
+      SUPPORT_MEDIA_ROOT: /app/storage/support-media
+      COMMUNICATION_MEDIA_ROOT: /app/storage/communication-media
+      JAVA_TOOL_OPTIONS: ${BACKEND_JAVA_TOOL_OPTIONS:--Xmx512m}
+    volumes:
+      - media:/app/storage
+    # `default` phai liet ke ro: khai bao networks la compose thoi tu noi vao
+    # mang mac dinh, va backend se mat duong goi toi `db`.
+    networks:
+      default:
+        # Ten on dinh cua backend LIVE tren prod (alias cua stayflow-nginx): image web (cung image voi prod) goi server-side toi day.
+        aliases: [stayflow-api]
+      mail: {}
+    # Khong publish: chi gateway cung project goi vao, nhu prod.
+    mem_limit: ${BACKEND_MEM_LIMIT:-1024m}
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(curl -s -o /dev/null -w %{http_code} http://127.0.0.1:8080/api/authentication/me)" = 401']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  # Voice nhu prod/dev: signaling qua gateway (cong API, /livekit); webhook va RoomService chi
+  # di trong mang Docker. Media chi qua ICE TCP tren cong co dinh LIVEKIT_RTC_PORT (14004), bind
+  # loopback, tunnel.sh mo bang `tailscale serve --tcp`; node_ip = IP Tailnet cua may tunnel.
+  # Khong UDP: tunnel khong chuyen duoc UDP (udp_port chi trong container, khong publish).
+  livekit:
+    image: livekit/livekit-server:v1.13.6
+    container_name: stayflow-stg-livekit
+    restart: unless-stopped
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        bind_addresses: ["0.0.0.0"]
+        rtc:
+          tcp_port: ${LIVEKIT_RTC_PORT:?}
+          udp_port: 7882
+          use_external_ip: false
+          node_ip: "${LIVEKIT_NODE_IP:-}"
+        keys:
+          ${LIVEKIT_API_KEY:?}: ${LIVEKIT_API_SECRET:?}
+        webhook:
+          api_key: ${LIVEKIT_API_KEY:?}
+          urls:
+            - http://backend:8080/api/communication/livekit/webhook
+    ports:
+      - '${STAGING_BIND:?}:${LIVEKIT_RTC_PORT:?}:${LIVEKIT_RTC_PORT:?}/tcp'
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD-SHELL, 'wget -q -O /dev/null http://127.0.0.1:7880/']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+# Chi backend noi vao mang mail; `db` thi khong, DB khong viec gi phai thay
+# container cua moi truong khac.
+networks:
+  mail:
+    name: ${MAIL_NETWORK:?}
+    external: true
+
+volumes:
+  pgdata:
+  media:

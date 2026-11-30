@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="1280.5 3442 16 16" style="-webkit-print-color-adjust::exact" fill="none" version="1.1">
+              <g id="shape-b639b247-8d8d-809d-8008-9b795445311c">
+                <defs />
+                <g class="frame-container-wrapper">
+                  <g class="frame-container-blur">
+                    <defs />
+                    <g class="frame-container-shadows">
+                      <g fill="none">
+                        <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b795445311c">
+                          <rect rx="0" ry="0" x="1280.5" y="3442" width="24" height="24" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" class="frame-background" />
+                        </g>
+                        <g class="frame-children">
+                          <g id="shape-b639b247-8d8d-809d-8008-9b795445311d" style="display:none">
+                            <defs />
+                            <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b795445311d">
+                              <rect rx="0" ry="0" x="1280.5" y="3442" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)" width="16" height="16" fill="none" stroke-linejoin="round" stroke-linecap="round" style="fill:none" />
+                            </g>
+                            <g fill="none" stroke-linejoin="round" stroke-linecap="round" id="strokes-a665b1f5-d95d-8034-8008-9dcb875e2ea9-b639b247-8d8d-809d-8008-9b795445311d" class="strokes">
+                              <g class="inner-stroke-shape" transform="matrix(1.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000)">
+                                <defs>
+                                  <clipPath id="inner-stroke-render-709-b639b247-8d8d-809d-8008-9b795445311d-0">
+                                    <use href="#stroke-shape-render-709-b639b247-8d8d-809d-8008-9b795445311d-0" />
+                                  </clipPath>
+                                  <rect rx="0" ry="0" x="1280.5" y="3442" width="16" height="16" style="fill:none;fill-opacity:none;stroke-width:4;stroke:#ffffff;stroke-opacity:1" id="stroke-shape-render-709-b639b247-8d8d-809d-8008-9b795445311d-0" />
+                                </defs>
+                                <use href="#stroke-shape-render-709-b639b247-8d8d-809d-8008-9b795445311d-0" clip-path="url('#inner-stroke-render-709-b639b247-8d8d-809d-8008-9b795445311d-0')" />
+                              </g>
+                            </g>
+                          </g>
+                          <g id="shape-b639b247-8d8d-809d-8008-9b795445311e">
+                            <defs />
+                            <g class="fills" id="fills-b639b247-8d8d-809d-8008-9b795445311e">
+                              <path d="M1293.833251953125,3446L1286.5,3453.333251953125L1283.1666259765625,3450" fill="none" stroke-linecap="round" stroke-linejoin="round" style="fill:none" />
+                            </g>
+                            <g fill="none" stroke-linecap="round" stroke-linejoin="round" id="strokes-a665b1f5-d95d-8034-8008-9dcb875e2eaa-b639b247-8d8d-809d-8008-9b795445311e" class="strokes">
+                              <g class="stroke-shape">
+                                <defs />
+                                <path d="M1293.833251953125,3446L1286.5,3453.333251953125L1283.1666259765625,3450" style="fill:none;fill-opacity:none;stroke-width:2;stroke:#ffffff;stroke-opacity:1;stroke-linecap:round" />
+                              </g>
+                            </g>
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          

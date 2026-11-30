@@ -1,0 +1,17 @@
+// Gradle init script (android.sh): native (CMake) builds run one at a time.
+// AGP starts each module's ninja without a job limit, so ninja takes CPUs + 2 compilers per build; parallel Gradle
+// workers multiplied that, and the 8 GB signing runner was OOM-killed with 24 clang++ next to the Gradle JVM.
+// One slot keeps the C++ compilers to a single ninja's worth while the other workers still run JVM tasks.
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+
+abstract class NativeBuildSlot implements BuildService<BuildServiceParameters.None> {}
+
+def slot = gradle.sharedServices.registerIfAbsent('stayflowNativeBuildSlot', NativeBuildSlot) { maxParallelUsages = 1 }
+gradle.allprojects { project ->
+  project.tasks.configureEach { task ->
+    if (task.name.startsWith('buildCMake')) {
+      task.usesService(slot)
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=StayFlow blue/green: stop the spare color after its week as the rollback target
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Same release path the other host scripts use (infrastructure/deployment/production/README.md). Exit 75 = a deploy holds the lock.
+ExecStart=/srv/stayflow/release/deployment/production/backend/reap.sh
+SuccessExitStatus=75
+TimeoutStartSec=300

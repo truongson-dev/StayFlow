@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Checks only the staged files, with the same tools CI runs. Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+staged() {
+  git diff --cached --name-only --diff-filter=ACMR -z -- "$1" | sed -z "s#^$1/##" | grep -zE "$2" || true
+}
+
+status=0
+
+kotlin=$(staged backend '\.kts?$' | tr '\0' '\n')
+if [ -n "$kotlin" ]; then
+  if ! command -v ktlint >/dev/null; then
+    echo "pre-commit: ktlint is not installed (see backend/ci/README.md)" >&2
+    exit 1
+  fi
+  (cd backend && printf '%s\n' "$kotlin" | xargs -d '\n' ktlint) || status=1
+fi
+
+web=$(staged frontend '\.(tsx?|mjs|js|json|css|md|ya?ml)$' | tr '\0' '\n')
+if [ -n "$web" ]; then
+  if [ ! -x frontend/node_modules/.bin/eslint ]; then
+    echo "pre-commit: run pnpm install in frontend first" >&2
+    exit 1
+  fi
+  (cd frontend && printf '%s\n' "$web" | xargs -d '\n' node_modules/.bin/prettier --check --log-level warn) || status=1
+  scripts=$(printf '%s\n' "$web" | grep -E '\.(tsx?|mjs)$' || true)
+  if [ -n "$scripts" ]; then
+    (cd frontend && printf '%s\n' "$scripts" | xargs -d '\n' node_modules/.bin/eslint --no-warn-ignored) || status=1
+  fi
+fi
+
+if [ "$status" -ne 0 ]; then
+  echo "pre-commit: fix the findings above, stage the files and commit again" >&2
+fi
+exit "$status"

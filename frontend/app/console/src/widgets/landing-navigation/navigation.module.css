@@ -1,0 +1,131 @@
+/* Static marketing layout migrated from the original website. Shared UI owns control styles and theme colors. */
+
+:global(.website-shell) .site-header.site-header {
+  background: var(--nav-surface);
+  border-bottom: 1px solid var(--nav-menu-border);
+}
+
+/* Dropdowns intentionally overlay the hero, anchored to their own trigger. */
+.dropdown-anchor {
+  position: relative;
+}
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(880px, calc(100vw - 48px));
+  padding-top: 16px;
+}
+.dropdown[data-panel='support'] {
+  left: auto;
+  right: 0;
+  width: 300px;
+}
+
+#top,
+.site-header {
+  --lp-container-max: 1760px;
+}
+
+:global(.website-shell) .top-0.top-0 {
+  top: 0;
+}
+
+:global(.website-shell) .z-50.z-50 {
+  z-index: 50;
+}
+
+:global(.website-shell) .h-16.h-16 {
+  height: calc(var(--spacing) * 16);
+}
+
+:global(.website-shell) .w-44.w-44 {
+  width: calc(var(--spacing) * 44);
+}
+
+:global(.website-shell) .bg-card.bg-card,
+.bg-card\/60 {
+  background-color: var(--background);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .bg-card\/60.bg-card\/60 {
+    background-color: color-mix(in oklab, var(--background) 60%, transparent);
+  }
+}
+
+:global(.website-shell) .bg-elevated.bg-elevated,
+.bg-elevated\/95 {
+  background-color: var(--backgroundHover);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  :global(.website-shell) .bg-elevated\/95.bg-elevated\/95 {
+    background-color: color-mix(in oklab, var(--backgroundHover) 95%, transparent);
+  }
+}
+
+@media (hover: hover) {
+  :global(.website-shell) .hover\:bg-brand-soft.hover\:bg-brand-soft:hover {
+    background-color: var(--subtle);
+  }
+}
+
+@media (min-width: 40rem) {
+  :global(.website-shell) .sm\:inline-flex.sm\:inline-flex {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.website-shell) .md\:h-\[72px\].md\:h-\[72px\] {
+    height: 72px;
+  }
+}
+
+@media (min-width: 80rem) {
+  :global(.website-shell) .xl\:flex.xl\:flex {
+    display: flex;
+  }
+
+  :global(.website-shell) .xl\:block.xl\:block {
+    display: block;
+  }
+
+  :global(.website-shell) .xl\:hidden.xl\:hidden {
+    display: none;
+  }
+}
+
+/* The mobile menu scrolls on its own when its groups are expanded on a short screen. */
+:global(.website-shell) .mobile-menu.mobile-menu {
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Thanh tiến độ đọc: vạch mảnh màu brand ở đáy header, dài ra theo vị trí cuộn
+   của cả trang. `margin-top` âm để vạch không làm header cao thêm. Chỉ chạy ở
+   trình duyệt có scroll-driven animation; trình duyệt khác không hiện vạch. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .site-header::after {
+      content: '';
+      display: block;
+      height: 2px;
+      margin-top: -2px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 55%, transparent), var(--primary));
+      transform-origin: left center;
+      animation: read-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes read-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

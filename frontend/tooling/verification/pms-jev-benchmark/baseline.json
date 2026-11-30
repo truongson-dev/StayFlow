@@ -1,0 +1,624 @@
+{
+  "engine": "aria-semantic-v3",
+  "limits": {
+    "maxSteps": 80,
+    "maxModelCalls": 300,
+    "maxDurationMs": 600000,
+    "maxObservations": 300,
+    "maxContextChars": 32000,
+    "recordSteps": 3,
+    "maxRunSteps": 400
+  },
+  "identity": {
+    "screens": [
+      {
+        "screen": "BOOKINGS",
+        "stable": true,
+        "id": "6cf0fefb2ff9e39d85d74d92aa3131c85deb935e8ba3ae65207e21659ce4e26a",
+        "route": "/:id/masked-gnpjfn/p/orders",
+        "skeleton": 9,
+        "exactStable": false,
+        "canonicalChars": 14437,
+        "changedLines": 3,
+        "examples": []
+      },
+      {
+        "screen": "CHECKOUT",
+        "stable": true,
+        "id": "9721e96bbef1d832c065bc5560f19cb5806f651815fa8887aae267f6f2633d6b",
+        "route": "/masked-gnpjfn/pos/#/reservation",
+        "skeleton": 7,
+        "exactStable": false,
+        "canonicalChars": 19264,
+        "changedLines": 14,
+        "examples": []
+      },
+      {
+        "screen": "DASHBOARD",
+        "stable": true,
+        "id": "586284dda01a986d854ac7111a892eab187f74122c4c2a9bb39f1f913989bee7",
+        "route": "/:id/masked-gnpjfn/p/dashboard",
+        "skeleton": 6,
+        "exactStable": true,
+        "canonicalChars": 17262,
+        "changedLines": 0,
+        "examples": []
+      },
+      {
+        "screen": "EDIT_BOOKING",
+        "stable": true,
+        "id": "0ecc4a51c85bb708c71927aabb178323ea955f2d2e9dc38616f7656bb115a386",
+        "route": "/masked-gnpjfn/pos/#/reservation",
+        "skeleton": 3,
+        "exactStable": true,
+        "canonicalChars": 8125,
+        "changedLines": 0,
+        "examples": []
+      },
+      {
+        "screen": "HOTEL_INFO",
+        "stable": true,
+        "id": "ef6bb6be6b17ee9cb6bbd0461cc32120e4f0a626bcbbb1b9be45ea5e0c3e9a0c",
+        "route": "/:id/masked-gnpjfn/p/settings/retailer",
+        "skeleton": 3,
+        "exactStable": true,
+        "canonicalChars": 7786,
+        "changedLines": 0,
+        "examples": []
+      },
+      {
+        "screen": "LOGIN",
+        "stable": true,
+        "id": "693f2be4d0c025d2cc8da58c4d0c642eae5c06dc168cfca1464ed1dd9889d6c4",
+        "route": "/login",
+        "skeleton": 0,
+        "exactStable": true,
+        "canonicalChars": 1599,
+        "changedLines": 0,
+        "examples": []
+      },
+      {
+        "screen": "RECEPTION_MAP",
+        "stable": true,
+        "id": "a234466ef30c5091cd74cb33626483e36c6e7dc1cfa8cccace72b95c506493d0",
+        "route": "/masked-gnpjfn/pos/#/reservation",
+        "skeleton": 2,
+        "exactStable": false,
+        "canonicalChars": 14944,
+        "changedLines": 12,
+        "examples": []
+      },
+      {
+        "screen": "ROOMS",
+        "stable": true,
+        "id": "d11aa3ac307b7b41961b268327c120b65cc57c75ba4d4ce343de981239ba5077",
+        "route": "/:id/masked-gnpjfn/p/room-classes-rooms",
+        "skeleton": 10,
+        "exactStable": true,
+        "canonicalChars": 11850,
+        "changedLines": 0,
+        "examples": []
+      },
+      {
+        "screen": "ROOM_TYPES",
+        "stable": true,
+        "id": "f0265ae89b8a0d2cdc417f3d08f59cddbfeeb46ae67f82a04340dc580b7833f6",
+        "route": "/:id/masked-gnpjfn/p/room-classes-rooms",
+        "skeleton": 10,
+        "exactStable": true,
+        "canonicalChars": 6907,
+        "changedLines": 0,
+        "examples": []
+      },
+      {
+        "screen": "STAY_DETAIL",
+        "stable": true,
+        "id": "174fe46f41e015004615670beecda78a2928975d5971b0f8d1224b0f2d3a8223",
+        "route": "/masked-gnpjfn/pos/#/reservation",
+        "skeleton": 3,
+        "exactStable": false,
+        "canonicalChars": 17126,
+        "changedLines": 12,
+        "examples": []
+      }
+    ],
+    "stable": 10,
+    "total": 10,
+    "distinctPairs": 45,
+    "pairs": 45,
+    "collisions": []
+  },
+  "targeting": {
+    "outcomes": {
+      "EXACT": 70,
+      "MISS": 0,
+      "AMBIGUOUS": 0,
+      "WRONG": 0,
+      "NOT_LEARNABLE": 0,
+      "ABSENT": 0
+    },
+    "details": [
+      {
+        "screen": "BOOKINGS",
+        "label": "New booking (opens reception)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "BOOKINGS",
+        "label": "Filter today",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "BOOKINGS",
+        "label": "Reception (Lễ tân) link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "CHECKOUT",
+        "label": "Confirm checkout and pay (never pressed)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "CHECKOUT",
+        "label": "Close dialog",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "CHECKOUT",
+        "label": "Checkout time now",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "DASHBOARD",
+        "label": "Overview link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "DASHBOARD",
+        "label": "Cash book link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "DASHBOARD",
+        "label": "Menu \"Phòng\" (room catalog group)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "DASHBOARD",
+        "label": "Menu \"Giao dịch\" (bookings group)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "DASHBOARD",
+        "label": "Reception (Lễ tân) link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "EDIT_BOOKING",
+        "label": "Booking code",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "EDIT_BOOKING",
+        "label": "Save (never pressed)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "EDIT_BOOKING",
+        "label": "Add surcharge",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "HOTEL_INFO",
+        "label": "Edit shop information",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "HOTEL_INFO",
+        "label": "Menu \"Phòng\" (room catalog group)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "HOTEL_INFO",
+        "label": "Menu \"Giao dịch\" (bookings group)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "HOTEL_INFO",
+        "label": "Reception (Lễ tân) link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "LOGIN",
+        "label": "Sign in to management",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "LOGIN",
+        "label": "Sign in to reception",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "LOGIN",
+        "label": "Register link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "RECEPTION_MAP",
+        "label": "Room map view",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "RECEPTION_MAP",
+        "label": "Booking calendar view",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "RECEPTION_MAP",
+        "label": "Filter occupied",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "RECEPTION_MAP",
+        "label": "New booking",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "RECEPTION_MAP",
+        "label": "Room card EXE802",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "ROOMS",
+        "label": "Create room",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "ROOMS",
+        "label": "Export rooms",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "ROOMS",
+        "label": "Tab \"Hạng phòng\"",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "ROOM_TYPES",
+        "label": "Tab \"Phòng\" (room list)",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "ROOM_TYPES",
+        "label": "Tab \"Hạng phòng\"",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "ROOM_TYPES",
+        "label": "Reception (Lễ tân) link",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "STAY_DETAIL",
+        "label": "Edit booking",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "STAY_DETAIL",
+        "label": "Check out",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      },
+      {
+        "screen": "STAY_DETAIL",
+        "label": "Close detail",
+        "ab": "EXACT",
+        "ba": "EXACT"
+      }
+    ],
+    "all": {
+      "candidates": 1040,
+      "learnable": 790,
+      "survived": 790,
+      "records": 150
+    }
+  },
+  "prompt": [
+    {
+      "screen": "BOOKINGS",
+      "describeChars": 14437,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6262,
+      "maxPromptChars": 15091,
+      "deniedBeforeStop": 72,
+      "modelCalls": 146,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5660,
+      "firstExplore": {
+        "contextChars": 4601,
+        "choices": 70,
+        "choiceChars": 7667,
+        "candidates": 57
+      },
+      "pii": {}
+    },
+    {
+      "screen": "CHECKOUT",
+      "describeChars": 19264,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6267,
+      "maxPromptChars": 15121,
+      "deniedBeforeStop": 136,
+      "modelCalls": 274,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5647,
+      "firstExplore": {
+        "contextChars": 4624,
+        "choices": 68,
+        "choiceChars": 7662,
+        "candidates": 84
+      },
+      "pii": {}
+    },
+    {
+      "screen": "DASHBOARD",
+      "describeChars": 17262,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6261,
+      "maxPromptChars": 15113,
+      "deniedBeforeStop": 126,
+      "modelCalls": 254,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5532,
+      "firstExplore": {
+        "contextChars": 4597,
+        "choices": 68,
+        "choiceChars": 7725,
+        "candidates": 64
+      },
+      "pii": {}
+    },
+    {
+      "screen": "EDIT_BOOKING",
+      "describeChars": 8125,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6268,
+      "maxPromptChars": 14901,
+      "deniedBeforeStop": 74,
+      "modelCalls": 150,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5550,
+      "firstExplore": {
+        "contextChars": 4605,
+        "choices": 69,
+        "choiceChars": 7718,
+        "candidates": 37
+      },
+      "pii": {}
+    },
+    {
+      "screen": "HOTEL_INFO",
+      "describeChars": 7786,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6237,
+      "maxPromptChars": 15017,
+      "deniedBeforeStop": 46,
+      "modelCalls": 94,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 4926,
+      "firstExplore": {
+        "contextChars": 4637,
+        "choices": 73,
+        "choiceChars": 7499,
+        "candidates": 43
+      },
+      "pii": {}
+    },
+    {
+      "screen": "LOGIN",
+      "describeChars": 1599,
+      "describeOverServerLimit": false,
+      "maxContextChars": 2230,
+      "maxPromptChars": 6097,
+      "deniedBeforeStop": 18,
+      "modelCalls": 38,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 870,
+      "firstExplore": {
+        "contextChars": 1263,
+        "choices": 18,
+        "choiceChars": 1905,
+        "candidates": 9
+      },
+      "pii": {}
+    },
+    {
+      "screen": "RECEPTION_MAP",
+      "describeChars": 14944,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6266,
+      "maxPromptChars": 15100,
+      "deniedBeforeStop": 108,
+      "modelCalls": 218,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5515,
+      "firstExplore": {
+        "contextChars": 4599,
+        "choices": 69,
+        "choiceChars": 7714,
+        "candidates": 69
+      },
+      "pii": {}
+    },
+    {
+      "screen": "ROOMS",
+      "describeChars": 11850,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6255,
+      "maxPromptChars": 15085,
+      "deniedBeforeStop": 64,
+      "modelCalls": 130,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5693,
+      "firstExplore": {
+        "contextChars": 4626,
+        "choices": 65,
+        "choiceChars": 7654,
+        "candidates": 47
+      },
+      "pii": {}
+    },
+    {
+      "screen": "ROOM_TYPES",
+      "describeChars": 6907,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6256,
+      "maxPromptChars": 15038,
+      "deniedBeforeStop": 54,
+      "modelCalls": 110,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5739,
+      "firstExplore": {
+        "contextChars": 4625,
+        "choices": 59,
+        "choiceChars": 7591,
+        "candidates": 33
+      },
+      "pii": {}
+    },
+    {
+      "screen": "STAY_DETAIL",
+      "describeChars": 17126,
+      "describeOverServerLimit": false,
+      "maxContextChars": 6263,
+      "maxPromptChars": 15094,
+      "deniedBeforeStop": 124,
+      "modelCalls": 250,
+      "outcome": "EXHAUSTED",
+      "firstGoalContextChars": 5539,
+      "firstExplore": {
+        "contextChars": 4603,
+        "choices": 69,
+        "choiceChars": 7714,
+        "candidates": 77
+      },
+      "pii": {}
+    }
+  ],
+  "pii": {},
+  "facts": [
+    {
+      "screen": "BOOKINGS",
+      "facts": 10,
+      "holdInBoth": 10,
+      "inModelView": 10,
+      "missingFromModelView": []
+    },
+    {
+      "screen": "CHECKOUT",
+      "facts": 3,
+      "holdInBoth": 3,
+      "inModelView": 3,
+      "missingFromModelView": []
+    },
+    {
+      "screen": "DASHBOARD",
+      "facts": 3,
+      "holdInBoth": 3,
+      "inModelView": 1,
+      "missingFromModelView": [
+        "hotel:room catalog menu entry",
+        "stay:booking list menu entry"
+      ]
+    },
+    {
+      "screen": "EDIT_BOOKING",
+      "facts": 3,
+      "holdInBoth": 3,
+      "inModelView": 3,
+      "missingFromModelView": []
+    },
+    {
+      "screen": "HOTEL_INFO",
+      "facts": 3,
+      "holdInBoth": 3,
+      "inModelView": 2,
+      "missingFromModelView": [
+        "hotel:shop name (masked)"
+      ]
+    },
+    {
+      "screen": "LOGIN",
+      "facts": 1,
+      "holdInBoth": 1,
+      "inModelView": 1,
+      "missingFromModelView": []
+    },
+    {
+      "screen": "RECEPTION_MAP",
+      "facts": 31,
+      "holdInBoth": 31,
+      "inModelView": 27,
+      "missingFromModelView": [
+        "status:STD202 checked in",
+        "status:SUP404 checked in",
+        "status:EXE802 checked in",
+        "status:STD203 overdue"
+      ]
+    },
+    {
+      "screen": "ROOMS",
+      "facts": 17,
+      "holdInBoth": 17,
+      "inModelView": 17,
+      "missingFromModelView": []
+    },
+    {
+      "screen": "ROOM_TYPES",
+      "facts": 4,
+      "holdInBoth": 4,
+      "inModelView": 4,
+      "missingFromModelView": []
+    },
+    {
+      "screen": "STAY_DETAIL",
+      "facts": 5,
+      "holdInBoth": 5,
+      "inModelView": 5,
+      "missingFromModelView": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+**
+!app/
+!app/pwa/
+!app/pwa/.next/
+!app/pwa/.next/standalone/**
+!app/pwa/.next/static/**
+!app/console/
+!app/console/.next/
+!app/console/.next/standalone/**
+!app/console/.next/static/**

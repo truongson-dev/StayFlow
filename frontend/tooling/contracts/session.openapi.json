@@ -1,0 +1,173 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "session source-reviewed contract subset",
+    "version": "2026-09-08"
+  },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Identity": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "accommodationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "description": "The caller's own contact phone: Staff profile or Owner account. Null for Agency, Admin, Guest or when none is kept.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roleCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissionCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accommodationName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "roomCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nativePms": {
+            "description": "Guests only: StayFlow itself is the PMS of the guest's own hotel. Null for every other subject.",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedInAt": {
+            "description": "Human sessions only: when this sign-in happened; token refreshes keep it. Null for Guests.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "accommodationId",
+          "email",
+          "name",
+          "roleCodes",
+          "permissionCodes",
+          "accommodationName",
+          "roomCode"
+        ]
+      },
+      "AuthenticatedSession": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "AUTHENTICATED"
+          },
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tokenType": {
+            "type": "string"
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["status", "accessToken", "refreshToken", "expiresAt", "tokenType", "serverTime"]
+      },
+      "CreatedAccountLogin": {
+        "type": "object",
+        "description": "Create response of an Owner, Staff, Agency or Agency member account only; read and update responses omit it. True when the email already signed in to StayFlow: the new account was attached to that login and signs in with the password the person already has, never the one typed at creation. False when the email got a new login. Absent from servers that predate it.",
+        "properties": {
+          "usesExistingLogin": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

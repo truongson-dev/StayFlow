@@ -1,0 +1,8 @@
+{
+  "origin": "http://<grafana-host>:<port>",
+  "target": "root@<production-host>",
+  "key": "/path/to/central/ssh/bluegreen_ed25519",
+  "known_hosts": "/path/to/central/ssh/known_hosts",
+  "port": 22,
+  "grafana": "http://127.0.0.1:3310"
+}

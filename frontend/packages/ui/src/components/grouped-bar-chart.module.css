@@ -1,0 +1,151 @@
+/* Grouped bars: flex boxes only. The plot and its labels scroll together; the axis stays beside them. */
+.figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.frame {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+/* Zero-height ticks centre each label on its grid line whatever the label's own height. */
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: var(--plot-height, 180px);
+}
+.tick {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 0;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: 8px;
+}
+.scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.plot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 6px;
+  height: var(--plot-height, 180px);
+  min-width: max-content;
+  border-left: 1px solid var(--desktopBorder);
+  border-bottom: 1px solid var(--desktopBorder);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--desktopGrid) 0,
+    var(--desktopGrid) 1px,
+    transparent 1px,
+    transparent calc(var(--plot-height, 180px) / var(--ticks))
+  );
+}
+.group {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-width: 30px;
+  height: 100%;
+}
+.bar {
+  display: block;
+  width: 10px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+  transform-origin: bottom;
+  animation: barGrow 420ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.bar[data-series='1'],
+.swatch[data-series='1'] {
+  background: color-mix(in srgb, var(--primary) 45%, var(--background));
+}
+.labels {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+  min-width: max-content;
+}
+.label {
+  flex: 1;
+  min-width: 30px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color);
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+.empty {
+  margin: 0;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+/* The figures as a table for screen readers. A block wrapper does the clipping: a table box ignores width and height
+   and would keep its rows' full height in the layout. */
+.tableView {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

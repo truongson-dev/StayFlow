@@ -1,0 +1,81 @@
+/* Overview grid: four KPI tiles, then the revenue trend beside the room status donut. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+/* Keep descriptions at the bottom without reserving empty lines in shorter cards. */
+.kpis [data-tone] {
+  grid-template-rows: minmax(36px, auto) auto 1fr;
+}
+.kpis [data-tone] > span:nth-child(2) > span:last-child:not([data-help]) {
+  align-self: end;
+}
+/* Attention tiles use the same two rows whether or not they have a drilldown arrow. */
+.attentionCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+  min-width: 0;
+}
+.attentionCards > * {
+  min-width: 0;
+}
+.attentionCards [data-tone] {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 104px;
+  padding: 16px;
+  grid-template-rows: minmax(30px, auto) 28px;
+  row-gap: 12px;
+  border-color: color-mix(in srgb, var(--primary) 24%, var(--desktopBorder));
+  box-shadow: none;
+}
+.attentionCards > :has(> button):hover > [data-tone] {
+  box-shadow: none;
+}
+.attentionCards [data-tone] [data-help] {
+  min-height: 28px;
+  color: var(--color);
+}
+.attentionCards [data-tone] [data-help] > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attentionCards [data-tone] > span:nth-child(2) > b {
+  font-size: 22px;
+  line-height: 28px;
+}
+.attentionCards [data-tone] > span[aria-hidden='true'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  line-height: 28px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.sourceTable {
+  border: 1px solid var(--desktopBorder);
+  border-radius: 12px;
+}
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,18 @@
+# Copy to /srv/stayflow/state/livekit.yaml, chmod 600, and fill production keys.
+# Public signaling: wss://room.diid.vn/livekit through prod-nginx.
+# Only prod-nginx publishes media ports; keep these ports aligned with edge/stream.d.
+port: 7880
+bind_addresses: ["0.0.0.0"]
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  node_ip: 157.66.47.192
+  use_external_ip: false
+  # Nginx forwards UDP as a stable proxy peer; let the public client perform ICE checks.
+  use_ice_lite: true
+keys:
+  REPLACE_WITH_LIVEKIT_API_KEY: REPLACE_WITH_LIVEKIT_API_SECRET
+webhook:
+  api_key: REPLACE_WITH_LIVEKIT_API_KEY
+  urls:
+    - http://stayflow-api:8080/api/communication/livekit/webhook

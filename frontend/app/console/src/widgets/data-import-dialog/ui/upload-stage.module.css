@@ -1,0 +1,26 @@
+.drop {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+  padding: 20px 16px;
+  border: 1.5px dashed var(--borderColor);
+  border-radius: 12px;
+  background: var(--desktopSurfaceSubtle);
+  display: flex;
+  justify-content: center;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.drop[data-dragging] {
+  border-color: var(--primary);
+  background: var(--desktopInfoIconSurface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop {
+    transition: none;
+  }
+}

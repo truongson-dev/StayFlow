@@ -1,0 +1,25 @@
+-- Development Compose bootstrap, executed by psql after backend migrations are healthy.
+-- A database-local marker prevents later up/recreate from restoring data deleted by a developer.
+-- Keep this metadata outside the application's Flyway-managed schema.
+\set ON_ERROR_STOP on
+SELECT pg_advisory_lock(728410, 2);
+CREATE SCHEMA IF NOT EXISTS stayflow_development;
+CREATE TABLE IF NOT EXISTS stayflow_development.seed_runs (
+    name text PRIMARY KEY,
+    completed_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+-- hotel-operations-v1 marked the retired seed with fabricated operations; such a database is preserved as is,
+-- never half-converted. `destroy` and `up` give the catalog seed that the replay runner builds on.
+SELECT EXISTS (SELECT 1 FROM stayflow_development.seed_runs WHERE name IN ('hotel-catalog-v2','hotel-operations-v1')) AS seeded,
+       EXISTS (SELECT 1 FROM stayflow_development.seed_runs WHERE name='hotel-operations-v1') AS legacy \gset
+\if :seeded
+    \echo Development seed already initialized; preserving this database.
+    \if :legacy
+        \echo This database holds the retired operational fixtures; destroy and up the instance for the catalog seed.
+    \endif
+\else
+    \ir /seed/development.sql
+    INSERT INTO stayflow_development.seed_runs(name) VALUES ('hotel-catalog-v2');
+    \echo Development hotel data initialized.
+\endif
+SELECT pg_advisory_unlock(728410, 2);
